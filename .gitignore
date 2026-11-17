@@ -232,3 +232,13 @@ p1_0_0.py
 # Local baseline environments and generated experiment artifacts
 .conda-analog/
 runs/
+
+# Personal research notes (questions, answers, diagrams)
+notes/
+
+# macOS metadata
+.DS_Store
+
+# Locally installed agent research skills
+.claude/skills/
+.orchestra-skills.json
