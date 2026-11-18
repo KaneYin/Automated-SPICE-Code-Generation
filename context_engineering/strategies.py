@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from .state import (INSTRUCTION, VERIFIED_BY_RANK, best_attempt, describe_change,
+from .state import (CLASS_INSTRUCTION, INSTRUCTION, VERIFIED_BY_RANK, best_attempt, describe_change,
                     parse_attempts, repeated_failure)
 
 MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger")
@@ -84,7 +84,7 @@ def _state_block(attempts, generation_budget, ledger):
             outcome = attempt.error_class + (f": {attempt.headline}" if attempt.headline else "")
             lines.append(f"{attempt.index + 1}. {describe_change(previous_code, attempt.code)} -> {outcome}")
             previous_code = attempt.code or previous_code
-    instruction = INSTRUCTION[failure.layer]
+    instruction = CLASS_INSTRUCTION.get(failure.error_class, INSTRUCTION[failure.layer])
     if candidate is None:
         instruction = INSTRUCTION["OUTPUT_FORMAT"]
     elif ledger and repeated_failure(attempts):
@@ -105,11 +105,14 @@ def _fresh_prompt(prefix, addition):
     return messages
 
 
-def build_context(mode, messages, generation_budget=None, summarize=None):
+def build_context(mode, messages, generation_budget=None, summarize=None, executed_codes=None):
     """Return (messages to send, metadata describing what was done).
 
     `summarize` is a callable taking summary-request messages and returning
     the summary text; it is required only for `llm_summary`.
+    `executed_codes` maps attempt index -> the code actually executed when the
+    harness auto-fix rewrote that attempt; it replaces the code extracted from
+    the answer, so the candidate shown is the code that was run.
     """
     if mode not in MODES:
         raise ValueError(f"Unknown context mode {mode!r}; choose from {MODES}")
@@ -124,6 +127,11 @@ def build_context(mode, messages, generation_budget=None, summarize=None):
         # Unrecognized shape: send unchanged rather than guess.
         metadata["skipped_reason"] = str(exc)
         return messages, metadata
+    if executed_codes:
+        for attempt in attempts:
+            if attempt.index in executed_codes:
+                attempt.code = executed_codes[attempt.index]
+        metadata["executed_code_attempts"] = sorted(i for i in executed_codes if i < len(attempts))
     latest = attempts[-1]
     if mode == "llm_summary":
         summary = summarize(summary_request(attempts)) if summarize is not None else None

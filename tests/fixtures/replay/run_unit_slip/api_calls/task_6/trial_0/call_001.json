@@ -1,0 +1,19 @@
+{
+  "request": {
+    "model": "fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "task prompt"
+      }
+    ]
+  },
+  "response": {
+    "message": {
+      "content": "Plan.\n```python\nfrom PySpice.Spice.Netlist import Circuit\nfrom PySpice.Unit import *\ncircuit = Circuit('NMOS Inverter with Resistor Load')\n# Define NMOS Model\ncircuit.model('nmos', 'nmos', level=1, kp=200e-6, vto=0.7)\n# Power supply\ncircuit.V('dd', 'Vdd', circuit.gnd, 5@u_V)\n# Input node\n# Vin will be a voltage source or a test signal, for now we set it as a DC source\ncircuit.V('in', 'Vin', circuit.gnd, 0@u_V)  # Can be varied during simulation\n# Resistor R between Vdd and Vout\ncircuit.R('load', 'Vdd', 'Vout', 100@u_kohm)  # 100kΩ resistor\n# NMOS transistor M1\n# Drain connected to Vout\n# Gate connected to Vin\n# Source connected to ground\ncircuit.MOSFET('M1', 'Vout', 'Vin', circuit.gnd, circuit.gnd, model='nmos')\n# The above assumes default width and length for the transistor\n# For clarity, specify device parameters if needed\n# For example:\n# circuit.MOSFET('M1', 'Vout', 'Vin', circuit.gnd, circuit.gnd, model='nmos', w=10e-6, l=1e-6)\nsimulator = circuit.simulator()\n```\n"
+    },
+    "prompt_eval_count": 10,
+    "eval_count": 10,
+    "done_reason": "stop"
+  }
+}

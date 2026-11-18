@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import runpy
 import shutil
 import signal
@@ -31,6 +32,10 @@ from usage_accounting.components import load_tokenizer
 from usage_accounting.cli import _local_endpoint
 from baselines.analogcoder_pro.instrumentation import instrument_runtime
 from context_engineering import MODES as CONTEXT_MODES, VERSION as CONTEXT_VERSION, build_context
+from harness_fixes import RULESET_VERSION
+from harness_fixes import runtime as harness_runtime
+from harness_fixes.lint import library_subcircuits
+from harness_fixes.patch import module_hashes, patch_runtime
 
 
 def write_json(path, data):
@@ -99,6 +104,80 @@ print('Voltage-divider operating point: %.6f V' % v)
 
 
 SUMMARY_MAX_TOKENS = 512
+# Room for the task prompt (about 1,400 tokens) and repair feedback.
+MIN_PROMPT_ROOM = 4096
+# Conservative local decode speed (tokens/s) for timeout warnings; measured ~19-22.
+SLOW_DECODE_TOKENS_PER_SECOND = 15
+
+
+def check_budget(context, max_tokens, max_generations, request_timeout, attempt_timeout, context_mode):
+    """Return (errors, warnings) for token and time budgets.
+
+    A context window too small for the output cap makes Ollama drop earlier text
+    silently (the server runs with context shift). Full history must also hold
+    every earlier reply on the last repair.
+    """
+    errors, warnings = [], []
+    if context < max_tokens + MIN_PROMPT_ROOM:
+        errors.append(f"--context ({context}) must be at least --max-tokens + {MIN_PROMPT_ROOM} "
+                      f"({max_tokens + MIN_PROMPT_ROOM}) so the prompt and the reply both fit.")
+    if context_mode in ("full_history", "latest_feedback"):
+        # latest_feedback resends one earlier reply; full_history resends all of them.
+        replies = max_generations - 1 if context_mode == "full_history" else min(1, max_generations - 1)
+        worst = MIN_PROMPT_ROOM + replies * max_tokens + max_tokens
+        if context < worst:
+            warnings.append(f"In {context_mode} mode the last repair can need about {worst} tokens "
+                            f"(prompt + {replies} earlier replies + reply) but --context is {context}; "
+                            "earlier text may be dropped if replies run to the cap.")
+    decode_seconds = max_tokens / SLOW_DECODE_TOKENS_PER_SECOND
+    if request_timeout < decode_seconds:
+        warnings.append(f"--request-timeout ({request_timeout}s) is shorter than a full-length reply may take "
+                        f"(about {decode_seconds:.0f}s at {SLOW_DECODE_TOKENS_PER_SECOND} tokens/s).")
+    if attempt_timeout < max_generations * decode_seconds:
+        warnings.append(f"--attempt-timeout ({attempt_timeout}s) is shorter than {max_generations} full-length "
+                        f"replies may take (about {max_generations * decode_seconds:.0f}s).")
+    return errors, warnings
+
+
+def harness_enabled(config):
+    """True when the zero-token auto-fix or lint layer is on. Off is the baseline."""
+    return config.get("autofix", "off") != "off" or config.get("lint", "off") != "off"
+
+
+def prepare_harness_runtime(work_dir, config, expected_runtime_sha256):
+    """Patch the runtime copy with the harness hook; returns manifest provenance.
+
+    With both flags off nothing is patched and None is returned, so the runtime
+    copy stays byte-identical to the instrumented-only copy.
+    """
+    if not harness_enabled(config):
+        return None
+    patch = patch_runtime(Path(work_dir) / "run.py", expected_runtime_sha256)
+    return {"autofix": config.get("autofix", "off"), "lint": config.get("lint", "off"),
+            "ruleset_version": RULESET_VERSION, "module_sha256": module_hashes(), "runtime_patch": patch}
+
+
+def harness_result_fields(directory, task_id, trial, success_file, config):
+    """Extra result columns, present only when the harness layer is on."""
+    if not harness_enabled(config):
+        return {}
+    records = harness_runtime.read_records(Path(directory) / "harness" / f"task_{task_id}" / f"trial_{trial}")
+    passed_with_raw_code = None
+    if success_file:
+        match = re.search(r"_(\d+)_success\.py$", success_file)
+        record = next((r for r in records if match and r["generation_index"] == int(match.group(1))), None)
+        if record is not None:
+            # False means the passing candidate was rewritten: "pass after auto-fix".
+            passed_with_raw_code = not record["rewrites"]
+    return {"autofix_applied": any(r["rewrites"] for r in records), "passed_with_raw_code": passed_with_raw_code}
+
+
+def autofix_note(rewrites):
+    """Tell the model which automatic fixes were applied to its previous code."""
+    lines = ["Note from the harness: before running the code from your previous reply, it applied these "
+             "automatic fixes, so the result above refers to the fixed code:"]
+    lines += [f"- line {r['line']}: `{r['before']}` -> `{r['after']}` ({r['rule']})" for r in rewrites]
+    return "\n".join(lines)
 
 
 class OllamaCompletions:
@@ -146,11 +225,22 @@ class OllamaCompletions:
         self.count += 1
         context_strategy = None
         mode = self.config.get("context_mode", "full_history")
+        repair = current_context().get("phase") == "repair_generation"
+        # After an auto-fix, the executed (fixed) code is the candidate shown in
+        # later repair prompts. Empty when the harness layer is off.
+        records = harness_runtime.generations() if repair and harness_enabled(self.config) else []
+        executed_codes = {r["generation_index"]: r["executed_code"] for r in records if r["rewrites"]}
         # Only repair requests carry history; other phases are sent unchanged.
-        if mode != "full_history" and current_context().get("phase") == "repair_generation":
+        if mode != "full_history" and repair:
             messages, context_strategy = build_context(
                 mode, messages, generation_budget=self.config.get("max_generations"),
-                summarize=lambda summary_messages: self._summarize(model, summary_messages))
+                summarize=lambda summary_messages: self._summarize(model, summary_messages),
+                executed_codes=executed_codes or None)
+        if records and records[-1]["rewrites"] and messages and messages[-1]["role"] == "user" \
+                and isinstance(messages[-1]["content"], str):
+            messages = [dict(m) for m in messages]  # never mutate the upstream conversation
+            messages[-1]["content"] = messages[-1]["content"].rstrip() + "\n\n" + autofix_note(records[-1]["rewrites"])
+            context_strategy = dict(context_strategy or {"mode": mode}, autofix_note_for_generation=records[-1]["generation_index"])
         native_messages = []
         for message in messages:
             item = {"role": message["role"]}
@@ -206,6 +296,13 @@ class OllamaCompletions:
         prompt_tokens = response.get("prompt_eval_count")
         completion_tokens = response.get("eval_count")
         print(f"Ollama call {self.count}: {completion_tokens} output tokens in {record['wall_seconds']}s", flush=True)
+        if isinstance(prompt_tokens, int) and isinstance(completion_tokens, int) \
+                and prompt_tokens + completion_tokens >= self.config["context"]:
+            # The server shifts context instead of failing; earlier text may be gone.
+            record["context_window_full"] = True
+            write_json(path, record)
+            print(f"WARNING: call {self.count} filled the {self.config['context']}-token context window "
+                  f"({prompt_tokens} input + {completion_tokens} output); earlier text may have been dropped.", flush=True)
         result = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=answer))])
         # The upstream guards usage with hasattr. Missing telemetry must not look
         # like a measured zero and must not cause its cumulative additions to fail.
@@ -256,6 +353,11 @@ def worker(directory, task_id, trial):
     ]
     if not config["vision"]:
         sys.argv.append("--no_vlm")
+    if harness_enabled(config):
+        harness_runtime.configure(
+            autofix=config.get("autofix", "off"), lint=config.get("lint", "off"),
+            record_dir=directory / "harness" / f"task_{task_id}" / f"trial_{trial}",
+            libraries=library_subcircuits([directory / "work" / "opamp.py"]))
     runpy.run_path("run.py", run_name="__main__")
 
 
@@ -298,6 +400,12 @@ def main():
     parser.add_argument("--max-tokens", type=int, default=4096)
     parser.add_argument("--thinking", action="store_true", help="Enable Qwen's separate thinking mode")
     parser.add_argument("--no-vision", dest="vision", action="store_false")
+    parser.add_argument("--autofix", choices=("off", "on"), default="off",
+                        help="Zero-token auto-fix of mechanical slips (unit names, keyword parameters) before "
+                             "execution. A separate experimental condition, never the baseline.")
+    parser.add_argument("--lint", choices=("off", "report", "gate"), default="off",
+                        help="Static lint before simulation: record findings (report) or skip simulation and "
+                             "return the findings as feedback (gate)")
     parser.add_argument("--context-mode", choices=CONTEXT_MODES, default="full_history",
                         help="What a repair request carries: the whole chat (upstream behavior), only the latest "
                              "answer and feedback, a model-written summary, a structured state, or a structured "
@@ -313,6 +421,12 @@ def main():
         parser.error("Use tasks 1-28. Upstream lacks the VCO checker and sizing helper for other tasks.")
     if min(args.trials, args.max_generations, args.context, args.max_tokens, args.request_timeout, args.attempt_timeout) < 1:
         parser.error("Trial counts, budgets, and timeouts must be positive.")
+    budget_errors, budget_warnings = check_budget(args.context, args.max_tokens, args.max_generations,
+                                                  args.request_timeout, args.attempt_timeout, args.context_mode)
+    if budget_errors:
+        parser.error(" ".join(budget_errors))
+    for warning in budget_warnings:
+        print("WARNING: " + warning, flush=True)
     pricing = load_pricing(args.usage_pricing) if args.usage_pricing else None
     tokenizer = load_tokenizer(args.usage_tokenizer_config)
     provenance = verify_upstream()
@@ -350,6 +464,10 @@ def main():
     simulator_check(env, directory)
     shutil.copytree(HERE / "upstream", directory / "work")
     manifest["usage_instrumentation"] = instrument_runtime(directory / "work" / "run.py")
+    harness = prepare_harness_runtime(directory / "work", manifest["config"],
+                                      manifest["usage_instrumentation"]["runtime_sha256"])
+    if harness is not None:
+        manifest["harness_fixes"] = harness
     write_json(directory / "manifest.json", manifest)
     shutil.copyfile(directory / "work" / "prompt_template_comptex.md", directory / "work" / "prompt_template_complex.md")
     with (HERE / "upstream" / "problem_set.tsv").open() as handle:
@@ -405,6 +523,7 @@ def main():
                 "success_file": str(successes[0].relative_to(directory)) if successes else "",
                 "log": log_path.name,
             }
+            row.update(harness_result_fields(directory, task_id, trial, row["success_file"], manifest["config"]))
             results.append(row)
             summary = save_results(directory, manifest, results)
             print(f"  {status}: {row['api_calls']} API calls, {row['wall_seconds']}s; log: {log_path.name}", flush=True)

@@ -1,0 +1,19 @@
+{
+  "request": {
+    "model": "fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "task prompt"
+      }
+    ]
+  },
+  "response": {
+    "message": {
+      "content": "A summary, not code."
+    },
+    "prompt_eval_count": 10,
+    "eval_count": 10,
+    "done_reason": "stop"
+  }
+}

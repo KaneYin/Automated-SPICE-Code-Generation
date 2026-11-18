@@ -23,6 +23,8 @@ experiment directory.
 | [Context: LLM summary](#run-008-ctx3-llm_summary-qwen35-9b-20261115-1714) | 2026-11-15 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 17.32 min |
 | [Context: structured state](#run-009-ctx3-structured_state-qwen35-9b-20261115-1714) | 2026-11-15 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 15.94 min |
 | [Context: structured state + ledger](#run-010-ctx3-structured_ledger-qwen35-9b-20261115-1714) | 2026-11-15 | Completed | `qwen3.5:9b` | 1/3 | 2 | 0 | 15.41 min |
+| [Output cap 4,096 (control), task 23](#run-011-cap4k-task23-qwen35-9b-20261117-1607) | 2026-11-17 | Completed | `qwen3.5:9b` | 0/1 | 1 | 0 | 11.03 min |
+| [Output cap 16,384, task 23](#run-012-cap16k-task23-qwen35-9b-20261117-1607) | 2026-11-17 | Completed | `qwen3.5:9b` | 0/1 | 1 | 0 | 17.59 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -564,6 +566,138 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | task_specification | unknown | 0/3 |
 | template_instructions | unknown | 0/9 |
 <!-- usage-accounting:ctx3-structured_ledger-qwen35-9b-20261115-1714:end -->
+
+## Output-cap test: Runs 011–012
+
+Question: did the 4,096-token output cap cause failures on complex tasks?
+
+Task 23 (Wien-bridge oscillator, a complex task) was chosen because in Run 002
+all three replies opened a code block and were cut off at the cap before closing
+it, while their text was not repetitive. Task 13 was not used: its cut-off
+replies were repetition loops (35–58% unique lines), which a larger cap would
+not fix.
+
+Both runs use `full_history`, temperature 0.5, seed 42, vision enabled, three
+generations, `qwen3.5:9b` (digest `c97eb11d70b1…`), Ollama 0.40.16. Run 011
+repeats Run 002's settings in the same session as Run 012, so the comparison is
+not affected by the October-to-November server change. Run 012 changes the cap
+and the settings that must move with it:
+
+| Setting | Run 011 (control) | Run 012 | Reason |
+| --- | ---: | ---: | --- |
+| `--max-tokens` | 4,096 | 16,384 | The change under test |
+| `--context` | 16,384 | 65,536 | Full history can resend two long replies (about 53k tokens). The server shifts context silently when it overflows. |
+| `--request-timeout` | 600 s | 1,800 s | A 16k-token reply takes about 14 minutes at ~20 tokens/s |
+| `--attempt-timeout` | 1,800 s | 5,400 s | Three long replies plus simulation |
+
+With 65,536 tokens of context the model used 7.8 GB, entirely on the GPU. No
+call filled the context window.
+
+| | Run 011 (4,096) | Run 012 (16,384) |
+| --- | --- | --- |
+| Result | Failed | Failed |
+| Calls | 3 | 4 (includes one waveform-analysis call) |
+| Generation 0 | Cut off at 4,096 tokens inside a code block → no code | **Finished** at 12,205 tokens with code → simulation failed (singular matrix at node `vm`, "timestep too small") |
+| Generation 1 | Cut off at 4,096 → no code | 1,516 tokens → simulated and oscillated, but amplitude ~0 V (function check) |
+| Generation 2 | Cut off at 4,096 → no code | 1,652 tokens → `SyntaxError`: `is=1e-14` in a diode model (`is` is a Python keyword) |
+| Replies hitting the cap | 3 of 3 | 0 of 3 |
+| Tokens (input + output) | 15,255 + 12,288 = 27,543 | 33,969 + 15,737 = 49,706 (+80%) |
+| Attempt wall time | 662 s | 1,056 s |
+
+Observations:
+
+- **The cap was the cause of the "no code" failures on this task.** With the
+  same seed, Run 011's first reply (12,749 characters) is an exact prefix of Run
+  012's first reply (38,595 characters). The model was writing the same answer
+  and was only stopped earlier. Given room, it finished and produced code on
+  every generation.
+- **Removing the cap did not make the task pass.** Each attempt failed at a later
+  stage than before: a simulator convergence failure, then a working oscillator
+  with near-zero amplitude, then a Python keyword slip. The last is the same kind
+  of technical error noted in the failure analysis (unit names, duplicates).
+- **The long first reply is mostly reasoning.** The first code block starts 15%
+  into the 38,595-character reply, and only 84% of its lines are unique. Most of
+  the 12,205 output tokens are planning text, not code.
+- **Cost rose by 80% in tokens and 59% in time** for this attempt, without a pass.
+- One task and one trial. This shows the cap blocked task 23 from producing
+  code; it does not show how often a larger cap turns failures into passes.
+
+Evidence (local only): `runs/analogcoder_pro/cap4k-task23-qwen35-9b-20261117-1607/`,
+`runs/analogcoder_pro/cap16k-task23-qwen35-9b-20261117-1607/`.
+
+## Run 011: cap4k-task23-qwen35-9b-20261117-1607
+
+- Date: 2026-11-17. Status: **Completed**. Control for the
+  [output-cap test](#output-cap-test-runs-011012).
+- Settings as Run 002, task 23 only. Failed: all three replies hit the
+  4,096-token cap inside an unclosed code block. Runner errors: **0**.
+
+<!-- usage-accounting:cap4k-task23-qwen35-9b-20261117-1607:start -->
+### Usage accounting
+
+Calls: 3. Token totals: complete.
+Input: 15,255; cached: 6,041; uncached: 9,214; output: 12,288.
+Prompt/KV cache token reuse rate: 39.60%; eligible calls: 3/3.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 1 | 964 | 0 | 4,096 | 1 | 0 USD (complete) |
+| repair_generation | 2 | 14,291 | 6,041 | 8,192 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/3 |
+| latest_diagnostics | unknown | 0/2 |
+| prior_assistant_responses | unknown | 0/3 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/3 |
+| task_specification | unknown | 0/3 |
+| template_instructions | unknown | 0/9 |
+<!-- usage-accounting:cap4k-task23-qwen35-9b-20261117-1607:end -->
+
+## Run 012: cap16k-task23-qwen35-9b-20261117-1607
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [output-cap test](#output-cap-test-runs-011012).
+- `--max-tokens 16384 --context 65536 --request-timeout 1800 --attempt-timeout 5400`;
+  otherwise as Run 011. Failed after reaching simulation on every generation.
+  Runner errors: **0**.
+
+<!-- usage-accounting:cap16k-task23-qwen35-9b-20261117-1607:start -->
+### Usage accounting
+
+Calls: 4. Token totals: complete.
+Input: 33,969; cached: 14,328; uncached: 19,641; output: 15,737.
+Prompt/KV cache token reuse rate: 42.18%; eligible calls: 4/4.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 1 | 964 | 0 | 12,205 | 1 | 0 USD (complete) |
+| repair_generation | 2 | 28,785 | 14,328 | 3,168 | 2 | 0 USD (complete) |
+| waveform_analysis | 1 | 4,220 | 0 | 364 | 1 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/3 |
+| image | unknown | 0/1 |
+| latest_diagnostics | unknown | 0/2 |
+| prior_assistant_responses | unknown | 0/3 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/4 |
+| task_specification | unknown | 0/3 |
+| template_instructions | unknown | 0/9 |
+| waveform_text | unknown | 0/1 |
+<!-- usage-accounting:cap16k-task23-qwen35-9b-20261117-1607:end -->
 
 ## Preparatory environment validation
 

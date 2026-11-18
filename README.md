@@ -5,6 +5,7 @@ Project additions: [local Pro baseline](baselines/analogcoder_pro/README.md),
 [experiment log](EXPERIMENT_LOG.md), [usage accounting](docs/USAGE_ACCOUNTING.md),
 [repair-context strategies](docs/CONTEXT_STRATEGIES.md),
 [context-engineering research notes](docs/CONTEXT_ENGINEERING_NOTES.md),
+[auto-fix and lint layer](docs/AUTOFIX.md),
 and [implementation notes](IMPLEMENTATION_LOG.md).
 
 ---
@@ -373,7 +374,11 @@ change runtime substantially. Increase `--trials` only for a deliberately larger
 experiment. Keep task set, trials, context/output limits, generation budget,
 vision/thinking settings, and temperature consistent when comparing models.
 Raising the 4,096-token output cap is a new experiment, not a replacement for the
-existing baseline. Acceptance means the public upstream checker passed.
+existing baseline. When raising `--max-tokens`, also raise `--context`
+(the launcher requires at least `--max-tokens` + 4,096 and warns when full-history
+repairs may not fit), `--request-timeout`, and `--attempt-timeout`. Run 012 in the
+experiment log used `--max-tokens 16384 --context 65536 --request-timeout 1800
+--attempt-timeout 5400`. Acceptance means the public upstream checker passed.
 
 ### 4. Compare multiple installed models
 

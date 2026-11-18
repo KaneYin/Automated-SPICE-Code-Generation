@@ -283,3 +283,95 @@ Validation:
   including summary-call recording. Rollback and the repeated-failure warning
   have still only been exercised by offline tests.
 - The tool itself has no unit test yet. The offline suite still passes (40 tests).
+
+## 2026-11-17: Token and time budget checks in the Pro launcher
+
+Changed:
+
+- Added `check_budget` to `baselines/analogcoder_pro/run_local.py`. The launcher
+  now refuses `--context` smaller than `--max-tokens` plus 4,096 tokens, and warns
+  when, for the chosen context mode, the context cannot hold the earlier replies
+  that will be resent, or when the request or attempt timeout is shorter than
+  full-length replies may take (estimated at 15 tokens/s).
+- Each call whose input plus output reaches the context size is flagged
+  `context_window_full` in its call file, with a warning in the worker log.
+
+Why:
+
+Raising the output cap without the context window lets Ollama drop earlier text
+silently (the server runs with context shift), and 16k-token replies exceed the
+600 s request timeout. The previous default settings pass the check unchanged.
+
+Validation: three new offline tests; the suite has 43 tests, all passing. Used
+for Run 012 (`--max-tokens 16384 --context 65536 --request-timeout 1800
+--attempt-timeout 5400`), where no call filled the context window.
+
+## 2026-11-17: Zero-token auto-fix and lint layer
+
+Status: Implemented and validated offline. No live model inference was run, so
+no live pass-rate effect is claimed. Details: [auto-fix and lint](docs/AUTOFIX.md).
+
+Changed:
+
+- Added `harness_fixes/` (standard library; PySpice imported only to introspect
+  unit names, element prefixes, and `Circuit` methods). `autofix.py` applies
+  token-level rules AF-UNIT and AF-KWPARAM. `lint.py` reports LINT-SYNTAX,
+  LINT-DUP-ELEMENT, LINT-UNKNOWN-API, LINT-UNDEFINED-UNIT, and LINT-SUBCIRCUIT.
+  `units.py` holds the explicit unit table, validated against PySpice.
+  `runtime.py` and `patch.py` hook `extract_code` and `run_code` in the runtime
+  copy, behind a checksum guard. `extract.py` replicates upstream extraction.
+- Added `--autofix {off,on}` and `--lint {off,report,gate}` to the Pro launcher.
+  When on: the manifest records modes, ruleset version, and module hashes;
+  `harness/task_N/trial_M/gen_K.json` records raw and executed code, rewrites,
+  and findings; result rows gain `autofix_applied` and `passed_with_raw_code`;
+  repair prompts show the executed code as the candidate (structured and summary
+  modes) and list the rewrites in a note (all modes).
+- Split `PYTHON_ERROR` in `context_engineering/state.py` into `UNIT_NAME`,
+  `DUPLICATE_ELEMENT`, `UNKNOWN_API`, `PYTHON_KEYWORD_PARAM`, and
+  `CHECKER_CONTRACT`, each with its own instruction. Lint tags take priority
+  over traceback patterns. `build_context` accepts the executed code per attempt.
+- Added `baselines/analogcoder_pro/replay_autofix.py` (offline replay through the
+  unchanged checker with a fake transport) and a fixture under
+  `tests/fixtures/replay/`. Extended `compare_runs.py` with auto-fix and lint
+  metrics and fixed a crash when a run had no repairs (`'-'` formatted with `,`).
+
+Why:
+
+Most failures of the local model were mechanical slips. Fixing or reporting them
+deterministically costs no model tokens, and precise messages replace confusing
+tracebacks. Hooking the runtime copy keeps the pinned upstream unchanged. The
+layer changes what is measured, so it is opt-in and recorded as its own
+condition, with passes on rewritten code reported separately.
+
+Validation:
+
+- Empirical PySpice 1.5 / ngspice 47 checks: 277 unit names; `5*u_V` raises
+  `TypeError` (so only `@` operands and `u_xxx(...)` calls are rewritten);
+  upper-case `IS=` and `LAMBDA=` reach the `.model` line and change the
+  simulated currents as expected (diode ×10⁴ for IS 1e-14→1e-10; MOSFET
+  0.50→0.75 mA for LAMBDA 0.1); an element added after `simulator()` is still
+  simulated, so LINT-AFTER-SIMULATOR was dropped.
+- False-positive control on 63 known-good files, whole and as extracted: 0
+  rewrites, 0 error-level findings.
+- 37 new tests (`tests/test_harness_fixes.py`); 4 existing expectations updated
+  where the `volt` example is now `UNIT_NAME`. With `.venv/bin/python`: 80 tests
+  pass. With a `python3` lacking PySpice: 80 run, 28 skipped, the rest pass.
+- Default off is byte-identical: the real worker with flags absent and flags
+  `off` produces the same runtime `run.py`, request payloads, and generated files.
+- Reclassifying the 71 saved feedback messages changed only the target classes
+  (27 messages); the other 44 kept class and evidence byte for byte.
+- All 77 pinned upstream file hashes still match.
+- Offline replay (per response, not a re-run): Run 002 has 2 responses that fail
+  raw and pass after auto-fix (task 14), 0 that go from pass to fail, and lint
+  findings in 14 responses, none of which passed in the real run. Run 012's
+  `is=` fix exposes a further error (`Number of args mismatch`).
+
+Boundaries:
+
+- Duplicates and unknown APIs are reported, never auto-fixed: intent is unclear.
+- `5.0 * volt` is reported, not fixed. Ambiguous unit names are left alone.
+- Lines after `simulator()` are discarded by upstream extraction before the lint
+  sees them; detecting that needs the raw reply and is a follow-up.
+- Gate feedback is wrapped in the unchanged upstream execution-error template.
+- Out of scope, noted as follow-ups: netlist topology checks, hidden ngspice
+  errors, prompt contract changes, output-side controls.

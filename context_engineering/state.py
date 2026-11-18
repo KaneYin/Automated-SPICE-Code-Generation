@@ -7,7 +7,10 @@ build or maintain the state.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import keyword
 import re
+
+from harness_fixes.units import is_unit_like  # pure table lookup; no PySpice import
 
 # Failure classes ordered by how far the candidate got through the pipeline.
 # A higher rank means more checks were passed before the failure.
@@ -16,7 +19,12 @@ RANK = {
     "UNKNOWN": 1,
     "PYTHON_ERROR": 1,
     "TIMEOUT": 1,
+    "UNIT_NAME": 1,
+    "DUPLICATE_ELEMENT": 1,
+    "UNKNOWN_API": 1,
+    "PYTHON_KEYWORD_PARAM": 1,
     "SIMULATION_FAILURE": 2,
+    "CHECKER_CONTRACT": 2,
     "FLOATING_NODE": 2,
     "NODE_NAMING": 3,
     "OPERATING_POINT": 3,
@@ -28,6 +36,11 @@ LAYER = {
     "UNKNOWN": "UNKNOWN",
     "PYTHON_ERROR": "PYTHON_API",
     "TIMEOUT": "PYTHON_API",
+    "UNIT_NAME": "PYTHON_API",
+    "DUPLICATE_ELEMENT": "PYTHON_API",
+    "UNKNOWN_API": "PYTHON_API",
+    "PYTHON_KEYWORD_PARAM": "PYTHON_API",
+    "CHECKER_CONTRACT": "CHECKER",
     "SIMULATION_FAILURE": "NETLIST",
     "FLOATING_NODE": "NETLIST",
     "NODE_NAMING": "NETLIST",
@@ -55,7 +68,29 @@ INSTRUCTION = {
             "Fix the bias voltages or connections and rewrite the complete corrected code.",
     "BEHAVIOR": "The circuit simulates but does not behave as required. "
                 "Fix the topology or component values and rewrite the complete corrected code.",
+    "CHECKER": "The testbench could not find a part of the circuit it needs. "
+               "Keep the required names and rewrite the complete corrected code.",
     "UNKNOWN": "Fix the problem described in the evidence and rewrite the complete corrected code.",
+}
+# Finer classes of Python-level failures get their own instruction.
+CLASS_INSTRUCTION = {
+    "UNIT_NAME": "A unit name is not defined in PySpice. This is a Python/PySpice usage error, not a circuit "
+                 "topology problem. Write values as a number followed by @ and a PySpice unit with the u_ prefix, "
+                 "for example 5@u_V, 10@u_kOhm, 1@u_pF, or use plain numbers such as 1e-12. Keep the topology "
+                 "unchanged and rewrite the complete corrected code.",
+    "DUPLICATE_ELEMENT": "An element name is defined more than once. Each element must be created exactly once: "
+                         "remove earlier drafts and keep a single definition per element, with the connections you "
+                         "intend. Rewrite the complete corrected code.",
+    "UNKNOWN_API": "The code calls a method that PySpice's Circuit does not have. Use only Circuit methods such as "
+                   "R, C, L, V, I, MOSFET, X, model, and subcircuit. To connect two points, give them the same node "
+                   "name. Rewrite the complete corrected code.",
+    "PYTHON_KEYWORD_PARAM": "A Python keyword (such as is or lambda) is used as a parameter name, which is a syntax "
+                            "error. Write SPICE model parameters in upper case, for example IS=1e-14 or LAMBDA=0.02. "
+                            "Keep the topology unchanged and rewrite the complete corrected code.",
+    "CHECKER_CONTRACT": "The testbench could not find a component it needs. Keep input source names exactly as the "
+                        "task gives them (for example a voltage source named Vin driving node Vin), and define every "
+                        "element before simulator = circuit.simulator(), because code after that line is discarded. "
+                        "Rewrite the complete corrected code.",
 }
 
 _CODE_BLOCK = re.compile(r"```.*?\n(.*?)```", re.DOTALL)
@@ -78,6 +113,16 @@ _BOILERPLATE = [
     "Please identify the cause of the floating node and rewrite the corrected complete code.",
     "Please consider connect it to a voltage or current source or another device.",
 ]
+# Lint rule tags in gated feedback, mapped to classes; first match in this order wins.
+_LINT_CLASSES = [("LINT-SYNTAX-KEYWORD", "PYTHON_KEYWORD_PARAM"), ("LINT-SYNTAX", "PYTHON_ERROR"),
+                 ("LINT-UNDEFINED-UNIT", "UNIT_NAME"), ("LINT-DUP-ELEMENT", "DUPLICATE_ELEMENT"),
+                 ("LINT-UNKNOWN-API", "UNKNOWN_API"), ("LINT-SUBCIRCUIT", "SIMULATION_FAILURE")]
+_LINT_TAG = re.compile(r"\[(LINT-[A-Z-]+)\] line \d+: (.*)")
+_KEYWORD_PARAM = re.compile(r"(?<![\w.])(" + "|".join(keyword.kwlist) + r")\s*=(?!=)")
+# Names that upstream checkers use internally; a NameError on them means the
+# checker did not find the component it looks for (Schmitt.py: `v_name`).
+_CHECKER_NAMES = {"v_name"}
+_CHECKER_MESSAGE = re.compile(r"Could not find \w+ source")
 MAX_EVIDENCE_LINES = 15
 MAX_LINE_CHARS = 200
 
@@ -192,10 +237,43 @@ def classify(feedback):
         error_class = "FUNCTION_CHECK" if rewrite_request else "UNKNOWN"
     else:
         error_class = "UNKNOWN"
-    if error_class == "PYTHON_ERROR":
+    lint_class = _lint_class(evidence)
+    if lint_class is not None:
+        error_class = lint_class  # lint findings are more precise than tracebacks
+    elif error_class == "PYTHON_ERROR":
+        error_class = _refine_python_error(evidence)
+    elif error_class == "FUNCTION_CHECK" and _CHECKER_MESSAGE.search(evidence):
+        error_class = "CHECKER_CONTRACT"
+    if RANK[error_class] == 1 and lint_class is None:
         evidence = _traceback_evidence(evidence)
     evidence = _PATH.sub(r"\1", evidence)
     return error_class, _clip(evidence), nodes, facts
+
+
+def _lint_class(evidence):
+    """Class from `[LINT-...]` findings in gated feedback, or None."""
+    tags = set()
+    for rule, message in _LINT_TAG.findall(evidence):
+        tags.add("LINT-SYNTAX-KEYWORD" if rule == "LINT-SYNTAX" and "is a Python keyword" in message else rule)
+    return next((cls for tag, cls in _LINT_CLASSES if tag in tags), None)
+
+
+def _refine_python_error(evidence):
+    """Split a Python traceback into a finer class by its final exception."""
+    exceptions = _EXCEPTION.findall(evidence)
+    last = exceptions[-1].strip() if exceptions else ""
+    name_error = re.match(r"NameError: name '([^']+)' is not defined", last)
+    if name_error and name_error.group(1) in _CHECKER_NAMES:
+        return "CHECKER_CONTRACT"
+    if name_error and is_unit_like(name_error.group(1)):
+        return "UNIT_NAME"
+    if re.match(r"NameError: Element name \S+ is already defined", last):
+        return "DUPLICATE_ELEMENT"
+    if re.match(r"AttributeError: \w+$", last) or "'Circuit' object has no attribute" in last:
+        return "UNKNOWN_API"  # PySpice's Circuit raises AttributeError(<name>)
+    if last.startswith("SyntaxError") and _KEYWORD_PARAM.search(evidence):
+        return "PYTHON_KEYWORD_PARAM"
+    return "PYTHON_ERROR"
 
 
 def parse_attempts(messages):

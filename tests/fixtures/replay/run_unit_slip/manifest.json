@@ -1,0 +1,10 @@
+{
+  "run_id": "run_unit_slip",
+  "config": {
+    "model": "fixture-model",
+    "tasks": [
+      6
+    ]
+  },
+  "note": "Hand-made fixture for replay_autofix tests; responses are not real model output."
+}

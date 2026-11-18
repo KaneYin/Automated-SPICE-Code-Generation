@@ -34,6 +34,10 @@ produced. No model call is involved.
   `NODE_NAMING`, `OPERATING_POINT`, `DC_SWEEP_NO_RESPONSE`, `FUNCTION_CHECK`, or
   `UNKNOWN`. Each class belongs to a layer (`OUTPUT_FORMAT`, `PYTHON_API`,
   `NETLIST`, `BIAS`, `BEHAVIOR`) that selects the repair instruction.
+- **Finer Python-level classes.** `PYTHON_ERROR` is further split into
+  `UNIT_NAME`, `DUPLICATE_ELEMENT`, `UNKNOWN_API`, `PYTHON_KEYWORD_PARAM`, and
+  `CHECKER_CONTRACT`, each with its own instruction. Lint findings from the
+  auto-fix layer are used first when present; see [auto-fix and lint](AUTOFIX.md).
 - **Evidence.** Template boilerplate, absolute paths, and simulator version
   noise are removed. A traceback keeps its innermost frame and exception line.
   Evidence is capped at 15 lines.

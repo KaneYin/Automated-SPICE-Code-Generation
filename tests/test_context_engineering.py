@@ -40,7 +40,7 @@ def conversation(*turns):
 
 class ClassificationTests(unittest.TestCase):
     def test_feedback_templates_map_to_classes(self):
-        expected = {NAME_ERROR: "PYTHON_ERROR", FUNCTION: "FUNCTION_CHECK", SIMULATOR: "SIMULATION_FAILURE",
+        expected = {NAME_ERROR: "UNIT_NAME", FUNCTION: "FUNCTION_CHECK", SIMULATOR: "SIMULATION_FAILURE",
                     NO_CODE: "NO_CODE", FLOATING: "FLOATING_NODE", OPERATING: "OPERATING_POINT",
                     "something unrecognized": "UNKNOWN"}
         for feedback, error_class in expected.items():
@@ -108,7 +108,7 @@ class StrategyTests(unittest.TestCase):
         text = out[-1]["content"]
         self.assertTrue(text.startswith("TASK PROMPT"))  # stable prefix for prompt caching
         self.assertIn("ATTEMPT: 3 of 3", text)
-        self.assertIn("FAILURE: layer=PYTHON_API class=PYTHON_ERROR", text)
+        self.assertIn("FAILURE: layer=PYTHON_API class=UNIT_NAME", text)
         self.assertIn("not a circuit topology problem", text)
         self.assertNotIn("TRIED", text)
         self.assertNotIn("Plan text.", text)
@@ -118,8 +118,8 @@ class StrategyTests(unittest.TestCase):
     def test_ledger_records_changes_and_repeats(self):
         out, meta = build_context("structured_ledger", self.messages, generation_budget=3)
         text = out[-1]["content"]
-        self.assertIn("1. wrote a new design -> PYTHON_ERROR: NameError: name 'volt' is not defined", text)
-        self.assertIn("2. + circuit.R('1', 'Vout', 'Vdd', 1) -> PYTHON_ERROR", text)
+        self.assertIn("1. wrote a new design -> UNIT_NAME: NameError: name 'volt' is not defined", text)
+        self.assertIn("2. + circuit.R('1', 'Vout', 'Vdd', 1) -> UNIT_NAME", text)
         self.assertIn("The last two attempts failed in the same way", text)
         self.assertTrue(meta["state"]["repeated_failure"])
 
@@ -191,7 +191,7 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(len(sent[1]["messages"]), 2)
         self.assertIn("## Repair state", sent[1]["messages"][-1]["content"])
         self.assertEqual(sent[1]["options"]["seed"], 43)
-        self.assertEqual(files["call_002.json"]["context_strategy"]["state"]["error_class"], "PYTHON_ERROR")
+        self.assertEqual(files["call_002.json"]["context_strategy"]["state"]["error_class"], "UNIT_NAME")
         self.assertEqual([c["phase"] for c in calls], ["unknown", "repair_generation"])
 
     def test_summary_call_is_recorded_without_shifting_seeds(self):
@@ -203,6 +203,37 @@ class TransportTests(unittest.TestCase):
         self.assertIn("## Summary of previous attempts\nreply", sent[2]["messages"][-1]["content"])
         self.assertEqual(sorted(c["phase"] for c in calls), ["context_summary", "repair_generation", "unknown"])
         self.assertEqual(sum(c["usage"]["input_tokens"] for c in calls), 30)
+
+
+
+class BudgetTests(unittest.TestCase):
+    def test_context_must_fit_prompt_and_reply(self):
+        errors, _ = run_local.check_budget(16384, 16384, 3, 1800, 5400, "structured_ledger")
+        self.assertTrue(errors)
+        errors, warnings = run_local.check_budget(16384, 4096, 3, 600, 1800, "structured_ledger")
+        self.assertEqual((errors, warnings), ([], []))  # the original settings stay valid
+
+    def test_full_history_and_timeouts_warn(self):
+        errors, warnings = run_local.check_budget(49152, 16384, 3, 600, 1800, "full_history")
+        self.assertEqual(errors, [])
+        text = " ".join(warnings)
+        self.assertIn("full_history mode", text)
+        self.assertIn("--request-timeout", text)
+        self.assertIn("--attempt-timeout", text)
+        _, warnings = run_local.check_budget(65536, 16384, 3, 1800, 5400, "full_history")
+        self.assertEqual(warnings, [])
+
+    def test_full_context_window_is_flagged(self):
+        response = {"message": {"content": "reply"}, "prompt_eval_count": 1500, "eval_count": 600, "done_reason": "length"}
+        with tempfile.TemporaryDirectory() as temporary:
+            call_dir = Path(temporary)
+            config = {"thinking": False, "context": 2048, "max_tokens": 600, "endpoint": "http://127.0.0.1:11434",
+                      "request_timeout": 5}
+            completions = run_local.OllamaCompletions(config, call_dir, 42)
+            with patch.object(run_local, "api", return_value=response):
+                completions.create(model="m", messages=[{"role": "user", "content": "x"}], temperature=.5)
+            self.assertTrue(json.loads((call_dir / "call_001.json").read_text())["context_window_full"])
+
 
 
 if __name__ == "__main__":

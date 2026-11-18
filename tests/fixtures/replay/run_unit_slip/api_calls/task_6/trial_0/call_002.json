@@ -1,0 +1,22 @@
+{
+  "request": {
+    "model": "fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "task prompt",
+        "images": [
+          "AAAA"
+        ]
+      }
+    ]
+  },
+  "response": {
+    "message": {
+      "content": "Waveform description."
+    },
+    "prompt_eval_count": 10,
+    "eval_count": 10,
+    "done_reason": "stop"
+  }
+}

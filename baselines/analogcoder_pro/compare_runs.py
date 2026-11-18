@@ -110,7 +110,38 @@ def analyse(directory):
         strategy["rollbacks"] += bool(state.get("rolled_back"))
         strategy["repeat_warnings"] += bool(state.get("repeated_failure"))
     out["strategy"] = dict(strategy)
+    out["harness"] = harness_summary(directory, manifest, rows)
+    if out["harness"]:
+        out["label"] = f"{out['mode']} +autofix={out['harness']['autofix']} lint={out['harness']['lint']}"
+    else:
+        out["label"] = out["mode"]
     return out
+
+
+def harness_summary(directory, manifest, rows):
+    """Auto-fix/lint metrics, or None for runs without the harness layer."""
+    provenance = manifest.get("harness_fixes")
+    records = [json.loads(p.read_text()) for p in sorted((directory / "harness").glob("task_*/trial_*/gen_*.json"))]
+    if not provenance and not records:
+        return None
+    provenance = provenance or {}
+    rewrites, findings = collections.Counter(), collections.Counter()
+    for record in records:
+        rewrites.update(r["rule"] for r in record["rewrites"])
+        findings.update(f["rule"] for f in record["lint_findings"])
+    return {
+        "autofix": provenance.get("autofix", manifest["config"].get("autofix", "off")),
+        "lint": provenance.get("lint", manifest["config"].get("lint", "off")),
+        "ruleset_version": provenance.get("ruleset_version"),
+        "generations": len(records),
+        "generations_rewritten": sum(bool(r["rewrites"]) for r in records),
+        "generations_gated": sum(bool(r["lint_gated"]) for r in records),
+        "passes_after_autofix": sum(row.get("passed_with_raw_code") is False for row in rows.values()),
+        "passes_with_raw_code": sum(row.get("passed_with_raw_code") is True for row in rows.values()),
+        "attempts_with_autofix": sum(bool(row.get("autofix_applied")) for row in rows.values()),
+        "rewrites_by_rule": dict(sorted(rewrites.items())),
+        "lint_findings_by_rule": dict(sorted(findings.items())),
+    }
 
 
 def table(runs):
@@ -118,10 +149,26 @@ def table(runs):
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for r in runs:
         t = r["total"]
-        lines.append(f"| `{r['mode']}` | {r['passed']}/{r['finished']} | {r['first_pass']} / {r['repair_pass']} | {t['calls']} | "
+        lines.append(f"| `{r['label']}` | {r['passed']}/{r['finished']} | {r['first_pass']} / {r['repair_pass']} | {t['calls']} | "
                      f"{t['input_tokens']:,} | {t['cached_input_tokens']:,} | {t['output_tokens']:,} | {r['total_tokens']:,} | "
-                     f"{r['repair_input_mean'] if r['repair_input_mean'] is not None else '-':,} | {t['truncated']} | "
+                     f"{format(r['repair_input_mean'], ',') if r['repair_input_mean'] is not None else '-'} | {t['truncated']} | "
                      f"{format(r['tokens_per_pass'], ',') if r['tokens_per_pass'] else '-'} |")
+    return "\n".join(lines)
+
+
+def harness_table(runs):
+    """Second table for runs with auto-fix or lint; empty string when none have it."""
+    with_harness = [r for r in runs if r["harness"]]
+    if not with_harness:
+        return ""
+    show = lambda counts: ", ".join(f"{rule} {n}" for rule, n in counts.items()) or "-"
+    lines = ["| Run | Passes after auto-fix | Passes with raw code | Generations rewritten | Gated | Rewrites by rule | Lint findings by rule |",
+             "| --- | ---: | ---: | ---: | ---: | --- | --- |"]
+    for r in with_harness:
+        h = r["harness"]
+        lines.append(f"| `{r['label']}` | {h['passes_after_autofix']} | {h['passes_with_raw_code']} | "
+                     f"{h['generations_rewritten']}/{h['generations']} | {h['generations_gated']} | "
+                     f"{show(h['rewrites_by_rule'])} | {show(h['lint_findings_by_rule'])} |")
     return "\n".join(lines)
 
 
@@ -132,10 +179,14 @@ def main():
     args = parser.parse_args()
     runs = [analyse(p) for p in args.runs]
     print(table(runs))
+    extra = harness_table(runs)
+    if extra:
+        print()
+        print(extra)
     reference = runs[0]["initial_answer_hashes"]
     for run in runs[1:]:
         same = sum(run["initial_answer_hashes"].get(t) == h for t, h in reference.items())
-        print(f"{run['mode']}: identical initial answers vs {runs[0]['mode']}: {same}/{len(reference)}")
+        print(f"{run['label']}: identical initial answers vs {runs[0]['mode']}: {same}/{len(reference)}")
     if args.json:
         args.json.write_text(json.dumps(runs, indent=2, default=str) + "\n")
 
