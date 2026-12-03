@@ -15,6 +15,7 @@ lint pass for common PySpice slips. The original AnalogCoder README follows belo
 | [`harness_fixes/`](docs/AUTOFIX.md) | Zero-token auto-fix and lint before simulation |
 | [`usage_accounting/`](docs/USAGE_ACCOUNTING.md) | Token, cache and cost records per model call |
 | [`VIZ/`](VIZ/README.md) | Figures computed from saved runs, circuit schematics, plotted data as CSV |
+| [`experiments/`](experiments/README.md) | Sweep scripts behind every logged run, and the multi-trial summarizer |
 | [`slides/`](slides/README.md) | Final presentation and its build script |
 | [`docs/CONTEXT_ENGINEERING_NOTES.md`](docs/CONTEXT_ENGINEERING_NOTES.md), [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md) | Research notes and implementation decisions |
 
