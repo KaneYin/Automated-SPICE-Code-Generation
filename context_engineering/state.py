@@ -74,7 +74,8 @@ INSTRUCTION = {
 }
 # Finer classes of Python-level failures get their own instruction.
 CLASS_INSTRUCTION = {
-    "UNIT_NAME": "A unit name is not defined in PySpice. This is a Python/PySpice usage error, not a circuit "
+    "UNIT_NAME": "A unit name is not defined in PySpice, or a unit is combined with *. This is a Python/PySpice "
+                 "usage error, not a circuit "
                  "topology problem. Write values as a number followed by @ and a PySpice unit with the u_ prefix, "
                  "for example 5@u_V, 10@u_kOhm, 1@u_pF, or use plain numbers such as 1e-12. Keep the topology "
                  "unchanged and rewrite the complete corrected code.",
@@ -116,7 +117,8 @@ _BOILERPLATE = [
 # Lint rule tags in gated feedback, mapped to classes; first match in this order wins.
 _LINT_CLASSES = [("LINT-SYNTAX-KEYWORD", "PYTHON_KEYWORD_PARAM"), ("LINT-SYNTAX", "PYTHON_ERROR"),
                  ("LINT-UNDEFINED-UNIT", "UNIT_NAME"), ("LINT-DUP-ELEMENT", "DUPLICATE_ELEMENT"),
-                 ("LINT-UNKNOWN-API", "UNKNOWN_API"), ("LINT-SUBCIRCUIT", "SIMULATION_FAILURE")]
+                 ("LINT-UNKNOWN-API", "UNKNOWN_API"), ("LINT-SUBCIRCUIT", "SIMULATION_FAILURE"),
+                 ("LINT-MUL-UNIT", "UNIT_NAME")]
 _LINT_TAG = re.compile(r"\[(LINT-[A-Z-]+)\] line \d+: (.*)")
 _KEYWORD_PARAM = re.compile(r"(?<![\w.])(" + "|".join(keyword.kwlist) + r")\s*=(?!=)")
 # Names that upstream checkers use internally; a NameError on them means the
@@ -267,6 +269,8 @@ def _refine_python_error(evidence):
         return "CHECKER_CONTRACT"
     if name_error and is_unit_like(name_error.group(1)):
         return "UNIT_NAME"
+    if last.startswith("TypeError") and "UnitValueShorcut" in last:
+        return "UNIT_NAME"  # PySpice 1.5: `5 * u_V` (the shortcut class name is misspelled upstream)
     if re.match(r"NameError: Element name \S+ is already defined", last):
         return "DUPLICATE_ELEMENT"
     if re.match(r"AttributeError: \w+$", last) or "'Circuit' object has no attribute" in last:

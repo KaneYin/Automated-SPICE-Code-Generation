@@ -96,9 +96,9 @@ anywhere in the code.
   for example `u_mf` (could be `u_MF` or `u_mF`) and `u_ms` (`u_ms`, `u_mS`,
   `u_Ms`, `u_MS`). Bare `PF` (peta or pico?), `s`, and `S` are also left alone.
   The linter reports them.
-- **Why only `@` and calls:** `5*u_V` raises `TypeError` in PySpice 1.5, so
-  rewriting `5.0 * volt` to `5.0 * u_V` would not produce working code. That
-  form is reported by LINT-UNDEFINED-UNIT instead.
+- **`*` forms:** `5*u_V` raises `TypeError` in PySpice 1.5, so a renamed unit
+  after `*` would still fail. AF-MULUNIT (below) handles `5.0 * volt` by turning
+  the `*` into `@` as well.
 - A star import from an unknown module (anything except `PySpice.*` and
   `opamp`) disables the rule, since it could define any name.
 
@@ -115,6 +115,37 @@ Verified with PySpice 1.5 and ngspice 47 before adding the rule:
 | `circuit.model('nm', 'nmos', level=1, kp=100e-6, vto=0.5, LAMBDA=0.1)`, VGS 1.5 V, VDS 5 V | `.model nm nmos (LAMBDA=0.1 ...)` written unchanged; drain current 0.50 mA → 0.75 mA, exactly the (1 + λ·VDS) factor |
 | Unknown parameter `BOGUSPARAM=1` | ngspice warns "unrecognized parameter - ignored" and runs |
 
+**AF-MULUNIT: added 2026-12-03 (ruleset v2).** A binary `*` whose right operand
+is a bare unit shortcut becomes `@`: `2.53*u_uF` → `2.53@u_uF`, and with AF-UNIT
+`10*mH` → `10@u_mH`, `5.0 * volt` → `5.0 @ u_V`. Verified in PySpice 1.5:
+`<number> * u_X`, `<float variable> * u_X`, `(<expression>) * u_X` and even
+`<UnitValue> * u_X` all raise `TypeError` (the shortcut class defines no
+multiplication), while `@` works for ints, floats, numpy floats and parenthesised
+expressions. So the rewrite can only turn a guaranteed crash into working code.
+Skipped: `*args` unpacking, a unit that is called (`3*u_kOhm(2)`, valid),
+subscripted, raised to a power or followed by an attribute, and names the code
+defines itself (`mH = 1e-3; 10*mH` is arithmetic). The reversed form `u_V * 5`
+is reported by LINT-MUL-UNIT instead.
+
+**AF-SINUMBER: added 2026-12-03 (ruleset v2).** An SI suffix glued to a number is
+a SyntaxError in Python (`10k`), but Python 3.10/3.11 `tokenize` still splits it
+into a number and a name, so the rule can see it. Three forms, all with the SPICE
+meaning of the prefix:
+
+| Written | Rewritten | Form |
+| --- | --- | --- |
+| `10k@u_Ω`, `1k@u_ohm` | `10@u_kΩ`, `1@u_kOhm` | prefix folded into the following unit (misspelled unit resolved first) |
+| `10pF`, `4.7uF` | `10@u_pF`, `4.7@u_uF` | glued unit gets `@` and the `u_` name |
+| `w=2.53u`, `5meg`, `3m` | `w=2.53e-6`, `5e6`, `3e-3` | bare prefix becomes an exponent |
+
+Upper-case `M` (milli in SPICE, mega in everyday use), numbers that already have an
+exponent (`1e3k`), hex and complex literals, and a space between number and suffix
+(`10 k`) are left alone. On Python 3.12+ the tokenizer rejects the code, auto-fix
+returns it unchanged, and the linter reports the syntax error.
+
+Unit table additions in v2: `u_Farad`/`u_farad` → `u_F`, `u_OHM` → `u_Ohm`,
+`u_kOHM` → `u_kOhm` (all seen in qwen3.5-9B output, none exported by PySpice).
+
 **Not auto-fixed:** duplicate elements and unknown APIs. The intended code is
 unclear (which duplicate is the real one? what did `connect` mean?), so these are
 lint findings only.
@@ -130,6 +161,7 @@ statically ([`lint.py`](../harness_fixes/lint.py)).
 | LINT-DUP-ELEMENT | An element defined twice. The SPICE name is PREFIX + name, introspected from PySpice: each element class registers its class name, `ALIAS`, and `LONG_ALIAS` as Circuit methods, and `Element.name` is `PREFIX + str(name)`. So `circuit.R('1')` is `R1` and `circuit.MOSFET('M1')` is `MM1` | Only top-level statements; names tracked per circuit variable; stops at the first `detach()` (testbench code detaches and re-adds sources); computed names are skipped |
 | LINT-UNKNOWN-API | `circuit.<method>(...)` where `<method>` is not in `dir(Circuit)` | Only on variables assigned from `Circuit(...)` |
 | LINT-UNDEFINED-UNIT | A unit-like name still undefined after auto-fix, with a suggestion | Skipped when an unknown star import is present; user-defined names are ignored |
+| LINT-MUL-UNIT | A bare unit shortcut on either side of `*` (`u_V * 5`, or a form auto-fix skipped) | Only names PySpice exports; skipped when the code defines the name |
 | LINT-SUBCIRCUIT | An X element whose subcircuit name is never registered with `circuit.subcircuit(...)` | Upstream supplies the opamp as `opamp.py` (`class Opamp`, `NAME = 'Opamp'`); the runner copies it next to the code and the prompt says `from opamp import *` then `circuit.subcircuit(Opamp())`. The rule resolves registered names from classes in the code and from `opamp.py` (only when imported), compares case-insensitively like ngspice, and stays silent if any `subcircuit(...)` argument or an `include`/`lib` cannot be resolved |
 
 **LINT-AFTER-SIMULATOR: dropped.** Tested in PySpice 1.5: a resistor added after
@@ -170,7 +202,7 @@ changed: 13 to `UNIT_NAME`, 10 to `DUPLICATE_ELEMENT`, 1 to `UNKNOWN_API`, 3 to
 
 ## What is recorded
 
-- `manifest.json` → `harness_fixes`: modes, ruleset version (`harness-fixes-v1`),
+- `manifest.json` → `harness_fixes`: modes, ruleset version (`harness-fixes-v2`; v1 before 2026-12-03),
   SHA-256 of `autofix.py`, `lint.py`, `units.py`, `runtime.py`, `patch.py`, and
   the patched runtime hash. Present only when a flag is on.
 - `harness/task_N/trial_M/gen_K.json` per generation: `raw_code` (upstream
@@ -221,6 +253,29 @@ a live run would have stopped at the first pass or taken a different path.
 | Run 011 (task 23, 4k cap) | 3 | 0 | 0 | 0 | 0 | none (all replies cut off) |
 | Run 012 (task 23, 16k cap) | 3 | 3 | 1 (`is` → `IS`) | 0: the next error appears (`NameError: Number of args mismatch`) | 0 | none |
 
+### Ruleset v2 replay (2026-12-03)
+
+The same per-response replay with ruleset v2 (AF-MULUNIT, AF-SINUMBER, new table
+entries), compared response by response with a v1 replay of the same saved responses.
+A response v2 changes but v1 does not has its v1 outcome equal to its raw outcome.
+
+| Saved runs | Responses | Changed by v1 / v2 | v1 fail → v2 pass | v1 pass → v2 fail |
+| --- | ---: | ---: | ---: | ---: |
+| Run 002 (local, 28 tasks) | 62 | 2 / 6 | 1 (3 vs raw, against 2 for v1) | 0 |
+| Runs 034–038 (qwen3.5-9B API, 700 attempts) | 1,579 | 50 / 246 | **43** | **0** |
+
+v2 rewrites over Runs 034–038: AF-MULUNIT 482, AF-UNIT 226, AF-SINUMBER 215, AF-KWPARAM 9.
+All 43 gains involve AF-MULUNIT (15 also needed AF-UNIT). AF-SINUMBER made 215 rewrites
+that turn syntax errors into code that runs, but none of those responses then passed: the
+circuit failed a later check, which at least gives the model a real circuit error to repair.
+
+First answers are the only responses whose request is the same in a live run, so their
+flips are certain live effects: **26 of the 700 first answers pass with v2 and failed
+with v1**. In 6 of those attempts the real run failed (a new pass, about +0.9 pp pass@1);
+in 20 it passed only after one or two repairs (the repair calls would be saved). Later
+generations would follow a different path in a live run, so their flips are not counted
+as live effects.
+
 In Run 002, none of the 14 responses that actually passed has a lint finding,
 and every flagged response failed in the real run. Task 14's first response,
 executed with auto-fix, passes the checker; in the real run task 14 failed all
@@ -242,8 +297,8 @@ Commands (raw runs exist only on the machine that produced them):
 
 ## Limitations
 
-- `5.0 * volt` cannot be auto-fixed (PySpice units do not support `*`); it is
-  only reported.
+- AF-SINUMBER depends on the Python 3.10/3.11 tokenizer (the project's
+  interpreter); newer tokenizers reject glued suffixes before the rule can see them.
 - The rules depend on PySpice introspection. Under an interpreter without
   PySpice (for example Homebrew `python3`), 28 tests are skipped; run the suite
   with `.venv/bin/python`.

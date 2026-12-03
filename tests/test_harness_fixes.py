@@ -89,9 +89,38 @@ class AutofixUnitTests(unittest.TestCase):
         result = self.fix("from mylib import pF\ncircuit.C('1', 'a', 'b', 1@pF)\n")
         self.assertEqual(result.rewrites, [])
 
-    def test_positions_other_than_at_or_call_are_not_rewritten(self):
-        # `5*u_V` is a TypeError in PySpice, so rewriting `5*volt` would not help.
-        for body in ("Vdd = 5.0 * volt\n", "x = units.volt\n", "x = 5@u_pf.value\n", "@volt\ndef f():\n    pass\n"):
+    def test_positions_other_than_at_call_or_times_are_not_rewritten(self):
+        for body in ("x = units.volt\n", "x = 5@u_pf.value\n", "@volt\ndef f():\n    pass\n", "f(*u_V)\n",
+                     "y = u_V * 5\n", "z = 3*u_kOhm(2)\n", "t = 2*u_V**2\n"):
+            self.assertEqual(self.fix(body).rewrites, [], body)
+
+    def test_times_with_a_unit_becomes_at(self):
+        # PySpice 1.5 raises TypeError for `<number> * u_X`; `@` is the working form.
+        cases = {"circuit.C('1', 'a', 'b', 2.53*u_uF)\n": ("2.53@u_uF", ["AF-MULUNIT"]),
+                 "Vdd = 5.0 * volt\n": ("5.0 @ u_V", ["AF-MULUNIT", "AF-UNIT"]),
+                 "circuit.L('1', 'a', 'b', 10*mH)\n": ("10@u_mH", ["AF-MULUNIT", "AF-UNIT"]),
+                 "c = (1/(2*3.14*1e3*1e3))*u_F\n": ("(1/(2*3.14*1e3*1e3))@u_F", ["AF-MULUNIT"])}
+        for body, (expected, rules) in cases.items():
+            result = self.fix(body)
+            self.assertIn(expected, result.code, body)
+            self.assertEqual([r.rule for r in result.rewrites], rules, body)
+            ast.parse(result.code)
+        # A name the code defines is ordinary arithmetic.
+        self.assertEqual(self.fix("mH = 1e-3\nx = 10*mH\n").rewrites, [])
+
+    def test_si_suffix_glued_to_a_number(self):
+        cases = {"circuit.R('l', 'a', circuit.gnd, 10k@u_Ω)\n": "10@u_kΩ",
+                 "circuit.R('l', 'a', circuit.gnd, 1k@u_ohm)\n": "1@u_kOhm",
+                 "circuit.C('c', 'a', 'b', 10pF)\n": "10@u_pF",
+                 "circuit.MOSFET('1', 'd', 'g', 's', 's', model='n', w=2.53u, l=1u)\n": "w=2.53e-6, l=1e-6",
+                 "x = 5meg\n": "x = 5e6", "x = 3m\n": "x = 3e-3"}
+        for body, expected in cases.items():
+            result = self.fix(body)
+            self.assertIn(expected, result.code, body)
+            self.assertTrue(result.rewrites and all(r.rule == "AF-SINUMBER" for r in result.rewrites), body)
+            ast.parse(result.code)
+        # Ambiguous or already valid forms are left alone.
+        for body in ("y = 10M@u_Ω\n", "x = 1e3k\n", "q = 10j\n", "h = 0x1f\n", "r = 10 k\n", "s = '10k'  # 10k\n"):
             self.assertEqual(self.fix(body).rewrites, [], body)
 
     def test_ambiguous_names_and_unknown_star_imports_are_left_alone(self):
@@ -154,6 +183,11 @@ class LintTests(unittest.TestCase):
     def test_unknown_circuit_methods(self):
         findings = lint(HEADER + "circuit.connect('a', 'b')\ncircuit.element('R1')\nsimulator = circuit.simulator()\n")
         self.assertEqual([(f.rule, f.line) for f in findings], [("LINT-UNKNOWN-API", 4)])
+
+    def test_unit_multiplied_with_times(self):
+        findings = lint(HEADER + "y = u_V * 5\nz = 5 * u_kOhm\nok = 5 @ u_V\n")
+        self.assertEqual([(f.rule, f.line) for f in findings], [("LINT-MUL-UNIT", 4), ("LINT-MUL-UNIT", 5)])
+        self.assertEqual(lint(HEADER + "u_V = 2\nx = u_V * 5\n"), [])
 
     def test_undefined_units(self):
         findings = lint(HEADER + "Vdd = 5.0 * volt\nc = 1@u_mf\n")
@@ -487,6 +521,7 @@ class FinerClassTests(unittest.TestCase):
             self.tb("NameError: name 'u_kohm' is not defined"): "UNIT_NAME",
             self.tb("NameError: Element name Xop is already defined"): "DUPLICATE_ELEMENT",
             self.tb("AttributeError: connect"): "UNKNOWN_API",
+            self.tb("TypeError: unsupported operand type(s) for *: 'float' and 'UnitValueShorcut'"): "UNIT_NAME",
             self.tb("NameError: name 'v_name' is not defined", "circuit.element(v_name).detach()"): "CHECKER_CONTRACT",
             self.EXEC.format('  File "/tmp/p.py", line 10\n    circuit.model(\'d\', \'D\', is=1e-14)\n          ^^\nSyntaxError: invalid syntax'): "PYTHON_KEYWORD_PARAM",
             self.EXEC.format("Baseline output: 2.5 V\nCould not find Vin1 source to modify"): "CHECKER_CONTRACT",

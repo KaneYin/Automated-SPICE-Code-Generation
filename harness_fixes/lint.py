@@ -8,6 +8,8 @@ current rules are error level: each describes code that would fail at run time.
 - LINT-UNKNOWN-API: a method called on a Circuit that `Circuit` does not have.
 - LINT-UNDEFINED-UNIT: an undefined unit-like name that AF-UNIT did not rewrite.
 - LINT-SUBCIRCUIT: an X element whose subcircuit is never registered.
+- LINT-MUL-UNIT: a bare unit shortcut multiplied with `*` (`u_V * 5`, or
+  `5 * u_V` left after auto-fix); PySpice 1.5 raises TypeError for both.
 
 Rules are conservative: when a fact cannot be resolved statically (a computed
 element name, an unknown star import, a subcircuit built at run time), the rule
@@ -25,7 +27,8 @@ import re
 from .autofix import known_star_import
 from .units import BARE_FIXES, CASE_FIXES, AMBIGUOUS_BARE, case_insensitive_matches, unit_fixes, valid_units
 
-RULES = ("LINT-SYNTAX", "LINT-DUP-ELEMENT", "LINT-UNKNOWN-API", "LINT-UNDEFINED-UNIT", "LINT-SUBCIRCUIT")
+RULES = ("LINT-SYNTAX", "LINT-DUP-ELEMENT", "LINT-UNKNOWN-API", "LINT-UNDEFINED-UNIT", "LINT-SUBCIRCUIT",
+         "LINT-MUL-UNIT")
 _KEYWORD_PARAM = re.compile(r"(?<![\w.])(" + "|".join(keyword.kwlist) + r")\s*=(?!=)")
 
 
@@ -162,6 +165,7 @@ def lint(code: str, libraries: dict | None = None) -> list:
     findings += _unknown_api(tree, circuits)
     findings += _undefined_units(tree)
     findings += _subcircuits(tree, circuits, libraries or {})
+    findings += _mul_units(tree)
     return sorted(findings, key=lambda f: (f.line, f.rule))
 
 
@@ -242,6 +246,23 @@ def _undefined_units(tree):
             continue
         reported.add((name, node.lineno))
         findings.append(Finding("LINT-UNDEFINED-UNIT", node.lineno, f"`{name}` is not defined; {hint}"))
+    return findings
+
+
+def _mul_units(tree):
+    """`*` with a bare PySpice unit shortcut as either operand."""
+    bound = _bound_names(tree)
+    valid = valid_units()
+    findings = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult)):
+            continue
+        for side in (node.left, node.right):
+            if isinstance(side, ast.Name) and side.id in valid and side.id not in bound:
+                findings.append(Finding("LINT-MUL-UNIT", node.lineno,
+                                        f"`{side.id}` cannot be multiplied with *; write the value as 5@{side.id} "
+                                        f"or {side.id}(5)"))
+                break
     return findings
 
 

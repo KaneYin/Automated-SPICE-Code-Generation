@@ -13,6 +13,19 @@ column. Rules:
   `u_xxx(...)`, is replaced by the PySpice unit from the explicit table in
   `units.py`. A name that is defined or imported anywhere in the code is left
   alone, as is any name the table does not cover.
+- AF-MULUNIT: a binary `*` whose right operand is a bare unit shortcut
+  (`2.53*u_uF`, or `10*mH` together with AF-UNIT) becomes `@`. In PySpice 1.5
+  `<anything> * u_X` raises TypeError (the shortcut defines no multiplication),
+  so the original can never run; `@` gives the intended UnitValue. A unit that
+  is called (`u_uF(2)`), subscripted, raised to a power, or followed by an
+  attribute is left alone, as is a name the code defines itself.
+- AF-SINUMBER: an SI suffix glued to a number, which Python cannot parse
+  (`10k` is a SyntaxError). Three forms, all with the SPICE meaning of the
+  prefix: a prefix before a unit is folded into it (`10k@u_Ω` -> `10@u_kΩ`);
+  a glued unit gets its `@` (`10pF` -> `10@u_pF`); a bare prefix becomes an
+  exponent (`w=2.53u` -> `w=2.53e-6`). Upper-case `M` (milli or mega?) is left
+  for the linter. Python 3.10/3.11 `tokenize` splits `10k` into a number and a
+  name; newer tokenizers reject the code, and auto-fix then returns it unchanged.
 """
 from __future__ import annotations
 
@@ -21,10 +34,12 @@ import io
 import keyword
 import tokenize
 
-from .units import unit_fixes
+from .units import SI_EXPONENT, SI_UNIT_PREFIX, unit_fixes, valid_units
 
 RULE_UNIT = "AF-UNIT"
 RULE_KWPARAM = "AF-KWPARAM"
+RULE_MULUNIT = "AF-MULUNIT"
+RULE_SINUMBER = "AF-SINUMBER"
 _SKIP = {tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT, tokenize.INDENT,
          tokenize.DEDENT, tokenize.ENCODING, tokenize.ENDMARKER}
 _OPERAND_END = {")", "]", "}"}
@@ -126,18 +141,22 @@ def known_star_import(module):
 
 
 def autofix(code: str) -> FixResult:
-    """Apply AF-KWPARAM and AF-UNIT. Returns the possibly rewritten code."""
+    """Apply AF-KWPARAM, AF-UNIT, AF-MULUNIT and AF-SINUMBER. Returns the possibly rewritten code."""
     try:
         tokens = _tokens(code)
     except (tokenize.TokenError, IndentationError, SyntaxError) as exc:
         return FixResult(code, [], f"tokenize failed: {exc}")
     table = unit_fixes()
+    valid = valid_units()
     bound = _bound_names(tokens)
     unknown_star = any(not known_star_import(m) for m in _star_imports(tokens))
     significant = [t for t in tokens if t.type not in _SKIP]
     stack = []  # 'call', 'paren', 'bracket', 'brace'
     rewrites = []
+    consumed = set()  # token indices already rewritten by AF-SINUMBER
     for index, token in enumerate(significant):
+        if index in consumed:
+            continue
         previous = significant[index - 1] if index > 0 else None
         following = significant[index + 1] if index + 1 < len(significant) else None
         if token.type == tokenize.OP:
@@ -155,6 +174,28 @@ def autofix(code: str) -> FixResult:
                 stack.pop()
             continue
         if token.type != tokenize.NAME:
+            continue
+        # AF-SINUMBER: a name glued to the number before it (`10k`, `10pF`, `2.53u`)
+        if (previous is not None and previous.type == tokenize.NUMBER and previous.end == token.start
+                and not any(ch in previous.string.lower() for ch in "exjob")):
+            fix = _si_number(token, following, significant[index + 2] if index + 2 < len(significant) else None,
+                             table, valid)
+            if fix:
+                for rewrite, consumes_next in fix:
+                    rewrites.append(rewrite)
+                    if consumes_next:
+                        consumed.add(index + 2)
+                continue
+        # AF-MULUNIT: `2.53*u_uF` -> `2.53@u_uF`; `10*mH` -> `10@u_mH` (with AF-UNIT below)
+        times = (previous is not None and previous.type == tokenize.OP and previous.string == "*"
+                 and _is_binary_op(significant, index - 1))
+        bare_unit = following is None or not (following.type == tokenize.OP
+                                              and following.string in ("(", ".", "[", "**"))
+        fixable = token.string in table and not unknown_star
+        if times and bare_unit and token.string not in bound and (token.string in valid or fixable):
+            rewrites.append(Rewrite(RULE_MULUNIT, previous.start[0], previous.start[1], "*", "@"))
+            if fixable:
+                rewrites.append(Rewrite(RULE_UNIT, token.start[0], token.start[1], token.string, table[token.string]))
             continue
         # AF-KWPARAM: `f(..., is=1e-14)`
         if (keyword.iskeyword(token.string) and stack and stack[-1] == "call"
@@ -177,6 +218,39 @@ def autofix(code: str) -> FixResult:
     if not rewrites:
         return FixResult(code, [])
     return FixResult(_apply(code, rewrites), rewrites)
+
+
+def _si_number(name, following, after, table, valid):
+    """Rewrites for a name glued to a number, or None. Each item: (Rewrite, consumes the unit token)."""
+    at = following is not None and following.type == tokenize.OP and following.string == "@"
+    prefix = SI_UNIT_PREFIX.get(name.string)
+    # 10k@u_Ohm -> 10@u_kOhm (unit misspellings resolved first: 1k@u_ohm -> 1@u_kOhm)
+    if prefix and at and after is not None and after.type == tokenize.NAME:
+        base = table.get(after.string, after.string)
+        target = "u_" + prefix + base[2:] if base.startswith("u_") else None
+        if target in valid:
+            return [(Rewrite(RULE_SINUMBER, name.start[0], name.start[1], name.string, ""), False),
+                    (Rewrite(RULE_SINUMBER, after.start[0], after.start[1], after.string, target), True)]
+        return None
+    if at:
+        return None
+    # 10pF -> 10@u_pF
+    if name.string in table and not name.string.startswith("u_"):
+        return [(Rewrite(RULE_SINUMBER, name.start[0], name.start[1], name.string, "@" + table[name.string]), False)]
+    # w=2.53u -> w=2.53e-6
+    if name.string in SI_EXPONENT and not (following is not None and following.type == tokenize.OP
+                                            and following.string in ("(", ".", "[")):
+        return [(Rewrite(RULE_SINUMBER, name.start[0], name.start[1], name.string, SI_EXPONENT[name.string]), False)]
+    return None
+
+
+def _is_binary_op(significant, op_index):
+    """The operator follows an operand on the same line (binary), not `(`/`,` (unpacking)."""
+    if op_index == 0:
+        return False
+    before = significant[op_index - 1]
+    return before.type in (tokenize.NAME, tokenize.NUMBER, tokenize.STRING) and not keyword.iskeyword(
+        before.string) or (before.type == tokenize.OP and before.string in _OPERAND_END)
 
 
 def _is_binary_at(significant, at_index):

@@ -25,7 +25,16 @@ CASE_FIXES = {
     "u_h": "u_H", "u_uh": "u_uH", "u_nh": "u_nH",
     "u_hz": "u_Hz", "u_khz": "u_kHz", "u_ghz": "u_GHz",
     "u_w": "u_W",
+    "u_Farad": "u_F", "u_farad": "u_F", "u_OHM": "u_Ohm", "u_kOHM": "u_kOhm",
 }
+
+# SPICE-style SI suffixes glued to a number (`10k`, `2.53u`), used by AF-SINUMBER.
+# Upper-case `M` is absent on purpose: it is milli in SPICE but mega in everyday use.
+SI_EXPONENT = {"k": "e3", "K": "e3", "meg": "e6", "Meg": "e6", "MEG": "e6", "G": "e9",
+               "m": "e-3", "u": "e-6", "µ": "e-6", "n": "e-9", "p": "e-12", "f": "e-15"}
+# The same prefixes as they appear inside PySpice unit names (u_kOhm, u_MOhm, u_uF).
+SI_UNIT_PREFIX = {"k": "k", "K": "k", "meg": "M", "Meg": "M", "MEG": "M", "G": "G",
+                  "m": "m", "u": "u", "µ": "u", "n": "n", "p": "p", "f": "f"}
 
 # Bare names that are not PySpice units at all -> the intended unit.
 # Bare names whose meaning is unclear are absent: `PF` (peta or pico?), `s` and
