@@ -11,6 +11,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from usage_accounting.aggregate import export_run, summary_markdown
+from baselines.analogcoder_pro.run_local import response_choice
+
+
+def finish_reason(call):
+    response = call.get("response") or {}
+    return response.get("done_reason") or response_choice(response).get("finish_reason")
 
 
 def main():
@@ -34,13 +40,13 @@ def main():
     details = model.get("details", {})
     call_records = [(p, json.loads(p.read_text())) for p in (directory / "api_calls").rglob("*.json")]
     calls = [record for _, record in call_records]
-    truncated = sum(c.get("response", {}).get("done_reason") == "length" for c in calls)
-    truncated_tasks = {int(p.parent.parent.name.removeprefix("task_")) for p, c in call_records if c.get("response", {}).get("done_reason") == "length"}
+    truncated = sum(finish_reason(c) == "length" for c in calls)
+    truncated_tasks = {int(p.parent.parent.name.removeprefix("task_")) for p, c in call_records if finish_reason(c) == "length"}
     truncated_failures = truncated_tasks & {r["task_id"] for r in rows if r["status"] == "failed"}
     lines = [
-        "# AnalogCoder-Pro local baseline results", "",
+        "# AnalogCoder-Pro results", "",
         f"Model: `{config['model']}` ({details.get('parameter_size', 'unknown size')}, {details.get('quantization_level', 'unknown quantization')}).",
-        f"Model digest: `{model['digest']}`.", "",
+        f"Backend: `{config.get('backend', 'ollama')}`. Model digest: `{model.get('digest') or 'unavailable'}`.", "",
         f"Upstream: [{manifest['upstream']['revision']}]({manifest['upstream']['repository']}/tree/{manifest['upstream']['revision']}).",
         "",
         f"Finished attempts: {len(rows)}/{data['planned_attempts']}. Upstream-checker acceptances: {passes}/{len(rows)}.",
@@ -50,7 +56,7 @@ def main():
         f"Responses stopped at the configured output limit: {truncated}.",
         f"Tasks with at least one output-limit response: {len(truncated_tasks)}. Of these, {len(truncated_failures)} ended without upstream-checker acceptance.",
         "",
-        f"Each attempt allows {config['max_generations']} generation calls including repairs. Temperature {config['temperature']}; context {config['context']:,}; maximum output {config['max_tokens']:,}; base seed {config['seed']}; separate thinking {config['thinking']}; waveform feedback {config['vision']}.",
+        f"Each attempt allows {config['max_generations']} generation calls including repairs. Configured maximum output {config['max_tokens']:,}; waveform feedback {config['vision']}. See the per-call request files for actual sampling parameters.",
         "",
         "| Task | Circuit | Status | Calls | Vision calls | Seconds | Log |",
         "| --- | --- | --- | ---: | ---: | ---: | --- |",
@@ -87,7 +93,7 @@ def main():
         "",
         "This is the AnalogCoder-Pro generation benchmark, not the original AnalogCoder 24-task benchmark. The released VCO checker, sizing helper, and complete dynamic retrieval pipeline are unavailable; they are not silently replaced in this run.",
         "",
-        "Runtime adaptations include a native local Ollama transport, an alias for the upstream complex-prompt filename typo, simulator/attempt timeouts, and stage metadata instrumentation when listed in the manifest. Prompts, device examples, checkers, and acceptance thresholds remain unchanged.",
+        "Runtime adaptations include the selected model transport, an alias for the upstream complex-prompt filename typo, simulator/attempt timeouts, and stage metadata instrumentation when listed in the manifest.",
         "",
         "See [manifest.json](manifest.json), [model_info.json](model_info.json), [results.json](results.json), [results.csv](results.csv), and [installed_packages.txt](installed_packages.txt) for settings and machine-readable evidence.",
     ]

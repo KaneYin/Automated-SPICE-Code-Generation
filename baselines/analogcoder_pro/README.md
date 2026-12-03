@@ -1,4 +1,4 @@
-# AnalogCoder-Pro local Ollama baseline
+# AnalogCoder-Pro benchmark launcher
 
 This baseline runs the official AnalogCoder-Pro generation/repair workflow with
 the locally installed `qwen3.5:9b` model. This is the Pro benchmark, not the
@@ -58,10 +58,9 @@ UV_CACHE_DIR=.cache/uv uv pip install --python .venv/bin/python -r baselines/ana
 ollama list
 ```
 
-Ollama must already be running with `qwen3.5:9b` installed. The launcher does not
-download models, alter existing models, or call cloud APIs. If needed, start
-Ollama with its desktop app or `ollama serve`. A real voltage-divider simulation
-must produce 2.500000 V before any LLM requests are made.
+The default Ollama backend requires a running Ollama server with the selected
+model installed. If needed, start Ollama with its desktop app or `ollama serve`.
+Both backends run a local voltage-divider simulation before inference.
 
 Check the simulator and the unchanged upstream inverter checker without any LLM
 requests. This verifies that a known NMOS inverter is accepted and a noninverting
@@ -72,6 +71,55 @@ wire is rejected:
 ```
 
 ## Run
+
+### OpenRouter free-model smoke test
+
+Create a key on the [OpenRouter API keys page](https://openrouter.ai/keys).
+In zsh, enter the key at a hidden prompt, then run one generation of task 6:
+
+```zsh
+read -rs "OPENROUTER_API_KEY?OpenRouter API key: "
+export OPENROUTER_API_KEY
+.venv/bin/python baselines/analogcoder_pro/run_local.py \
+  --backend openrouter --model openrouter/free --no-vision \
+  --tasks 6 --trials 1 --max-generations 1 \
+  --autofix on --lint gate
+```
+
+The [free router](https://openrouter.ai/docs/guides/routing/routers/free-router)
+may choose a different model for each request. For a controlled comparison,
+replace `openrouter/free` with a specific model ID ending in `:free` from the
+[model catalog](https://openrouter.ai/models). Use the same model ID, task list,
+and harness flags for both `--context-mode full_history` and
+`--context-mode structured_state`. Allow up to three generations to exercise
+repair; a model that passes on its first answer won't enter the repair path.
+For waveform feedback, select a specific model with image input and omit
+`--no-vision` in every arm.
+
+OpenRouter may route each request to a different provider, and providers can
+serve different quantizations of the same model. Pass `--provider <endpoint>`
+(for example `--provider deepinfra/fp8`) to send every request to one provider
+endpoint with fallbacks disabled; the endpoint is recorded in the manifest. A
+model's endpoints are listed at
+`https://openrouter.ai/api/v1/models/<model-id>/endpoints`.
+
+Unset sampling parameters fall back to the provider's defaults, while Ollama
+applies the model's Modelfile defaults (`ollama show <model> --parameters`;
+for `qwen3.5:9b`: top_p 0.95, top_k 20, presence_penalty 1.5). To match a local
+run, pass them with `--top-p`, `--top-k` and `--presence-penalty`. With many
+parallel runs a provider can answer HTTP 429 or drop a connection;
+`--transient-retries N` (up to 8) resends such unserved requests with backoff
+and records each wait in the call record. The default, 0, records them as runner
+errors. `runs/analogcoder_pro/sweep_api_qwen9b.sh` uses all of these.
+
+The remote backend uses the model's context window. It sends the output cap and,
+when advertised by the selected model, the seed and reasoning setting. The
+provider can vary across requests. Inspect the saved request and response in
+`api_calls/` for the actual parameters, resolved model and provider. Inspect
+`results.json`, `usage/` and `harness/` for the checker outcome, usage and
+auto-fix/lint records. OpenRouter's HTTP 429 is recorded as a runner error.
+
+### Local Ollama
 
 Three-task pilot: common-source amplifier, NMOS inverter, and low-pass filter:
 

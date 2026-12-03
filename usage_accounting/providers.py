@@ -35,7 +35,7 @@ def normalize(provider, response):
             elif value is not None:
                 errors.append('Invalid ' + field)
         finish = response.get('done_reason')
-    elif provider in {'openai', 'openai_compatible', 'deepseek'}:
+    elif provider in {'openai', 'openai_compatible', 'deepseek', 'openrouter'}:
         raw = response.get('usage') or {}
         for key, native in [('input_tokens', 'prompt_tokens'), ('output_tokens', 'completion_tokens'),
                             ('provider_total_tokens', 'total_tokens')]:
@@ -47,6 +47,9 @@ def normalize(provider, response):
         if provider == 'openai':
             count('cached_input_tokens', details.get('cached_tokens'))
             count('cache_write_tokens', details.get('cache_write_tokens', 0))
+        elif provider == 'openrouter':
+            count('cached_input_tokens', details.get('cached_tokens'))
+            count('cache_write_tokens', details.get('cache_write_tokens'))
         elif provider == 'deepseek':
             count('cached_input_tokens', raw.get('prompt_cache_hit_tokens'))
             # DeepSeek exposes cache hits and misses; writes are not a separate input bucket here.

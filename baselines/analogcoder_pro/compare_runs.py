@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from context_engineering.state import classify  # noqa: E402
+from baselines.analogcoder_pro.run_local import response_choice  # noqa: E402
 from usage_accounting.aggregate import load_calls  # noqa: E402
 
 
@@ -43,7 +44,7 @@ def analyse(directory):
     calls = load_calls(directory)
     rows = {r["task_id"]: r for r in results["results"]}
     out = {"run": directory.name, "mode": manifest["config"].get("context_mode", "full_history"),
-           "digest": manifest["model"]["digest"][:12], "finished": results["finished_attempts"],
+           "digest": (manifest["model"].get("digest") or "")[:12] or None, "finished": results["finished_attempts"],
            "planned": results["planned_attempts"], "passed": results["passed_attempts"],
            "runner_errors": results["runner_errors"],
            "wall_minutes": round(sum(r["wall_seconds"] for r in rows.values()) / 60, 2)}
@@ -96,8 +97,10 @@ def analyse(directory):
     initial = {}
     for path in sorted((directory / "api_calls").glob("task_*/trial_0/call_001.json")):
         response = json.loads(path.read_text()).get("response") or {}
-        text = (response.get("message") or {}).get("content", "")
-        initial[int(path.parts[-3].split("_")[1])] = hashlib.sha256(text.encode()).hexdigest()[:12]
+        message = response.get("message") or response_choice(response).get("message") or {}
+        text = message.get("content")
+        if text:
+            initial[int(path.parts[-3].split("_")[1])] = hashlib.sha256(text.encode()).hexdigest()[:12]
     out["initial_answer_hashes"] = initial
     strategy = collections.Counter()
     for path in (directory / "api_calls").glob("task_*/trial_*/call_*.json"):

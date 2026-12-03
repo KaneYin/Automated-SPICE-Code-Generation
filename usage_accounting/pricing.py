@@ -50,6 +50,17 @@ def load_pricing(value=None):
 
 
 def api_cost(record, config):
+    if (record['provider'] == 'openrouter' and record.get('status') == 'completed'
+            and config['currency'] == 'USD'):
+        cost = record.get('raw_usage', {}).get('cost')
+        if isinstance(cost, (int, float)) and not isinstance(cost, bool):
+            try:
+                amount = number(cost)
+            except ValueError:
+                pass  # Fall back to configured rates when the response has invalid cost.
+            else:
+                return {'known_subtotal': str(amount), 'complete': True, 'currency': 'USD',
+                        'unknown_reason': None, 'label': 'OpenRouter reported usage cost'}
     if record['provider'] == 'ollama' and record.get('billing_mode', 'local') == 'local':
         return {'known_subtotal': '0', 'complete': True, 'currency': config['currency'],
                 'unknown_reason': None, 'label': 'Local API charge; compute excluded'}

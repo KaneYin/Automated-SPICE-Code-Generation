@@ -1,7 +1,10 @@
 # Zero-token auto-fix and lint layer
 
-Status on 2026-11-17: implemented and validated offline. No live model run has
-used it yet, so no live pass-rate effect is claimed.
+Status on 2026-11-17: implemented and validated offline, plus one small live
+comparison (Runs 013–018 in the [experiment log](../EXPERIMENT_LOG.md#auto-fix-and-lint-comparison-runs-013018):
+tasks 7, 14, 24, one trial). There, auto-fix turned task 14's identical first answer
+from a failure into a pass at generation 0 in all three auto-fix runs; pass-rate
+effects beyond that are not established.
 
 With the local model `qwen3.5:9b`, many failures come from mechanical
 PySpice/Python slips rather than circuit design (see the failure analysis in the

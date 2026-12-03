@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run pinned AnalogCoder-Pro prompts/checkers against a local Ollama model."""
+"""Run pinned AnalogCoder-Pro prompts/checkers using Ollama or OpenRouter."""
 from __future__ import annotations
 
 import argparse
 import csv
 import hashlib
+import http.client
 from importlib import metadata
 import json
 import os
@@ -14,10 +15,12 @@ import re
 import runpy
 import shutil
 import signal
+import ssl
 import subprocess
 import sys
 import time
 from types import SimpleNamespace
+import urllib.error
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
@@ -44,12 +47,16 @@ def write_json(path, data):
     temporary.replace(path)
 
 
-def api(endpoint, route, payload=None, timeout=30):
+OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1"
+OPENROUTER_KEY_ENV = "OPENROUTER_API_KEY"
+
+
+def api(endpoint, route, payload=None, timeout=30, *, api_key=None):
     data = None if payload is None else json.dumps(payload).encode()
-    request = urllib.request.Request(
-        endpoint.rstrip("/") + route, data=data,
-        headers={"Content-Type": "application/json"},
-    )
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    request = urllib.request.Request(endpoint.rstrip("/") + route, data=data, headers=headers)
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
@@ -180,7 +187,27 @@ def autofix_note(rewrites):
     return "\n".join(lines)
 
 
-class OllamaCompletions:
+class CompletionResult(SimpleNamespace):
+    """Support the vendored runner's legacy dict access for some model names."""
+
+    def __getitem__(self, key):
+        if key == "message":
+            return {"content": self.choices[0].message.content}
+        raise KeyError(key)
+
+
+def response_choice(response):
+    choices = response.get("choices") or []
+    return choices[0] if choices else {}
+
+
+def has_images(messages):
+    return any(m.get("images") or (isinstance(m["content"], list) and any(
+        b.get("type") == "image_url" for b in m["content"]
+    )) for m in messages)
+
+
+class HarnessCompletions:
     def __init__(self, config, call_dir, seed, recorder=None):
         self.config, self.call_dir, self.seed = config, call_dir, seed
         self.count = 0
@@ -192,12 +219,8 @@ class OllamaCompletions:
         It has its own seed and file name so the generation calls keep the same
         numbering and seeds as in every other context mode.
         """
-        request = {
-            "model": model, "messages": messages, "stream": False,
-            "think": self.config["thinking"], "keep_alive": "30m",
-            "options": {"temperature": 0.0, "num_ctx": self.config["context"],
-                        "num_predict": SUMMARY_MAX_TOKENS, "seed": self.seed + 500000 + self.count},
-        }
+        request = self.build_request(model, messages, 0.0, SUMMARY_MAX_TOKENS,
+                                     self.seed + 500000 + self.count)
         path = self.call_dir / f"call_{self.count:03d}_summary.json"
         record = {"request": request, "started_at": time.time()}
         write_json(path, record)
@@ -205,10 +228,12 @@ class OllamaCompletions:
         generation = current_context().get("generation_index")
         with call_context("context_summary", generation_index=generation):
             usage_record = self.recorder.start(request, current_context(), raw_path=path) if self.recorder else None
-            print(f"Ollama call {self.count}: context summary", flush=True)
+            print(f"{self.backend} call {self.count}: context summary", flush=True)
             try:
-                response = api(self.config["endpoint"], "/api/chat", request, self.config["request_timeout"])
+                response = self.send(request)
             except Exception as exc:
+                if getattr(self, "last_retries", None):
+                    record["transport_retries"] = self.last_retries
                 # The strategy falls back to latest feedback; the failure stays on record.
                 record.update(error=str(exc), wall_seconds=round(time.monotonic() - started, 3))
                 write_json(path, record)
@@ -216,10 +241,12 @@ class OllamaCompletions:
                     self.recorder.finish(usage_record, error=str(exc), wall_seconds=time.monotonic() - started)
                 return None
             record.update(response=response, wall_seconds=round(time.monotonic() - started, 3))
+            if getattr(self, "last_retries", None):
+                record["transport_retries"] = self.last_retries
             write_json(path, record)
             if self.recorder:
                 self.recorder.finish(usage_record, response=response, wall_seconds=record["wall_seconds"])
-        return response["message"].get("content", "")
+        return self.answer(response)
 
     def create(self, *, model, messages, temperature, **kwargs):
         self.count += 1
@@ -241,6 +268,60 @@ class OllamaCompletions:
             messages = [dict(m) for m in messages]  # never mutate the upstream conversation
             messages[-1]["content"] = messages[-1]["content"].rstrip() + "\n\n" + autofix_note(records[-1]["rewrites"])
             context_strategy = dict(context_strategy or {"mode": mode}, autofix_note_for_generation=records[-1]["generation_index"])
+        request = self.build_request(model, messages, temperature, self.config["max_tokens"],
+                                     self.seed + self.count - 1)
+        path = self.call_dir / f"call_{self.count:03d}.json"
+        record = {"request": request, "started_at": time.time()}
+        if context_strategy is not None:
+            record["context_strategy"] = context_strategy
+        write_json(path, record)
+        # Persist lifecycle before dispatch. Persistence failure stops the request.
+        usage_record = self.recorder.start(request, current_context(), raw_path=path) if self.recorder else None
+        started = time.monotonic()
+        print(f"{self.backend} call {self.count}: {'vision' if has_images(request['messages']) else 'text'}", flush=True)
+        try:
+            response = self.send(request)
+            record["response"] = response
+            # Save provider evidence before accounting or answer extraction.
+            record["wall_seconds"] = round(time.monotonic() - started, 3)
+            write_json(path, record)
+            if self.recorder:
+                self.recorder.finish(usage_record, response=response, wall_seconds=record["wall_seconds"])
+        except Exception as exc:
+            record["error"] = str(exc)
+            if self.recorder and "response" not in record:
+                self.recorder.finish(usage_record, error=str(exc), wall_seconds=time.monotonic() - started)
+            raise
+        finally:
+            record["wall_seconds"] = round(time.monotonic() - started, 3)
+            if getattr(self, "last_retries", None):
+                # wall_seconds includes these waits.
+                record["transport_retries"] = self.last_retries
+            write_json(path, record)
+        answer = self.answer(response)
+        if not answer.strip():
+            raise RuntimeError(f"{self.backend} returned no answer in call {self.count}; see {path}")
+        prompt_tokens, completion_tokens = self.token_counts(response)
+        print(f"{self.backend} call {self.count}: {completion_tokens} output tokens in {record['wall_seconds']}s", flush=True)
+        self.check_context(prompt_tokens, completion_tokens, record, path)
+        result = CompletionResult(choices=[SimpleNamespace(message=SimpleNamespace(content=answer))])
+        # The upstream guards usage with hasattr. Missing telemetry must not look
+        # like a measured zero and must not cause its cumulative additions to fail.
+        if all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in (prompt_tokens, completion_tokens)):
+            result.usage = SimpleNamespace(
+                prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
+                total_tokens=prompt_tokens + completion_tokens,
+            )
+        return result
+
+    def check_context(self, prompt_tokens, completion_tokens, record, path):
+        """Backend-specific context diagnostics, if available."""
+
+
+class OllamaCompletions(HarnessCompletions):
+    backend = "Ollama"
+
+    def build_request(self, model, messages, temperature, max_tokens, seed):
         native_messages = []
         for message in messages:
             item = {"role": message["role"]}
@@ -255,47 +336,27 @@ class OllamaCompletions:
                     for block in message["content"] if block["type"] == "image_url"
                 ]
             native_messages.append(item)
-        request = {
+        return {
             "model": model, "messages": native_messages, "stream": False,
             "think": self.config["thinking"], "keep_alive": "30m",
             "options": {
                 "temperature": temperature,
                 "num_ctx": self.config["context"],
-                "num_predict": self.config["max_tokens"],
-                "seed": self.seed + self.count - 1,
+                "num_predict": max_tokens,
+                "seed": seed,
             },
         }
-        path = self.call_dir / f"call_{self.count:03d}.json"
-        record = {"request": request, "started_at": time.time()}
-        if context_strategy is not None:
-            record["context_strategy"] = context_strategy
-        write_json(path, record)
-        # Persist lifecycle before dispatch. Persistence failure stops the request.
-        usage_record = self.recorder.start(request, current_context(), raw_path=path) if self.recorder else None
-        started = time.monotonic()
-        print(f"Ollama call {self.count}: {'vision' if any(m.get('images') for m in native_messages) else 'text'}", flush=True)
-        try:
-            response = api(self.config["endpoint"], "/api/chat", request, self.config["request_timeout"])
-            record["response"] = response
-            # Save provider evidence before accounting or answer extraction.
-            record["wall_seconds"] = round(time.monotonic() - started, 3)
-            write_json(path, record)
-            if self.recorder:
-                self.recorder.finish(usage_record, response=response, wall_seconds=record["wall_seconds"])
-        except Exception as exc:
-            record["error"] = str(exc)
-            if self.recorder and "response" not in record:
-                self.recorder.finish(usage_record, error=str(exc), wall_seconds=time.monotonic() - started)
-            raise
-        finally:
-            record["wall_seconds"] = round(time.monotonic() - started, 3)
-            write_json(path, record)
-        answer = response["message"].get("content", "")
-        if not answer.strip():
-            raise RuntimeError(f"Ollama returned no answer (done_reason={response.get('done_reason')}). See {path}")
-        prompt_tokens = response.get("prompt_eval_count")
-        completion_tokens = response.get("eval_count")
-        print(f"Ollama call {self.count}: {completion_tokens} output tokens in {record['wall_seconds']}s", flush=True)
+
+    def send(self, request):
+        return api(self.config["endpoint"], "/api/chat", request, self.config["request_timeout"])
+
+    def answer(self, response):
+        return response["message"].get("content") or ""
+
+    def token_counts(self, response):
+        return response.get("prompt_eval_count"), response.get("eval_count")
+
+    def check_context(self, prompt_tokens, completion_tokens, record, path):
         if isinstance(prompt_tokens, int) and isinstance(completion_tokens, int) \
                 and prompt_tokens + completion_tokens >= self.config["context"]:
             # The server shifts context instead of failing; earlier text may be gone.
@@ -303,15 +364,113 @@ class OllamaCompletions:
             write_json(path, record)
             print(f"WARNING: call {self.count} filled the {self.config['context']}-token context window "
                   f"({prompt_tokens} input + {completion_tokens} output); earlier text may have been dropped.", flush=True)
-        result = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=answer))])
-        # The upstream guards usage with hasattr. Missing telemetry must not look
-        # like a measured zero and must not cause its cumulative additions to fail.
-        if all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in (prompt_tokens, completion_tokens)):
-            result.usage = SimpleNamespace(
-                prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
-                total_tokens=prompt_tokens + completion_tokens,
+
+
+class TransientHTTPError(RuntimeError):
+    def __init__(self, message, retry_after=None):
+        super().__init__(message)
+        self.retry_after = retry_after.strip() if isinstance(retry_after, str) else None
+
+
+class OpenRouterCompletions(HarnessCompletions):
+    backend = "OpenRouter"
+
+    def __init__(self, config, call_dir, seed, api_key, model_info, recorder=None):
+        super().__init__(config, call_dir, seed, recorder)
+        self.api_key = api_key
+        self.parameters = set(model_info.get("supported_parameters") or ())
+
+    def build_request(self, model, messages, temperature, max_tokens, seed):
+        request = {"model": model, "messages": messages, "stream": False,
+                   "max_tokens": max_tokens, "temperature": temperature}
+        if "seed" in self.parameters:
+            request["seed"] = seed
+        if "reasoning" in self.parameters:
+            request["reasoning"] = {"enabled": self.config["thinking"]}
+        for name in ("top_p", "top_k", "presence_penalty"):
+            # Unset means the provider's default. Ollama instead applies the
+            # model's Modelfile defaults (qwen3.5:9b: 0.95, 20, 1.5).
+            if self.config.get(name) is not None:
+                request[name] = self.config[name]
+        if self.config.get("provider"):
+            # One provider endpoint (e.g. deepinfra/fp8), no fallback: weights,
+            # quantization and seed handling stay the same across calls.
+            request["provider"] = {"only": [self.config["provider"]], "allow_fallbacks": False}
+        return request
+
+    RETRY_STATUS = (429, 502, 503)
+    RETRY_DELAYS = (15, 30, 60, 120, 240, 300, 300, 300)
+
+    def send(self, request):
+        # With --transient-retries N, a 429/502/503 or an interrupted/non-JSON
+        # response body is resent up to N times with backoff. No answer was received (e.g. the provider's shared pool is
+        # full), so resending it does not change the experiment. Waits are
+        # recorded in the call record; wall_seconds includes them.
+        self.last_retries = []
+        delays = self.RETRY_DELAYS[:self.config.get("transient_retries") or 0]
+        for delay in delays + (None,):
+            try:
+                return self.send_once(request)
+            except TransientHTTPError as exc:
+                if delay is None:
+                    raise RuntimeError(str(exc)) from None
+                wait = delay
+                if exc.retry_after and exc.retry_after.isdigit():
+                    wait = max(wait, min(int(exc.retry_after), 600))
+                print(f"{exc}; retry {len(self.last_retries) + 1}/{len(delays)} in {wait}s", flush=True)
+                self.last_retries.append({"error": str(exc), "wait_seconds": wait})
+                time.sleep(wait)
+
+    def send_once(self, request):
+        try:
+            response = api(OPENROUTER_ENDPOINT, "/chat/completions", request,
+                           self.config["request_timeout"], api_key=self.api_key)
+        except (json.JSONDecodeError, http.client.HTTPException, ConnectionError, ssl.SSLError) as exc:
+            # Cut-off or non-JSON body, dropped connection, TLS failure: no answer
+            # was received. Read timeouts are not retried.
+            raise TransientHTTPError(f"OpenRouter interrupted response ({type(exc).__name__}: "
+                                     f"{str(exc)[:80]})") from None
+        except urllib.error.HTTPError as exc:
+            headers = exc.headers or {}
+            with exc:
+                try:
+                    body = json.loads(exc.read(16_384))
+                except (ValueError, OSError):
+                    body = None
+            error = body.get("error") if isinstance(body, dict) else None
+            metadata = error.get("metadata") if isinstance(error, dict) else None
+            if not isinstance(metadata, dict):
+                metadata = {}
+            details = {
+                "Retry-After": headers.get("Retry-After"),
+                "X-RateLimit-Reset": headers.get("X-RateLimit-Reset"),
+                "limit_source": metadata.get("limit_source"),
+                "provider": metadata.get("provider_name"),
+            }
+            hints = "".join(
+                f", {name}: {' '.join(value.replace(self.api_key, '[redacted]').split())[:120]}"
+                for name, value in details.items() if isinstance(value, str) and value.strip()
             )
-        return result
+            if exc.code in self.RETRY_STATUS:
+                raise TransientHTTPError(f"OpenRouter HTTP {exc.code}{hints}", details["Retry-After"]) from None
+            raise RuntimeError(f"OpenRouter HTTP {exc.code}{hints}") from None
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, (ConnectionError, ssl.SSLError)):
+                raise TransientHTTPError(f"OpenRouter connection failed ({type(exc.reason).__name__}: "
+                                         f"{str(exc.reason)[:80]})") from None
+            raise
+        if response.get("error") or response_choice(response).get("error"):
+            error = response.get("error") or response_choice(response)["error"]
+            message = str(error.get("message", "")).replace(self.api_key, "[redacted]")
+            raise RuntimeError(f"OpenRouter API error {error.get('code')}: {message}")
+        return response
+
+    def answer(self, response):
+        return (response_choice(response).get("message") or {}).get("content") or ""
+
+    def token_counts(self, response):
+        usage = response.get("usage") or {}
+        return usage.get("prompt_tokens"), usage.get("completion_tokens")
 
 
 def worker(directory, task_id, trial):
@@ -325,12 +484,20 @@ def worker(directory, task_id, trial):
     tokenizer = load_tokenizer(manifest["usage_tokenizer"]["config_path"]) if manifest.get("usage_tokenizer") else None
     if tokenizer is not None and tokenizer.provenance != manifest["usage_tokenizer"]:
         raise RuntimeError("Tokenizer identity changed after manifest snapshot")
-    recorder = Recorder(directory, provider="ollama", run_id=manifest.get("run_id"), task_id=task_id, trial_id=trial,
+    remote = config.get("backend") == "openrouter"
+    api_key = os.environ.pop(OPENROUTER_KEY_ENV) if remote else None
+    recorder = Recorder(directory, provider=config.get("backend", "ollama"),
+                        run_id=manifest.get("run_id"), task_id=task_id, trial_id=trial,
                         model_digest=manifest["model"].get("digest"),
                         model_name=config['model'], tokenizer=tokenizer,
-                        billing_mode='local' if _local_endpoint(config['endpoint'], config['model']) else 'unknown',
+                        billing_mode='api' if remote else
+                        'local' if _local_endpoint(config['endpoint'], config['model']) else 'unknown',
                         server_version=manifest.get("ollama_version"), pricing=manifest.get("usage_pricing"))
-    completions = OllamaCompletions(config, call_dir, config["seed"] + task_id * 1000 + trial * 100, recorder=recorder)
+    seed = config["seed"] + task_id * 1000 + trial * 100
+    if remote:
+        completions = OpenRouterCompletions(config, call_dir, seed, api_key, manifest["model"], recorder)
+    else:
+        completions = OllamaCompletions(config, call_dir, seed, recorder)
 
     def local_client(**kwargs):
         return SimpleNamespace(chat=SimpleNamespace(completions=completions))
@@ -349,7 +516,7 @@ def worker(directory, task_id, trial):
         "run.py", "--model", config["model"], "--temperature", str(config["temperature"]),
         "--task_id", str(task_id), "--num_of_done", str(trial),
         "--num_per_task", str(trial + 1), "--num_of_retry", str(config["max_generations"]),
-        "--api_key", "ollama-local",
+        "--api_key", "launcher-managed",
     ]
     if not config["vision"]:
         sys.argv.append("--no_vlm")
@@ -363,7 +530,7 @@ def worker(directory, task_id, trial):
 
 def save_results(directory, manifest, results):
     summary = {
-        "label": "Local-model AnalogCoder-Pro baseline; upstream checker acceptance",
+        "label": f"AnalogCoder-Pro via {manifest['config'].get('backend', 'ollama')}; upstream checker acceptance",
         "planned_attempts": len(manifest["config"]["tasks"]) * manifest["config"]["trials"],
         "finished_attempts": len(results),
         "passed_attempts": sum(r["status"] == "passed" for r in results),
@@ -389,8 +556,18 @@ def save_results(directory, manifest, results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="qwen3.5:9b")
-    parser.add_argument("--endpoint", default="http://127.0.0.1:11434")
+    parser.add_argument("--backend", choices=("ollama", "openrouter"), default="ollama")
+    parser.add_argument("--model", help="Ollama model tag or an explicit OpenRouter model ID")
+    parser.add_argument("--endpoint", help="Ollama server URL (default: http://127.0.0.1:11434)")
+    parser.add_argument("--provider", help="OpenRouter only: pin one provider endpoint, e.g. deepinfra/fp8, "
+                                           "with fallbacks disabled")
+    parser.add_argument("--transient-retries", type=int, default=0,
+                        help="OpenRouter only: resend after HTTP 429/502/503 or an interrupted response up to N times (max 8) with "
+                             "backoff of 15 s doubling to 300 s; default 0 records the error")
+    parser.add_argument("--top-p", type=float, help="OpenRouter only: nucleus sampling (default: provider's)")
+    parser.add_argument("--top-k", type=int, help="OpenRouter only: top-k sampling (default: provider's)")
+    parser.add_argument("--presence-penalty", type=float,
+                        help="OpenRouter only: presence penalty (default: provider's)")
     parser.add_argument("--tasks", nargs="+", default=["1", "6", "10"], help="Task IDs, or 'all' for 1-28")
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--max-generations", type=int, default=3, help="Includes initial generation")
@@ -416,52 +593,96 @@ def main():
     parser.add_argument("--usage-pricing", type=Path, help="Optional versioned usage-price configuration; stored in run manifest")
     parser.add_argument("--usage-tokenizer-config", type=Path, help="Optional local tokenizer configuration for estimated component counts")
     args = parser.parse_args()
+    remote = args.backend == "openrouter"
+    if remote:
+        if args.endpoint:
+            parser.error("--endpoint is only available with the Ollama backend")
+        if not args.model:
+            parser.error("Specify an OpenRouter model ID with --model")
+        if not os.environ.get(OPENROUTER_KEY_ENV, "").strip():
+            parser.error(f"Set {OPENROUTER_KEY_ENV} in the environment")
+        if args.usage_tokenizer_config:
+            parser.error("--usage-tokenizer-config requires a local model digest")
+        args.endpoint = OPENROUTER_ENDPOINT
+    else:
+        if args.provider:
+            parser.error("--provider is only available with the OpenRouter backend")
+        if args.transient_retries:
+            parser.error("--transient-retries is only available with the OpenRouter backend")
+        if any(v is not None for v in (args.top_p, args.top_k, args.presence_penalty)):
+            parser.error("--top-p/--top-k/--presence-penalty are only available with the OpenRouter backend; "
+                         "Ollama uses the model's Modelfile defaults")
+        args.model = args.model or "qwen3.5:9b"
+        args.endpoint = args.endpoint or "http://127.0.0.1:11434"
     args.tasks = list(range(1, 29)) if args.tasks == ["all"] else list(dict.fromkeys(map(int, args.tasks)))
     if any(task not in range(1, 29) for task in args.tasks):
         parser.error("Use tasks 1-28. Upstream lacks the VCO checker and sizing helper for other tasks.")
+    if not 0 <= args.transient_retries <= 8:
+        parser.error("--transient-retries must be between 0 and 8")
     if min(args.trials, args.max_generations, args.context, args.max_tokens, args.request_timeout, args.attempt_timeout) < 1:
         parser.error("Trial counts, budgets, and timeouts must be positive.")
-    budget_errors, budget_warnings = check_budget(args.context, args.max_tokens, args.max_generations,
-                                                  args.request_timeout, args.attempt_timeout, args.context_mode)
-    if budget_errors:
-        parser.error(" ".join(budget_errors))
-    for warning in budget_warnings:
-        print("WARNING: " + warning, flush=True)
+    if not remote:
+        budget_errors, budget_warnings = check_budget(args.context, args.max_tokens, args.max_generations,
+                                                      args.request_timeout, args.attempt_timeout, args.context_mode)
+        if budget_errors:
+            parser.error(" ".join(budget_errors))
+        for warning in budget_warnings:
+            print("WARNING: " + warning, flush=True)
     pricing = load_pricing(args.usage_pricing) if args.usage_pricing else None
     tokenizer = load_tokenizer(args.usage_tokenizer_config)
     provenance = verify_upstream()
-    tags = api(args.endpoint, "/api/tags")
-    model = next((m for m in tags["models"] if m["name"] == args.model), None)
-    if model is None:
-        parser.error(f"Model {args.model!r} is not installed. Available: {[m['name'] for m in tags['models']]}")
-    if tokenizer is not None and tokenizer.model_digest != model['digest']:
-        parser.error('Tokenizer model digest does not match the installed model')
-    show = api(args.endpoint, "/api/show", {"model": args.model})
-    if args.vision and "vision" not in show.get("capabilities", []):
-        parser.error("This model has no vision capability. Pass --no-vision for a text-only ablation.")
+    if remote:
+        if args.model == "openrouter/free":
+            # The router selects a free model at request time. Its resolved model
+            # is recorded per call, so it has no single catalog identity.
+            model = {"id": args.model}
+            if args.vision:
+                parser.error("Use --no-vision with openrouter/free, or select a specific vision-capable model")
+        else:
+            catalog = api(OPENROUTER_ENDPOINT, "/models", timeout=30)["data"]
+            model = next((entry for entry in catalog if entry["id"] == args.model), None)
+            if model is None:
+                parser.error(f"Model {args.model!r} was not found in the OpenRouter catalog")
+            if args.vision and "image" not in model["architecture"].get("input_modalities", []):
+                parser.error("This model has no image input. Pass --no-vision for a text-only run")
+        show = model
+    else:
+        tags = api(args.endpoint, "/api/tags")
+        model = next((m for m in tags["models"] if m["name"] == args.model), None)
+        if model is None:
+            parser.error(f"Model {args.model!r} is not installed. Available: {[m['name'] for m in tags['models']]}")
+        if tokenizer is not None and tokenizer.model_digest != model['digest']:
+            parser.error('Tokenizer model digest does not match the installed model')
+        show = api(args.endpoint, "/api/show", {"model": args.model})
+        if args.vision and "vision" not in show.get("capabilities", []):
+            parser.error("This model has no vision capability. Pass --no-vision for a text-only ablation.")
     directory = (args.out or ROOT / "runs" / "analogcoder_pro" / time.strftime("%Y%m%d-%H%M%S")).resolve()
     directory.mkdir(parents=True, exist_ok=False)
     env = child_environment()
+    if not remote:
+        env.pop(OPENROUTER_KEY_ENV, None)
     env["MPLCONFIGDIR"] = str(directory / "matplotlib")
     manifest = {
         'run_id': directory.name,
         "upstream": {k: provenance[k] for k in ("repository", "revision")},
         "config": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items() if key != "out"},
-        "model": model, "ollama_version": api(args.endpoint, "/api/version"),
+        "model": model,
         "python": sys.version, "platform": platform.platform(),
         "launcher_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "ngspice_library": env.get("NGSPICE_LIBRARY_PATH"),
-        "compatibility": ["Native Ollama transport with explicit context/output/seed/thinking settings", "Runtime alias for upstream prompt_template_comptex.md typo", "60s cap on simulator subprocesses"],
+        "compatibility": ["Runtime alias for upstream prompt_template_comptex.md typo", "60s cap on simulator subprocesses"],
         "context_strategy": {"version": CONTEXT_VERSION, "mode": args.context_mode},
         "usage_schema_version": 1,
         "usage_pricing": pricing,
         "usage_tokenizer": tokenizer.provenance if tokenizer is not None else None,
     }
+    if not remote:
+        manifest["ollama_version"] = api(args.endpoint, "/api/version")
     write_json(directory / "manifest.json", manifest)
     write_json(directory / "model_info.json", show)
     packages = sorted(f"{d.metadata['Name']}=={d.version}" for d in metadata.distributions())
     (directory / "installed_packages.txt").write_text("\n".join(packages) + "\n")
-    simulator_check(env, directory)
+    simulator_check({k: v for k, v in env.items() if k != OPENROUTER_KEY_ENV}, directory)
     shutil.copytree(HERE / "upstream", directory / "work")
     manifest["usage_instrumentation"] = instrument_runtime(directory / "work" / "run.py")
     harness = prepare_harness_runtime(directory / "work", manifest["config"],
@@ -472,6 +693,7 @@ def main():
     shutil.copyfile(directory / "work" / "prompt_template_comptex.md", directory / "work" / "prompt_template_complex.md")
     with (HERE / "upstream" / "problem_set.tsv").open() as handle:
         task_names = {int(row["Id"]): row["Circuit"] for row in csv.DictReader(handle, delimiter="\t")}
+    ledger = Recorder(directory, provider=args.backend)
     results = []
     save_results(directory, manifest, results)
     print(f"Artifacts: {directory}", flush=True)
@@ -496,13 +718,13 @@ def main():
                     except subprocess.TimeoutExpired:
                         os.killpg(process.pid, signal.SIGKILL)
                         process.wait()
-                    Recorder(directory, provider="ollama").interrupt_pending(task_id, trial)
+                    ledger.interrupt_pending(task_id, trial)
                     if isinstance(exc, KeyboardInterrupt):
                         save_results(directory, manifest, results)
                         raise
                     timed_out = True
                     returncode = process.returncode
-            Recorder(directory, provider="ollama").interrupt_pending(task_id, trial)
+            ledger.interrupt_pending(task_id, trial)
             successes = sorted((directory / "work").glob(f"*/p{task_id}/{trial}/*_success.py"))
             calls = [json.loads(p.read_text()) for p in sorted((directory / "api_calls" / f"task_{task_id}" / f"trial_{trial}").glob("*.json"))]
             measured = [c for c in load_calls(directory) if c["task_id"] == task_id and c["trial_id"] == trial]
@@ -514,7 +736,7 @@ def main():
                 "returncode": returncode, "wall_seconds": round(time.monotonic() - started, 3),
                 "started_at": attempt_started_at, "ended_at": time.time(),
                 "api_calls": len(calls),
-                "vision_calls": sum(any(m.get("images") for m in c["request"]["messages"]) for c in calls),
+                "vision_calls": sum(has_images(c["request"]["messages"]) for c in calls),
                 "prompt_tokens": sum(input_known),
                 "completion_tokens": sum(output_known),
                 "prompt_tokens_known_calls": len(input_known),

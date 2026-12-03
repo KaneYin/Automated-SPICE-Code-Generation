@@ -1,11 +1,13 @@
 """Offline checks for Pro stage patches and the unchanged native transport."""
 import ast
+from io import BytesIO
 import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from baselines.analogcoder_pro.instrumentation import HELPER, instrument_source
 from baselines.analogcoder_pro import run_local
@@ -99,6 +101,102 @@ class ProInstrumentationTests(unittest.TestCase):
             records = load_calls(directory)
             self.assertEqual(records[0]["usage"]["input_tokens"], None)
             self.assertEqual(records[1]["status"], "error")
+
+
+class OpenRouterTransportTests(unittest.TestCase):
+    def test_sampling_parameters_are_sent_only_when_set(self):
+        base = dict(thinking=False, max_tokens=4096, request_timeout=5)
+        with tempfile.TemporaryDirectory() as temporary:
+            unset = run_local.OpenRouterCompletions(base, Path(temporary), 100, "test-key", {})
+            request = unset.build_request("m", [], .5, 10, 1)
+            for name in ("top_p", "top_k", "presence_penalty"):
+                self.assertNotIn(name, request)
+            config = dict(base, top_p=.95, top_k=20, presence_penalty=1.5)
+            request = run_local.OpenRouterCompletions(config, Path(temporary), 100, "test-key", {}) \
+                .build_request("m", [], .5, 10, 1)
+            self.assertEqual((request["top_p"], request["top_k"], request["presence_penalty"]), (.95, 20, 1.5))
+
+    def test_provider_pin_is_sent_without_fallback(self):
+        base = dict(thinking=False, max_tokens=4096, request_timeout=5)
+        with tempfile.TemporaryDirectory() as temporary:
+            unpinned = run_local.OpenRouterCompletions(base, Path(temporary), 100, "test-key", {})
+            self.assertNotIn("provider", unpinned.build_request("m", [], .5, 10, 1))
+            pinned = run_local.OpenRouterCompletions(dict(base, provider="deepinfra/fp8"), Path(temporary),
+                                                     100, "test-key", {})
+            request = pinned.build_request("m", [], .5, 10, 1)
+            self.assertEqual(request["provider"], {"only": ["deepinfra/fp8"], "allow_fallbacks": False})
+
+    def test_rate_limit_is_recorded_without_retry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            calls = directory / "api_calls/task_1/trial_0"
+            calls.mkdir(parents=True)
+            config = dict(thinking=False, max_tokens=4096, request_timeout=5)
+            recorder = Recorder(directory, "openrouter", task_id=1, trial_id=0)
+            adapter = run_local.OpenRouterCompletions(config, calls, 100, "test-key", {}, recorder)
+            body = {"error": {"metadata": {
+                "limit_source": "upstream_provider_shared_pool",
+                "provider_name": "Google AI Studio",
+                "raw": "private provider payload",
+            }}}
+            error = HTTPError(run_local.OPENROUTER_ENDPOINT, 429, "rate limit",
+                              {"Retry-After": "30", "X-RateLimit-Reset": "1794985200000"},
+                              BytesIO(json.dumps(body).encode()))
+            with patch.object(run_local, "api", side_effect=error) as transport:
+                with self.assertRaisesRegex(RuntimeError, "OpenRouter HTTP 429, Retry-After: 30"):
+                    adapter.create(model="google/gemma-4-31b-it:free", messages=[], temperature=.5)
+            transport.assert_called_once()
+            record, = load_calls(directory)
+            self.assertEqual(record["status"], "error")
+            self.assertIsNone(record["usage"]["input_tokens"])
+            raw_record = json.loads((calls / "call_001.json").read_text())
+            self.assertEqual(raw_record["error"], record["error"])
+            self.assertIn("X-RateLimit-Reset: 1794985200000", record["error"])
+            self.assertIn("limit_source: upstream_provider_shared_pool", record["error"])
+            self.assertIn("provider: Google AI Studio", record["error"])
+            self.assertNotIn("private provider payload", record["error"])
+
+    def test_transient_errors_are_retried_when_enabled(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            calls = directory / "api_calls/task_1/trial_0"
+            calls.mkdir(parents=True)
+            config = dict(thinking=False, max_tokens=4096, request_timeout=5, transient_retries=2)
+            recorder = Recorder(directory, "openrouter", task_id=1, trial_id=0)
+            adapter = run_local.OpenRouterCompletions(config, calls, 100, "test-key", {}, recorder)
+
+            def limited():
+                body = {"error": {"metadata": {"limit_source": "upstream_provider_shared_pool"}}}
+                return HTTPError(run_local.OPENROUTER_ENDPOINT, 429, "rate limit", {"Retry-After": "40"},
+                                 BytesIO(json.dumps(body).encode()))
+            success = {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+                       "usage": {"prompt_tokens": 3, "completion_tokens": 1}}
+            with patch.object(run_local, "api", side_effect=[limited(), limited(), success]) as transport, \
+                    patch.object(run_local.time, "sleep") as sleep:
+                adapter.create(model="m", messages=[], temperature=.5)
+            self.assertEqual(transport.call_count, 3)
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [40, 40])  # Retry-After > 15, 30
+            raw_record = json.loads((calls / "call_001.json").read_text())
+            self.assertEqual(len(raw_record["transport_retries"]), 2)
+            self.assertEqual(raw_record["response"], success)
+            record, = load_calls(directory)
+            self.assertNotEqual(record["status"], "error")
+
+            broken = json.JSONDecodeError("Expecting value", "\n" * 8 + "x", 44)
+            tls = run_local.ssl.SSLError("bad record mac")
+            with patch.object(run_local, "api", side_effect=[broken, tls, success]) as transport, \
+                    patch.object(run_local.time, "sleep"):
+                adapter.create(model="m", messages=[], temperature=.5)
+            self.assertEqual(transport.call_count, 3)
+            with patch.object(run_local, "api", side_effect=TimeoutError("read timed out")) as transport:
+                with self.assertRaises(TimeoutError):
+                    adapter.create(model="m", messages=[], temperature=.5)
+            transport.assert_called_once()
+
+            with patch.object(run_local, "api", side_effect=[limited(), limited(), limited()]), \
+                    patch.object(run_local.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, "OpenRouter HTTP 429"):
+                    adapter.create(model="m", messages=[], temperature=.5)
 
 
 if __name__ == "__main__":

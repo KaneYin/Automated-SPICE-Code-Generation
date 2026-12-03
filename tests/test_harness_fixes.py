@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -361,6 +363,64 @@ class GateEndToEndTests(unittest.TestCase):
             record = json.loads((directory / "harness/task_6/trial_0/gen_0.json").read_text())
             self.assertTrue(record["lint_gated"])
             self.assertFalse(list(directory.glob("work/*/p6/0/*_0_op.txt")))  # operating point never written
+
+
+@needs_pyspice
+class OpenRouterWorkerTests(unittest.TestCase):
+    def test_remote_reply_uses_the_real_gate_repair_and_checker(self):
+        fixture = json.loads((FIXTURE / "api_calls/task_6/trial_0/call_001.json").read_text())
+        candidate = fixture["response"]["message"]["content"]
+        code = upstream_extract(candidate)[1]
+        broken = code.replace("simulator = circuit.simulator()",
+                              "circuit.R('load', 'Vdd', 'Vout', 50@u_kOhm)\nsimulator = circuit.simulator()")
+        self.assertNotEqual(broken, code)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "run"
+            replay_autofix.evaluation_workspace(directory, 6, candidate, "on", "gate", model="openrouter/free")
+            manifest_path = directory / "manifest.json"
+            manifest = json.loads(manifest_path.read_text())
+            manifest["config"].update(backend="openrouter", max_generations=2, context_mode="structured_state")
+            manifest_path.write_text(json.dumps(manifest))
+            replies = ["```python\n" + broken + "\n```", candidate]
+            stub = """
+import json
+import os
+from pathlib import Path
+import sys
+from baselines.analogcoder_pro import run_local
+
+replies = iter(json.loads(sys.argv[2]))
+def fake_api(endpoint, route, payload, timeout, *, api_key):
+    assert route == "/chat/completions" and api_key == "test-openrouter-key"
+    assert "OPENROUTER_API_KEY" not in os.environ
+    return {"id": "gen-fake", "model": "provider/resolved-model:free",
+            "choices": [{"message": {"content": next(replies)}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 30, "cost": 0}}
+
+run_local.api = fake_api
+run_local.worker(Path(sys.argv[1]), 6, 0)
+"""
+            env = dict(run_local.child_environment(), OPENROUTER_API_KEY="test-openrouter-key",
+                       MPLCONFIGDIR=str(directory / "matplotlib"))
+            result = subprocess.run([sys.executable, "-c", stub, str(directory), json.dumps(replies)],
+                                    env=env, cwd=ROOT, capture_output=True, text=True, timeout=90)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            requests = _request_payloads(directory)
+            self.assertIn("LINT-DUP-ELEMENT", requests[1]["messages"][-1]["content"])
+            record = json.loads((directory / "harness/task_6/trial_0/gen_0.json").read_text())
+            self.assertTrue(record["lint_gated"])
+            success = next(directory.glob("work/*/p6/0/*_1_success.py"))
+            self.assertIn("u_kOhm", success.read_text())
+            fields = run_local.harness_result_fields(directory, 6, 0, str(success), manifest["config"])
+            self.assertFalse(fields["passed_with_raw_code"])
+            calls = run_local.load_calls(directory)
+            self.assertEqual([c["phase"] for c in calls], ["initial_generation", "repair_generation"])
+            self.assertTrue(all(c["returned_model"] == "provider/resolved-model:free" for c in calls))
+            self.assertEqual(sum(c["usage"]["input_tokens"] for c in calls), 40)
+            cost = run_local.export_run(directory)["costs"]["api"]
+            self.assertEqual(cost["known_subtotal"], "0")
+            self.assertTrue(cost["complete"])
+            self.assertFalse(any("test-openrouter-key" in p.read_text() for p in directory.rglob("*.json")))
 
 
 @needs_pyspice

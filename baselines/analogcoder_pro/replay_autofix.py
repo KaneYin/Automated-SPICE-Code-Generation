@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
 from harness_fixes.autofix import autofix  # noqa: E402
 from harness_fixes.extract import upstream_extract  # noqa: E402
 from harness_fixes.lint import library_subcircuits, lint  # noqa: E402
+from baselines.analogcoder_pro.run_local import has_images, response_choice  # noqa: E402
 
 UPSTREAM = HERE / "upstream"
 
@@ -58,10 +59,11 @@ def generation_responses(run_dir, tasks=None):
             continue
         record = json.loads(path.read_text())
         messages = record.get("request", {}).get("messages", [])
-        if any(m.get("images") for m in messages):
+        if has_images(messages):
             continue  # waveform analysis, not a code generation
         response = record.get("response") or {}
-        content = (response.get("message") or {}).get("content", "")
+        message = response.get("message") or response_choice(response).get("message") or {}
+        content = message.get("content") or ""
         if not content.strip():
             continue  # failed or empty call: upstream retried it
         responses.append((task, trial, counters[(task, trial)], path, content))
