@@ -25,6 +25,40 @@ experiment directory.
 | [Context: structured state + ledger](#run-010-ctx3-structured_ledger-qwen35-9b-20261115-1714) | 2026-11-15 | Completed | `qwen3.5:9b` | 1/3 | 2 | 0 | 15.41 min |
 | [Output cap 4,096 (control), task 23](#run-011-cap4k-task23-qwen35-9b-20261117-1607) | 2026-11-17 | Completed | `qwen3.5:9b` | 0/1 | 1 | 0 | 11.03 min |
 | [Output cap 16,384, task 23](#run-012-cap16k-task23-qwen35-9b-20261117-1607) | 2026-11-17 | Completed | `qwen3.5:9b` | 0/1 | 1 | 0 | 17.59 min |
+| [Auto-fix off, lint off](#run-013-hf-afoff-lintoff-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 13.17 min |
+| [Auto-fix off, lint report](#run-014-hf-afoff-lintreport-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 1/3 | 2 | 0 | 13.41 min |
+| [Auto-fix off, lint gate](#run-015-hf-afoff-lintgate-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 10.37 min |
+| [Auto-fix on, lint off](#run-016-hf-afon-lintoff-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 9.97 min |
+| [Auto-fix on, lint report](#run-017-hf-afon-lintreport-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 9.13 min |
+| [Auto-fix on, lint gate](#run-018-hf-afon-lintgate-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 8.98 min |
+| [Medium/Hard, full history, 4k cap](#run-019-mh-full_history-af-gate-qwen35-9b-20261117-2313) | 2026-11-17 | Completed | `qwen3.5:9b` | 6/20 | 14 | 0 | 124.54 min |
+| [Medium/Hard, structured state, 4k cap (stopped)](#run-020-mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted) | 2026-11-18 | Interrupted | `qwen3.5:9b` | 5/11 finished (20 planned) | 6 | 0 | 56.57 min |
+| [Medium/Hard 16k, full history (15 tasks)](#run-021-mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 6/15 | 9 | 0 | 216.32 min |
+| [Medium/Hard 16k, full history (5 tasks)](#run-022-mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 3/5 | 2 | 0 | 17.44 min |
+| [Medium/Hard 16k, structured state](#run-023-mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 181.65 min |
+| [Medium/Hard 16k, structured ledger](#run-024-mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 171.04 min |
+| [Medium/Hard 16k, latest feedback](#run-025-mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 216.41 min |
+| [Medium/Hard 16k, LLM summary](#run-026-mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 8/20 | 12 | 0 | 162.57 min |
+| [API deepseek-v4-flash: full_history](#run-019-api-full_history-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 18/28 (64.3%) | 10 | 0 | 8.69 min |
+| [API deepseek-v4-flash: structured_state](#run-020-api-structured_state-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 18/28 (64.3%) | 10 | 0 | 8.33 min |
+| [API deepseek-v4-flash: structured_ledger](#run-021-api-structured_ledger-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 17/28 (60.7%) | 11 | 0 | 8.89 min |
+| [API deepseek-v4-flash: latest_feedback](#run-022-api-latest_feedback-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 21/28 (75.0%) | 7 | 0 | 9.36 min |
+| [API deepseek-v4-flash: llm_summary](#run-023-api-llm_summary-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 16/28 (57.1%) | 12 | 0 | 9.86 min |
+| [API gpt-6-luna: full_history](#run-024-api-full_history-all-af-gate-gpt6luna-20261118-0307) | 2026-11-18 | Completed | `openai/gpt-6-luna` | 23/28 (82.1%) | 5 | 0 | 6.14 min |
+| [API gpt-6-luna: structured_state](#run-025-api-structured_state-all-af-gate-gpt6luna-20261118-0307) | 2026-11-18 | Completed | `openai/gpt-6-luna` | 21/28 (75.0%) | 6 | 1 | 19.00 min |
+| [API gpt-6-luna: structured_ledger](#run-026-api-structured_ledger-all-af-gate-gpt6luna-20261118-0307) | 2026-11-18 | Completed | `openai/gpt-6-luna` | 21/28 (75.0%) | 6 | 1 | 6.06 min |
+| [API gpt-6-luna: latest_feedback](#run-027-api-latest_feedback-all-af-gate-gpt6luna-20261118-0307) | 2026-11-18 | Completed | `openai/gpt-6-luna` | 23/28 (82.1%) | 5 | 0 | 5.34 min |
+| [API gpt-6-luna: llm_summary](#run-028-api-llm_summary-all-af-gate-gpt6luna-20261118-0307) | 2026-11-18 | Completed | `openai/gpt-6-luna` | 21/28 (75.0%) | 6 | 1 | 7.08 min |
+| [API deepseek-v4-flash (DeepInfra), 5 trials: full_history](#run-029-api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 32/70 (45.7%) | 38 | 0 | 25.39 min |
+| [API deepseek-v4-flash (DeepInfra), 5 trials: structured_state](#run-030-api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 22/70 (31.4%) | 48 | 0 | 22.49 min |
+| [API deepseek-v4-flash (DeepInfra), 5 trials: structured_ledger](#run-031-api-structured_ledger-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 25/70 (35.7%) | 45 | 0 | 27.85 min |
+| [API deepseek-v4-flash (DeepInfra), 5 trials: latest_feedback](#run-032-api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 31/70 (44.3%) | 39 | 0 | 31.53 min |
+| [API deepseek-v4-flash (DeepInfra), 5 trials: llm_summary](#run-033-api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 31/70 (44.3%) | 39 | 0 | 27.50 min |
+| [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: full_history](#run-034-api-full_history-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 64/140 (45.7%) | 75 | 1 | 202.12 min |
+| [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: structured_state](#run-035-api-structured_state-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 69/140 (49.3%) | 69 | 2 | 224.13 min |
+| [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: structured_ledger](#run-036-api-structured_ledger-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 72/140 (51.4%) | 67 | 1 | 216.93 min |
+| [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: latest_feedback](#run-037-api-latest_feedback-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 67/140 (47.9%) | 72 | 1 | 191.36 min |
+| [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: llm_summary](#run-038-api-llm_summary-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 66/140 (47.1%) | 73 | 1 | 225.65 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -698,6 +732,1625 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | template_instructions | unknown | 0/9 |
 | waveform_text | unknown | 0/1 |
 <!-- usage-accounting:cap16k-task23-qwen35-9b-20261117-1607:end -->
+
+## Auto-fix and lint comparison: Runs 013–018
+
+Question: does the zero-token auto-fix and lint layer ([docs/AUTOFIX.md](docs/AUTOFIX.md))
+improve results on the live model?
+
+Six runs, one per combination of `--autofix {off,on}` and `--lint {off,report,gate}`.
+Everything else matches Run 002: `qwen3.5:9b` (digest `c97eb11d70b1…`), Ollama
+0.40.16, `full_history`, temperature 0.5, seed 42, 16,384-token context, 4,096-token
+output cap, three generations, vision enabled, one trial. Run 013 (both off) is the
+baseline. Tasks, one per difficulty level:
+
+- **7** (Easy, logical inverter): failed in Run 002 on `5.0 * volt`.
+- **14** (Medium, two-stage Miller amplifier): failed on an undefined `pF` in every
+  earlier run.
+- **24** (Hard, opamp integrator, a complex task): failed on a duplicate `Xop`, an
+  unregistered opamp subcircuit, and a simulator error with no reason given.
+
+All six runs produced byte-identical first answers on all three tasks.
+
+| Run | Auto-fix | Lint | Passed | Task 7 | Task 14 | Task 24 | Calls | Input | Output | Total tokens | Wall time |
+| --- | --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 013 | off | off | 2/3 | gen 0 | gen 2 | failed | 7 | 21,861 | 15,021 | 36,882 | 790 s |
+| 014 | off | report | 1/3 | gen 0 | failed | failed | 7 | 21,971 | 16,159 | 38,130 | 804 s |
+| 015 | off | gate | 2/3 | gen 0 | gen 1 | failed | 6 | 14,956 | 12,440 | 27,396 | 622 s |
+| 016 | on | off | 2/3 | gen 0 | **gen 0, after auto-fix** | failed | 5 | 11,704 | 11,764 | 23,468 | 598 s |
+| 017 | on | report | 2/3 | gen 0 | **gen 0, after auto-fix** | failed | 5 | 11,835 | 11,223 | 23,058 | 548 s |
+| 018 | on | gate | 2/3 | gen 0 | **gen 0, after auto-fix** | failed | 5 | 10,734 | 11,027 | 21,761 | 539 s |
+
+"gen N" is the generation that passed (0 = first answer). Wall time is the sum of
+attempt times.
+
+| Run | Rewrites | Lint findings (generation: rule) | Generations gated |
+| --- | --- | --- | --- |
+| 013 | — | — (lint off) | — |
+| 014 | — | task 14: 0 UNDEFINED-UNIT, 2 UNDEFINED-UNIT; task 24: 0 DUP-ELEMENT, 1 SUBCIRCUIT, 2 SYNTAX | 0 |
+| 015 | — | task 14: 0 UNDEFINED-UNIT; task 24: 0 DUP-ELEMENT | 2 (task 14 gen 0, task 24 gen 0) |
+| 016 | task 14 gen 0: `pF` → `u_pF` | — (lint off) | — |
+| 017 | task 14 gen 0: `pF` → `u_pF` | task 24: 0 DUP-ELEMENT | 0 |
+| 018 | task 14 gen 0: `pF` → `u_pF` | task 24: 0 DUP-ELEMENT | 1 (task 24 gen 0) |
+
+Observations:
+
+- **Auto-fix gives a controlled gain on task 14.** Every run received the same first
+  answer. That answer fails only on `pF`. With auto-fix on, the harness rewrote it to
+  `u_pF` and the task passed at generation 0 in all three runs (1 call, 4,084
+  tokens). With auto-fix off, the same answer needed one or two repairs (9,719 and
+  17,956 tokens) or failed. These passes are recorded as "pass after auto-fix"
+  (`passed_with_raw_code: false`).
+- **Tokens and time fell with auto-fix**, by 36–41% in total tokens (21,761–23,468 vs
+  36,882) and 24–32% in wall time, all from task 14 stopping at the first answer.
+- **The lint gate alone was suggestive.** In Run 015, task 14's first answer was not
+  simulated; the model got "[LINT-UNDEFINED-UNIT] line 34: `pF` is not defined; use
+  the PySpice unit u_pF" and passed at generation 1, against generation 2 in the
+  baseline. With one trial this cannot be separated from sampling variation (next
+  point).
+- **Run 014 is a noise control, and it shows real noise.** `lint=report` only records
+  findings, yet task 14 failed in Run 014 and passed in Run 013. The second requests
+  differ in exactly one line: the absolute path of the run directory inside the
+  traceback (`hf-afoff-lintoff-…` vs `hf-afoff-lintreport-…`). A different prompt
+  gives a different sample, so results after the first repair can change with the
+  output folder's name alone. Only the generation-0 comparison is fully controlled.
+- **Task 7 was unaffected.** Its first answer passed in every run, so neither layer
+  had anything to do. Run 002's `volt` slip did not recur in this session.
+- **Task 24 failed everywhere.** Lint caught the duplicate `Xop` in the first answer
+  (and, in Run 014, an unregistered subcircuit and a syntax error later), and the gate
+  skipped two simulations. The remaining failures were simulator and behaviour
+  errors, which this layer does not address.
+- One trial on three tasks. The auto-fix effect on task 14 is deterministic for this
+  first answer; the gate and pass-count differences need repeated trials.
+
+Follow-ups suggested by this experiment: make conditions differ only in the tested
+setting by giving every run the same workspace path (or stripping run paths from
+`full_history` feedback), and repeat with 3–5 trials.
+
+Reproduce the tables from saved artifacts:
+
+```sh
+P=runs/analogcoder_pro; S=qwen35-9b-20261117-2003
+.venv/bin/python baselines/analogcoder_pro/compare_runs.py \
+  $P/hf-afoff-lintoff-$S $P/hf-afoff-lintreport-$S $P/hf-afoff-lintgate-$S \
+  $P/hf-afon-lintoff-$S $P/hf-afon-lintreport-$S $P/hf-afon-lintgate-$S
+```
+
+Local comparison export: `runs/analogcoder_pro/hf-comparison-20261117-2003.json`.
+
+## Run 013: hf-afoff-lintoff-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix off --lint off`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **2/3**. Runner errors: **0**. Baseline. Task 7 passed at generation 0; task 14 passed at generation 2 (undefined `pF`, then a `TypeError` from `@` applied to a string); task 24 failed (duplicate element, then a simulation failure).
+- Evidence (local only): `runs/analogcoder_pro/hf-afoff-lintoff-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afoff-lintoff-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 7. Token totals: complete.
+Input: 21,861; cached: 10,712; uncached: 11,149; output: 15,021.
+Prompt/KV cache token reuse rate: 49.00%; eligible calls: 7/7.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 851 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 4 | 18,181 | 9,861 | 6,906 | 4 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/7 |
+| latest_diagnostics | unknown | 0/4 |
+| prior_assistant_responses | unknown | 0/6 |
+| prior_feedback | unknown | 0/2 |
+| system_instructions | unknown | 0/7 |
+| task_specification | unknown | 0/7 |
+| template_instructions | unknown | 0/21 |
+<!-- usage-accounting:hf-afoff-lintoff-qwen35-9b-20261117-2003:end -->
+
+## Run 014: hf-afoff-lintreport-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix off --lint report`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **1/3**. Runner errors: **0**. Findings recorded, flow unchanged. Task 14 failed after three generations; the only request difference from Run 013 is the run path in a traceback. Task 24 failed.
+- Evidence (local only): `runs/analogcoder_pro/hf-afoff-lintreport-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afoff-lintreport-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 7. Token totals: complete.
+Input: 21,971; cached: 17,756; uncached: 4,215; output: 16,159.
+Prompt/KV cache token reuse rate: 80.82%; eligible calls: 7/7.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 3,668 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 4 | 18,291 | 14,088 | 8,044 | 4 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/7 |
+| latest_diagnostics | unknown | 0/4 |
+| prior_assistant_responses | unknown | 0/6 |
+| prior_feedback | unknown | 0/2 |
+| system_instructions | unknown | 0/7 |
+| task_specification | unknown | 0/7 |
+| template_instructions | unknown | 0/21 |
+<!-- usage-accounting:hf-afoff-lintreport-qwen35-9b-20261117-2003:end -->
+
+## Run 015: hf-afoff-lintgate-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix off --lint gate`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **2/3**. Runner errors: **0**. Gate skipped simulation for task 14 generation 0 and task 24 generation 0. Task 14 passed at generation 1; task 24 failed.
+- Evidence (local only): `runs/analogcoder_pro/hf-afoff-lintgate-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afoff-lintgate-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 6. Token totals: complete.
+Input: 14,956; cached: 11,281; uncached: 3,675; output: 12,440.
+Prompt/KV cache token reuse rate: 75.43%; eligible calls: 6/6.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 3,668 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 3 | 11,276 | 7,613 | 4,325 | 3 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/6 |
+| latest_diagnostics | unknown | 0/3 |
+| prior_assistant_responses | unknown | 0/4 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/6 |
+| task_specification | unknown | 0/6 |
+| template_instructions | unknown | 0/18 |
+<!-- usage-accounting:hf-afoff-lintgate-qwen35-9b-20261117-2003:end -->
+
+## Run 016: hf-afon-lintoff-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix on --lint off`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **2/3**. Runner errors: **0**. Task 14 passed at generation 0 after auto-fix (`pF` → `u_pF`). Task 24 failed.
+- Evidence (local only): `runs/analogcoder_pro/hf-afon-lintoff-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afon-lintoff-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 5. Token totals: complete.
+Input: 11,704; cached: 9,326; uncached: 2,378; output: 11,764.
+Prompt/KV cache token reuse rate: 79.68%; eligible calls: 5/5.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 3,668 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 2 | 8,024 | 5,658 | 3,649 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/5 |
+| latest_diagnostics | unknown | 0/2 |
+| prior_assistant_responses | unknown | 0/3 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/5 |
+| task_specification | unknown | 0/5 |
+| template_instructions | unknown | 0/15 |
+<!-- usage-accounting:hf-afon-lintoff-qwen35-9b-20261117-2003:end -->
+
+## Run 017: hf-afon-lintreport-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix on --lint report`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **2/3**. Runner errors: **0**. Task 14 passed at generation 0 after auto-fix. Task 24 failed; its first answer had a duplicate-element finding, simulated anyway.
+- Evidence (local only): `runs/analogcoder_pro/hf-afon-lintreport-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afon-lintreport-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 5. Token totals: complete.
+Input: 11,835; cached: 9,712; uncached: 2,123; output: 11,223.
+Prompt/KV cache token reuse rate: 82.06%; eligible calls: 5/5.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 3,668 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 2 | 8,155 | 6,044 | 3,108 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/5 |
+| latest_diagnostics | unknown | 0/2 |
+| prior_assistant_responses | unknown | 0/3 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/5 |
+| task_specification | unknown | 0/5 |
+| template_instructions | unknown | 0/15 |
+<!-- usage-accounting:hf-afon-lintreport-qwen35-9b-20261117-2003:end -->
+
+## Run 018: hf-afon-lintgate-qwen35-9b-20261117-2003
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [auto-fix and lint comparison](#auto-fix-and-lint-comparison-runs-013018).
+- `--autofix on --lint gate`; tasks 7, 14, 24; settings as in the comparison above.
+- Passes: **2/3**. Runner errors: **0**. Task 14 passed at generation 0 after auto-fix. Gate skipped simulation for task 24 generation 0; task 24 failed.
+- Evidence (local only): `runs/analogcoder_pro/hf-afon-lintgate-qwen35-9b-20261117-2003/`.
+
+<!-- usage-accounting:hf-afon-lintgate-qwen35-9b-20261117-2003:start -->
+### Usage accounting
+
+Calls: 5. Token totals: complete.
+Input: 10,734; cached: 9,326; uncached: 1,408; output: 11,027.
+Prompt/KV cache token reuse rate: 86.88%; eligible calls: 5/5.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 3 | 3,680 | 3,668 | 8,115 | 3 | 0 USD (complete) |
+| repair_generation | 2 | 7,054 | 5,658 | 2,912 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/5 |
+| latest_diagnostics | unknown | 0/2 |
+| prior_assistant_responses | unknown | 0/3 |
+| prior_feedback | unknown | 0/1 |
+| system_instructions | unknown | 0/5 |
+| task_specification | unknown | 0/5 |
+| template_instructions | unknown | 0/15 |
+<!-- usage-accounting:hf-afon-lintgate-qwen35-9b-20261117-2003:end -->
+
+## Cheap API model comparison: Runs 019–028
+
+Question: how do two low-priced API models do on the full 28-task suite, and does
+the repair-context mode change the result?
+
+Two models were chosen from the OpenRouter catalog on 2026-11-18 for price, not
+flagship status: `deepseek/deepseek-v4-flash` (catalog slug
+`deepseek-v4-flash-20260423`; $0.09 input / $0.18 output per million tokens) and
+`openai/gpt-6-luna` (slug `gpt-6-luna-20260922`; $0.10 / $0.50). Each ran all five
+context modes once. Pass@1: one trial per task.
+
+Shared settings: tasks 1–28, `--trials 1 --max-generations 3` (first answer plus up
+to two repairs), temperature 0.5, seed 42, `--autofix on --lint gate`, thinking off,
+vision off (DeepSeek V4 Flash has no image input, so both models ran text-only).
+Output cap: half of each model's advertised maximum completion length, 196,608
+tokens for DeepSeek and 64,000 for GPT-6 Luna, so no reply was cut short by a
+4,096-style cap. Upstream revision `05542af`; launcher at commit `277a933` plus
+uncommitted working-tree changes. Script: `runs/analogcoder_pro/sweep_api_cheap.sh`.
+
+| Model | Mode | Pass@1 | First answer | After repair | Runner errors | Calls | Input | Cached input | Output | Cost (USD) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| deepseek-v4-flash | full_history | 18/28 (64.3%) | 17 | 1 | 0 | 49 | 87,438 | 48,128 | 41,945 | 0.0131 |
+| deepseek-v4-flash | structured_state | 18/28 (64.3%) | 17 | 1 | 0 | 49 | 68,472 | 31,744 | 38,711 | 0.0122 |
+| deepseek-v4-flash | structured_ledger | 17/28 (60.7%) | 13 | 4 | 0 | 57 | 86,976 | 47,616 | 42,831 | 0.0145 |
+| deepseek-v4-flash | latest_feedback | 21/28 (75.0%) | 15 | 6 | 0 | 50 | 81,716 | 48,128 | 48,350 | 0.0138 |
+| deepseek-v4-flash | llm_summary | 16/28 (57.1%) | 16 | 0 | 0 | 76 | 100,601 | 57,600 | 50,445 | 0.0163 |
+| gpt-6-luna | full_history | 23/28 (82.1%) | 20 | 3 | 0 | 41 | 62,509 | 37,224 | 29,567 | 0.0181 |
+| gpt-6-luna | structured_state | 21/28 (75.0%) | 19 | 2 | 1 | 42 | 55,268 | 26,272 | 152,732 | 0.0801 |
+| gpt-6-luna | structured_ledger | 21/28 (75.0%) | 18 | 3 | 1 | 44 | 59,138 | 26,272 | 30,237 | 0.0193 |
+| gpt-6-luna | latest_feedback | 23/28 (82.1%) | 20 | 3 | 0 | 43 | 61,021 | 36,766 | 26,337 | 0.0164 |
+| gpt-6-luna | llm_summary | 21/28 (75.0%) | 19 | 2 | 1 | 60 | 73,575 | 27,576 | 34,649 | 0.0230 |
+
+Cost is the sum of the `usage.cost` values OpenRouter returned per call. Calls
+that failed with an HTTP error returned no cost.
+The ten runs cost $0.227 in total. Calls include `llm_summary`'s extra summary
+calls (24 for DeepSeek, 16 for GPT-6 Luna).
+
+Failed or errored tasks:
+
+| Model | Every mode | Some modes |
+| --- | --- | --- |
+| deepseek-v4-flash | 2, 13, 24, 25, 28 | 10, 11, 12, 16, 17, 18, 22, 23, 27 |
+| gpt-6-luna | 17, 24, 25, 28 | 2, 8, 19, 22, 23, 27 |
+
+Observations:
+
+- **GPT-6 Luna passed more circuits in every mode**: 21–23 of 28, against 16–21
+  for DeepSeek V4 Flash. It also used fewer input tokens (55–74K against 68–101K),
+  because it needed fewer repairs. Per run it cost slightly more, $0.016–0.023
+  against $0.012–0.016, except for the structured-state run (next point).
+- **The first answer did most of the work.** First-answer passes were 18–20 for
+  GPT-6 Luna and 13–17 for DeepSeek, with 0–6 more after repair.
+- **No context mode is shown to be better.** Within one model, the first request of
+  every task is the same in every mode (same prompt, same seed), yet first-answer
+  passes varied by 4 tasks for DeepSeek (13–17) and 2 for GPT-6 Luna (18–20). This is
+  sampling noise: OpenRouter does not guarantee the seed, and DeepSeek requests were
+  served by five or six different providers (DeepInfra, Venice, Wafer, Relace,
+  GMICloud, Mancer). Differences between modes are the same size. DeepSeek's
+  latest_feedback run did get the most repair passes (6), which is worth repeating
+  with more trials.
+- **Uncapped output can loop.** In GPT-6 Luna's structured-state run, the first
+  answers to tasks 9 and 27 kept emitting `\` lines until the 64,000-token cap
+  (108K characters, 6–7 minutes each). They cost $0.064 of that run's $0.080 and
+  account for 128,000 of its 152,732 output tokens. Both still passed because the
+  code block came before the loop. The same first requests ended normally in the
+  other four modes.
+- **GPT-6 Luna's runner errors are provider-side rejections, not circuit failures.**
+  Three runs each lost one task to an HTTP 400 on the first request: tasks 22 and 25
+  were rejected as "potentially violating our usage policy" (OpenAI's moderation),
+  and task 19 got a 400 with no message recorded. Three of sixteen summary calls in
+  `llm_summary` also got a 400 and fell back to latest-feedback context. Two such
+  requests resent by hand (a first request and a summary request) succeeded. Under Pass@1 these count as non-successes.
+- **Opamp integrator, differentiator, and Schmitt trigger (24, 25, 28) failed for
+  both models in every mode.**
+- **Auto-fix rarely fired**: one task in four of the ten runs. In three runs it
+  produced the passing code (DeepSeek structured_ledger and llm_summary, GPT-6 Luna
+  llm_summary).
+- Not comparable with Run 002 (`qwen3.5:9b`, 14/28): that run had no auto-fix or lint,
+  a 4,096-token cap, vision on, and full history only.
+
+Execution notes:
+
+- A first attempt ran all ten runs in parallel. DeepSeek's five runs finished
+  cleanly. GPT-6 Luna's five hit OpenRouter's new-account rate limit (HTTP 429,
+  `limit_source: openrouter_new_account`) on many first requests. Those five runs
+  were stopped, kept as `api-*-gpt6luna-20261118-0257-429-interrupted`, and excluded.
+  GPT-6 Luna then reran one mode at a time (`ONLY=gpt6luna SEQUENTIAL=1`), with no 429.
+- DeepSeek's wall times were measured with ten runs sharing the machine, and a
+  local Ollama sweep was also running throughout. Wall time here reflects the API,
+  not local decoding.
+
+Reproduce the token and auto-fix tables from saved artifacts (the first five rows are
+DeepSeek, the last five GPT-6 Luna; cost comes from each call's saved `usage.cost`):
+
+```sh
+P=runs/analogcoder_pro
+.venv/bin/python baselines/analogcoder_pro/compare_runs.py \
+  $P/api-*-all-af-gate-dsv4flash-20261118-0257 $P/api-*-all-af-gate-gpt6luna-20261118-0307
+```
+
+## Run 019: api-full_history-all-af-gate-dsv4flash-20261118-0257
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `deepseek/deepseek-v4-flash` via OpenRouter; `--context-mode full_history`; tasks 1–28; settings as in the comparison above.
+- Passes: **18/28 (64.3%)**; first generation: **17**; after repair: **1**.
+- Failed attempts: **10** (2, 10, 12, 13, 17, 18, 23, 24, 25, 28). Runner errors: **0**.
+- API calls: **49**. Tokens: **87,438 input + 41,945 output**. Attempt wall time: **521.6 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-full_history-all-af-gate-dsv4flash-20261118-0257/`.
+
+<!-- usage-accounting:api-full_history-all-af-gate-dsv4flash-20261118-0257:start -->
+### Usage accounting
+
+Calls: 49. Token totals: complete.
+Input: 87,438; cached: 48,128; uncached: 39,310; output: 41,945.
+Prompt/KV cache token reuse rate: 55.04%; eligible calls: 49/49.
+API cost known subtotal: 0.0131182251 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,381 | 18,688 | 23,503 | 28 | 0.0068109663 USD (complete) |
+| repair_generation | 21 | 54,057 | 29,440 | 18,442 | 21 | 0.0063072588 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/49 |
+| latest_diagnostics | unknown | 0/21 |
+| prior_assistant_responses | unknown | 0/31 |
+| prior_feedback | unknown | 0/10 |
+| task_specification | unknown | 0/49 |
+| template_instructions | unknown | 0/147 |
+<!-- usage-accounting:api-full_history-all-af-gate-dsv4flash-20261118-0257:end -->
+
+## Run 020: api-structured_state-all-af-gate-dsv4flash-20261118-0257
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `deepseek/deepseek-v4-flash` via OpenRouter; `--context-mode structured_state`; tasks 1–28; settings as in the comparison above.
+- Passes: **18/28 (64.3%)**; first generation: **17**; after repair: **1**.
+- Failed attempts: **10** (2, 11, 12, 13, 17, 22, 23, 24, 25, 28). Runner errors: **0**.
+- API calls: **49**. Tokens: **68,472 input + 38,711 output**. Attempt wall time: **499.5 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-structured_state-all-af-gate-dsv4flash-20261118-0257/`.
+
+<!-- usage-accounting:api-structured_state-all-af-gate-dsv4flash-20261118-0257:start -->
+### Usage accounting
+
+Calls: 49. Token totals: complete.
+Input: 68,472; cached: 31,744; uncached: 36,728; output: 38,711.
+Prompt/KV cache token reuse rate: 46.36%; eligible calls: 49/49.
+API cost known subtotal: 0.0122117883 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,381 | 14,592 | 24,208 | 28 | 0.0068490449 USD (complete) |
+| repair_generation | 21 | 35,091 | 17,152 | 14,503 | 21 | 0.0053627434 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/28 |
+| latest_diagnostics | unknown | 0/21 |
+| task_specification | unknown | 0/28 |
+| template_instructions | unknown | 0/84 |
+<!-- usage-accounting:api-structured_state-all-af-gate-dsv4flash-20261118-0257:end -->
+
+## Run 021: api-structured_ledger-all-af-gate-dsv4flash-20261118-0257
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `deepseek/deepseek-v4-flash` via OpenRouter; `--context-mode structured_ledger`; tasks 1–28; settings as in the comparison above.
+- Passes: **17/28 (60.7%)**; first generation: **13**; after repair: **4**.
+- Failed attempts: **11** (2, 10, 11, 12, 13, 16, 22, 24, 25, 27, 28). Runner errors: **0**.
+- API calls: **57**. Tokens: **86,976 input + 42,831 output**. Attempt wall time: **533.2 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-structured_ledger-all-af-gate-dsv4flash-20261118-0257/`.
+
+<!-- usage-accounting:api-structured_ledger-all-af-gate-dsv4flash-20261118-0257:start -->
+### Usage accounting
+
+Calls: 57. Token totals: complete.
+Input: 86,976; cached: 47,616; uncached: 39,360; output: 42,831.
+Prompt/KV cache token reuse rate: 54.75%; eligible calls: 57/57.
+API cost known subtotal: 0.0144849334 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,381 | 20,480 | 23,668 | 28 | 0.0067595500 USD (complete) |
+| repair_generation | 29 | 53,595 | 27,136 | 19,163 | 29 | 0.0077253834 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/28 |
+| latest_diagnostics | unknown | 0/29 |
+| task_specification | unknown | 0/28 |
+| template_instructions | unknown | 0/84 |
+<!-- usage-accounting:api-structured_ledger-all-af-gate-dsv4flash-20261118-0257:end -->
+
+## Run 022: api-latest_feedback-all-af-gate-dsv4flash-20261118-0257
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `deepseek/deepseek-v4-flash` via OpenRouter; `--context-mode latest_feedback`; tasks 1–28; settings as in the comparison above.
+- Passes: **21/28 (75.0%)**; first generation: **15**; after repair: **6**.
+- Failed attempts: **7** (2, 13, 22, 23, 24, 25, 28). Runner errors: **0**.
+- API calls: **50**. Tokens: **81,716 input + 48,350 output**. Attempt wall time: **561.9 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-latest_feedback-all-af-gate-dsv4flash-20261118-0257/`.
+
+<!-- usage-accounting:api-latest_feedback-all-af-gate-dsv4flash-20261118-0257:start -->
+### Usage accounting
+
+Calls: 50. Token totals: complete.
+Input: 81,716; cached: 48,128; uncached: 33,588; output: 48,350.
+Prompt/KV cache token reuse rate: 58.90%; eligible calls: 50/50.
+API cost known subtotal: 0.0137901860 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,381 | 25,600 | 24,360 | 28 | 0.0065848454 USD (complete) |
+| repair_generation | 22 | 48,335 | 22,528 | 23,990 | 22 | 0.0072053406 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/50 |
+| latest_diagnostics | unknown | 0/22 |
+| prior_assistant_responses | unknown | 0/22 |
+| task_specification | unknown | 0/50 |
+| template_instructions | unknown | 0/150 |
+<!-- usage-accounting:api-latest_feedback-all-af-gate-dsv4flash-20261118-0257:end -->
+
+## Run 023: api-llm_summary-all-af-gate-dsv4flash-20261118-0257
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `deepseek/deepseek-v4-flash` via OpenRouter; `--context-mode llm_summary`; tasks 1–28; settings as in the comparison above.
+- Passes: **16/28 (57.1%)**; first generation: **16**; after repair: **0**.
+- Failed attempts: **12** (2, 10, 11, 12, 13, 16, 17, 18, 22, 24, 25, 28). Runner errors: **0**.
+- API calls: **76**. Tokens: **100,601 input + 50,445 output**. Attempt wall time: **591.8 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-llm_summary-all-af-gate-dsv4flash-20261118-0257/`.
+
+<!-- usage-accounting:api-llm_summary-all-af-gate-dsv4flash-20261118-0257:start -->
+### Usage accounting
+
+Calls: 76. Token totals: complete.
+Input: 100,601; cached: 57,600; uncached: 43,001; output: 50,445.
+Prompt/KV cache token reuse rate: 57.26%; eligible calls: 76/76.
+API cost known subtotal: 0.0163133141 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| context_summary | 24 | 20,621 | 3,328 | 4,179 | 24 | 0.0025689249 USD (complete) |
+| initial_generation | 28 | 33,381 | 28,928 | 24,431 | 28 | 0.0062532404 USD (complete) |
+| repair_generation | 24 | 46,599 | 25,344 | 21,835 | 24 | 0.0074911488 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/28 |
+| latest_diagnostics | unknown | 0/24 |
+| system_instructions | unknown | 0/24 |
+| task_specification | unknown | 0/28 |
+| template_and_task_unseparated | unknown | 0/24 |
+| template_instructions | unknown | 0/84 |
+<!-- usage-accounting:api-llm_summary-all-af-gate-dsv4flash-20261118-0257:end -->
+
+## Run 024: api-full_history-all-af-gate-gpt6luna-20261118-0307
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `openai/gpt-6-luna` via OpenRouter; `--context-mode full_history`; tasks 1–28; settings as in the comparison above.
+- Passes: **23/28 (82.1%)**; first generation: **20**; after repair: **3**.
+- Failed attempts: **5** (8, 17, 24, 25, 28). Runner errors: **0**.
+- API calls: **41**. Tokens: **62,509 input + 29,567 output**. Attempt wall time: **368.4 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-full_history-all-af-gate-gpt6luna-20261118-0307/`.
+
+<!-- usage-accounting:api-full_history-all-af-gate-gpt6luna-20261118-0307:start -->
+### Usage accounting
+
+Calls: 41. Token totals: complete.
+Input: 62,509; cached: 37,224; uncached: 7,394; output: 29,567.
+Prompt/KV cache token reuse rate: 59.55%; eligible calls: 41/41.
+API cost known subtotal: 0.018131515 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,627 | 23,638 | 22,279 | 28 | 0.012440630 USD (complete) |
+| repair_generation | 13 | 28,882 | 13,586 | 7,288 | 13 | 0.005690885 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/41 |
+| latest_diagnostics | unknown | 0/13 |
+| prior_assistant_responses | unknown | 0/18 |
+| prior_feedback | unknown | 0/5 |
+| system_instructions | unknown | 0/41 |
+| task_specification | unknown | 0/41 |
+| template_instructions | unknown | 0/123 |
+<!-- usage-accounting:api-full_history-all-af-gate-gpt6luna-20261118-0307:end -->
+
+## Run 025: api-structured_state-all-af-gate-gpt6luna-20261118-0307
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `openai/gpt-6-luna` via OpenRouter; `--context-mode structured_state`; tasks 1–28; settings as in the comparison above.
+- Passes: **21/28 (75.0%)**; first generation: **19**; after repair: **2**.
+- Failed attempts: **6** (2, 8, 17, 24, 25, 28). Runner errors: **1** (22).
+- API calls: **42**. Tokens: **55,268 input + 152,732 output**. Attempt wall time: **1140.0 s**.
+- Runner error: task 22, OpenAI rejected the initial prompt as "potentially violating our usage policy" (HTTP 400). Tasks 9 and 27 each returned a 64,000-token reply that ended in repeated `\` lines (`finish_reason: length`, 384–447 s, $0.032 each); both still passed because the code block came before the loop.
+- Evidence (local only): `runs/analogcoder_pro/api-structured_state-all-af-gate-gpt6luna-20261118-0307/`.
+
+<!-- usage-accounting:api-structured_state-all-af-gate-gpt6luna-20261118-0307:start -->
+### Usage accounting
+
+Calls: 42. Token totals: partial observed subtotal.
+Input: 55,268 (observed subtotal; 41/42 calls); cached: 26,272 (observed subtotal; 41/42 calls); uncached: 6,483 (observed subtotal; 41/42 calls); output: 152,732 (observed subtotal; 41/42 calls).
+Prompt/KV cache token reuse rate: 47.54%; eligible calls: 41/42.
+API cost known subtotal: 0.080091145 USD (partial; unknown remainder).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 32,713 | 26,272 | 144,839 | 27 | 0.07332632 USD (partial) |
+| repair_generation | 14 | 22,555 | 0 | 7,893 | 14 | 0.006764825 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/28 |
+| latest_diagnostics | unknown | 0/14 |
+| system_instructions | unknown | 0/42 |
+| task_specification | unknown | 0/28 |
+| template_instructions | unknown | 0/84 |
+<!-- usage-accounting:api-structured_state-all-af-gate-gpt6luna-20261118-0307:end -->
+
+## Run 026: api-structured_ledger-all-af-gate-gpt6luna-20261118-0307
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `openai/gpt-6-luna` via OpenRouter; `--context-mode structured_ledger`; tasks 1–28; settings as in the comparison above.
+- Passes: **21/28 (75.0%)**; first generation: **18**; after repair: **3**.
+- Failed attempts: **6** (8, 17, 22, 23, 24, 28). Runner errors: **1** (25).
+- API calls: **44**. Tokens: **59,138 input + 30,237 output**. Attempt wall time: **363.8 s**.
+- Runner error: task 25, OpenAI usage-policy rejection of the initial prompt (HTTP 400).
+- Evidence (local only): `runs/analogcoder_pro/api-structured_ledger-all-af-gate-gpt6luna-20261118-0307/`.
+
+<!-- usage-accounting:api-structured_ledger-all-af-gate-gpt6luna-20261118-0307:start -->
+### Usage accounting
+
+Calls: 44. Token totals: partial observed subtotal.
+Input: 59,138 (observed subtotal; 43/44 calls); cached: 26,272 (observed subtotal; 43/44 calls); uncached: 6,495 (observed subtotal; 43/44 calls); output: 30,237 (observed subtotal; 43/44 calls).
+Prompt/KV cache token reuse rate: 44.42%; eligible calls: 43/44.
+API cost known subtotal: 0.019327095 USD (partial; unknown remainder).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 32,719 | 26,272 | 19,100 | 27 | 0.01045742 USD (partial) |
+| repair_generation | 16 | 26,419 | 0 | 11,137 | 16 | 0.008869675 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/28 |
+| latest_diagnostics | unknown | 0/16 |
+| system_instructions | unknown | 0/44 |
+| task_specification | unknown | 0/28 |
+| template_instructions | unknown | 0/84 |
+<!-- usage-accounting:api-structured_ledger-all-af-gate-gpt6luna-20261118-0307:end -->
+
+## Run 027: api-latest_feedback-all-af-gate-gpt6luna-20261118-0307
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `openai/gpt-6-luna` via OpenRouter; `--context-mode latest_feedback`; tasks 1–28; settings as in the comparison above.
+- Passes: **23/28 (82.1%)**; first generation: **20**; after repair: **3**.
+- Failed attempts: **5** (2, 17, 24, 25, 28). Runner errors: **0**.
+- API calls: **43**. Tokens: **61,021 input + 26,337 output**. Attempt wall time: **320.6 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-latest_feedback-all-af-gate-gpt6luna-20261118-0307/`.
+
+<!-- usage-accounting:api-latest_feedback-all-af-gate-gpt6luna-20261118-0307:start -->
+### Usage accounting
+
+Calls: 43. Token totals: complete.
+Input: 61,021; cached: 36,766; uncached: 7,400; output: 26,337.
+Prompt/KV cache token reuse rate: 60.25%; eligible calls: 43/43.
+API cost known subtotal: 0.016383035 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 28 | 33,627 | 26,272 | 18,606 | 28 | 0.01030122 USD (complete) |
+| repair_generation | 15 | 27,394 | 10,494 | 7,731 | 15 | 0.006081815 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/43 |
+| latest_diagnostics | unknown | 0/15 |
+| prior_assistant_responses | unknown | 0/15 |
+| system_instructions | unknown | 0/43 |
+| task_specification | unknown | 0/43 |
+| template_instructions | unknown | 0/129 |
+<!-- usage-accounting:api-latest_feedback-all-af-gate-gpt6luna-20261118-0307:end -->
+
+## Run 028: api-llm_summary-all-af-gate-gpt6luna-20261118-0307
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [cheap API model comparison](#cheap-api-model-comparison-runs-019028).
+- Model: `openai/gpt-6-luna` via OpenRouter; `--context-mode llm_summary`; tasks 1–28; settings as in the comparison above.
+- Passes: **21/28 (75.0%)**; first generation: **19**; after repair: **2**.
+- Failed attempts: **6** (8, 17, 24, 25, 27, 28). Runner errors: **1** (19).
+- API calls: **60**. Tokens: **73,575 input + 34,649 output**. Attempt wall time: **424.7 s**.
+- Runner error: task 19, HTTP 400 from OpenAI on the initial request. 3 of 16 summary calls (tasks 8, 17, 24) also returned HTTP 400; those repairs fell back to latest-feedback context as designed.
+- Evidence (local only): `runs/analogcoder_pro/api-llm_summary-all-af-gate-gpt6luna-20261118-0307/`.
+
+<!-- usage-accounting:api-llm_summary-all-af-gate-gpt6luna-20261118-0307:start -->
+### Usage accounting
+
+Calls: 60. Token totals: partial observed subtotal.
+Input: 73,575 (observed subtotal; 56/60 calls); cached: 27,576 (observed subtotal; 56/60 calls); uncached: 12,336 (observed subtotal; 56/60 calls); output: 34,649 (observed subtotal; 56/60 calls).
+Prompt/KV cache token reuse rate: 37.48%; eligible calls: 56/60.
+API cost known subtotal: 0.023041735 USD (partial; unknown remainder).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| context_summary | 16 | 12,859 | 0 | 2,451 | 13 | 0.002709475 USD (partial) |
+| initial_generation | 28 | 32,287 | 24,935 | 19,891 | 27 | 0.01093005 USD (partial) |
+| repair_generation | 16 | 28,429 | 2,641 | 12,307 | 16 | 0.009402210 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/31 |
+| latest_diagnostics | unknown | 0/16 |
+| prior_assistant_responses | unknown | 0/3 |
+| system_instructions | unknown | 0/60 |
+| task_specification | unknown | 0/31 |
+| template_and_task_unseparated | unknown | 0/16 |
+| template_instructions | unknown | 0/93 |
+<!-- usage-accounting:api-llm_summary-all-af-gate-gpt6luna-20261118-0307:end -->
+
+## Five-trial rerun of failed tasks: Runs 029–033
+
+Question: in Runs 019–028, could single-trial noise explain why no context mode beat
+full history? Rerun the hard tasks five times with a fixed provider and compare means.
+
+Model `deepseek/deepseek-v4-flash`, now pinned with `--provider deepinfra/fp8`
+(OpenRouter `provider: {"only": ["deepinfra/fp8"], "allow_fallbacks": false}`). Runs
+019–023 had been spread over six providers with fp4, mxfp4 and fp8 weights.
+OpenRouter offers no first-party DeepSeek endpoint for this model. Tasks are the 14
+that failed or errored in at least one mode of Runs 019–023: 2, 10, 11, 12, 13, 16, 17,
+18, 22, 23, 24, 25, 27, 28. Five trials per task (`--trials 5`), so 70 attempts per mode.
+All other settings as in Runs 019–023: three generations, temperature 0.5, seed 42,
+auto-fix on, lint gate, thinking and vision off, output cap 196,608. Two runs at a time.
+Script: `runs/analogcoder_pro/sweep_api_retry_failed.sh`.
+
+These tasks were chosen *because* they failed once, so their pass rates here are
+lower than a full-suite rate would be and should only be compared across modes, not
+merged with Runs 019–023. The 14 tasks that passed in every mode were not rerun.
+
+| Mode | Passed / attempts | Mean pass rate | 95% CI (task bootstrap) | First answer / after repair | Repair success | Runner errors | Calls | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_history | 32/70 | 45.7% | 28.6–62.9% | 18 / 14 | 14/52 (27%) | 0 | 167 | 329,879 | 153,874 | 0.0421 |
+| structured_state | 22/70 | 31.4% | 14.3–50.0% | 13 / 9 | 9/57 (16%) | 0 | 178 | 258,061 | 129,981 | 0.0338 |
+| structured_ledger | 25/70 | 35.7% | 17.1–55.7% | 17 / 8 | 8/53 (15%) | 0 | 169 | 248,214 | 117,705 | 0.0308 |
+| latest_feedback | 31/70 | 44.3% | 25.7–62.9% | 16 / 15 | 15/54 (28%) | 0 | 166 | 287,275 | 154,509 | 0.0411 |
+| llm_summary | 31/70 | 44.3% | 25.7–61.4% | 19 / 12 | 12/51 (24%) | 0 | 260 | 330,972 | 160,122 | 0.0451 |
+
+| Task | full_history | structured_state | structured_ledger | latest_feedback | llm_summary |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 3/5 | 0/5 | 0/5 | 0/5 | 2/5 |
+| 10 | 3/5 | 1/5 | 1/5 | 3/5 | 0/5 |
+| 11 | 2/5 | 2/5 | 1/5 | 4/5 | 1/5 |
+| 12 | 4/5 | 1/5 | 3/5 | 3/5 | 3/5 |
+| 13 | 1/5 | 0/5 | 1/5 | 1/5 | 2/5 |
+| 16 | 4/5 | 4/5 | 5/5 | 5/5 | 4/5 |
+| 17 | 1/5 | 1/5 | 2/5 | 3/5 | 3/5 |
+| 18 | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 |
+| 22 | 2/5 | 1/5 | 2/5 | 1/5 | 4/5 |
+| 23 | 4/5 | 2/5 | 0/5 | 2/5 | 3/5 |
+| 24 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
+| 25 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
+| 27 | 3/5 | 5/5 | 5/5 | 5/5 | 4/5 |
+| 28 | 0/5 | 0/5 | 0/5 | 0/5 | 0/5 |
+
+Paired difference vs full_history (mean over tasks of per-task pass-rate difference):
+  structured_state: -14.3 pp, 95% CI -28.6 to -1.4 pp; tasks better 1, worse 6, tied 7
+  structured_ledger: -10.0 pp, 95% CI -27.1 to +5.7 pp; tasks better 3, worse 5, tied 6
+  latest_feedback: -1.4 pp, 95% CI -17.1 to +12.9 pp; tasks better 4, worse 5, tied 5
+  llm_summary: -1.4 pp, 95% CI -15.7 to +11.4 pp; tasks better 4, worse 5, tied 5
+
+"Repair success" is repair passes divided by attempts whose first answer did not
+pass. The 95% intervals resample the 14 tasks (10,000 bootstrap draws), so they
+reflect task-to-task variation, the main source of spread here.
+
+Observations:
+
+- **The modes fall into two groups.** Full history, latest feedback, and LLM summary
+  pass 44–46% of attempts and repair 24–28% of failed first answers. Structured state
+  and structured ledger pass 31–36% and repair 15–16%. Only structured state's gap to
+  full history (−14.3 points) has an interval that excludes zero, and only just
+  (−28.6 to −1.4). The other three intervals all include zero.
+- **The first answer is still random, even with one provider.** All 70 first requests
+  were byte-identical between modes, but none of the 70 answers matched, although
+  DeepInfra lists `seed` as supported. First-answer passes still ranged from 13 to 19
+  of 70 across modes. Repair success is the comparison the mode actually controls.
+- **Why latest feedback ≈ full history here.** With three generations, the last
+  repair in full history carries two earlier replies; latest feedback carries one. At
+  this budget the two requests are nearly the same, so similar results are expected.
+- **A likely reason the structured modes repair less.** Full history keeps the
+  model's whole previous answer (design plan and code) as its own assistant turn,
+  followed by the upstream instruction to find the topology error and rewrite the code
+  with each change explained. The structured modes send one user message: the original
+  prompt, the previous code only, a classified failure with truncated evidence, and a
+  short "fix the connections" instruction. The design plan and the
+  explain-each-change step are gone. This is a hypothesis drawn from the request
+  contents, not something these runs isolate.
+- **Tasks 24, 25 and 28 passed in none of their 25 attempts per task**, in addition to
+  failing in every mode of Runs 019–023. With this setup they look out of reach for
+  this model, not unlucky. Tasks 16 and 18 passed in 22–24 of 25 attempts, so their
+  failures in Runs 019–023 were bad luck.
+- **Cost**: $0.19 for all 350 attempts (940 calls). No runner errors and no 429s.
+- The launcher gained `--provider` for these runs (behavior unchanged without it).
+  A local `qwen3.5:9b` sweep running at the time loaded the edited file in later
+  workers, so its manifest's launcher hash may not match the file it ran.
+
+Reproduce the tables (local script; reads only saved artifacts):
+
+```sh
+python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
+  'api-*-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103'
+```
+
+## Run 029: api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [five-trial rerun of failed tasks](#five-trial-rerun-of-failed-tasks-runs-029033).
+- Model: `deepseek/deepseek-v4-flash` pinned to OpenRouter provider `deepinfra/fp8` (no fallback); `--context-mode full_history`; 14 tasks × 5 trials; settings as in the section above.
+- Passes: **32/70 (45.7%)**; first answer: **18**; after repair: **14**.
+- Failed attempts: **38**. Runner errors: **0**.
+- API calls: **167**. Tokens: **329,879 input + 153,874 output**. Attempt wall time: **1523.7 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103/`.
+
+<!-- usage-accounting:api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:start -->
+### Usage accounting
+
+Calls: 167. Token totals: complete.
+Input: 329,879; cached: 212,992; uncached: 116,887; output: 153,874.
+Prompt/KV cache token reuse rate: 64.57%; eligible calls: 167/167.
+API cost known subtotal: 0.042051006 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 70 | 79,230 | 71,680 | 56,389 | 70 | 0.012119760 USD (complete) |
+| repair_generation | 97 | 250,649 | 141,312 | 97,485 | 97 | 0.029931246 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/167 |
+| latest_diagnostics | unknown | 0/97 |
+| prior_assistant_responses | unknown | 0/142 |
+| prior_feedback | unknown | 0/45 |
+| task_specification | unknown | 0/167 |
+| template_instructions | unknown | 0/501 |
+<!-- usage-accounting:api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
+
+## Run 030: api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [five-trial rerun of failed tasks](#five-trial-rerun-of-failed-tasks-runs-029033).
+- Model: `deepseek/deepseek-v4-flash` pinned to OpenRouter provider `deepinfra/fp8` (no fallback); `--context-mode structured_state`; 14 tasks × 5 trials; settings as in the section above.
+- Passes: **22/70 (31.4%)**; first answer: **13**; after repair: **9**.
+- Failed attempts: **48**. Runner errors: **0**.
+- API calls: **178**. Tokens: **258,061 input + 129,981 output**. Attempt wall time: **1349.3 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103/`.
+
+<!-- usage-accounting:api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:start -->
+### Usage accounting
+
+Calls: 178. Token totals: complete.
+Input: 258,061; cached: 178,432; uncached: 79,629; output: 129,981.
+Prompt/KV cache token reuse rate: 69.14%; eligible calls: 178/178.
+API cost known subtotal: 0.033774966 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 70 | 79,230 | 65,792 | 59,967 | 70 | 0.013187736 USD (complete) |
+| repair_generation | 108 | 178,831 | 112,640 | 70,014 | 108 | 0.020587230 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/70 |
+| latest_diagnostics | unknown | 0/108 |
+| task_specification | unknown | 0/70 |
+| template_instructions | unknown | 0/210 |
+<!-- usage-accounting:api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
+
+## Run 031: api-structured_ledger-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [five-trial rerun of failed tasks](#five-trial-rerun-of-failed-tasks-runs-029033).
+- Model: `deepseek/deepseek-v4-flash` pinned to OpenRouter provider `deepinfra/fp8` (no fallback); `--context-mode structured_ledger`; 14 tasks × 5 trials; settings as in the section above.
+- Passes: **25/70 (35.7%)**; first answer: **17**; after repair: **8**.
+- Failed attempts: **45**. Runner errors: **0**.
+- API calls: **169**. Tokens: **248,214 input + 117,705 output**. Attempt wall time: **1671.2 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-structured_ledger-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103/`.
+
+<!-- usage-accounting:api-structured_ledger-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:start -->
+### Usage accounting
+
+Calls: 169. Token totals: complete.
+Input: 248,214; cached: 176,896; uncached: 71,318; output: 117,705.
+Prompt/KV cache token reuse rate: 71.27%; eligible calls: 169/169.
+API cost known subtotal: 0.030789648 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 70 | 79,230 | 74,240 | 58,744 | 70 | 0.012359340 USD (complete) |
+| repair_generation | 99 | 168,984 | 102,656 | 58,961 | 99 | 0.018430308 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/70 |
+| latest_diagnostics | unknown | 0/99 |
+| task_specification | unknown | 0/70 |
+| template_instructions | unknown | 0/210 |
+<!-- usage-accounting:api-structured_ledger-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
+
+## Run 032: api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [five-trial rerun of failed tasks](#five-trial-rerun-of-failed-tasks-runs-029033).
+- Model: `deepseek/deepseek-v4-flash` pinned to OpenRouter provider `deepinfra/fp8` (no fallback); `--context-mode latest_feedback`; 14 tasks × 5 trials; settings as in the section above.
+- Passes: **31/70 (44.3%)**; first answer: **16**; after repair: **15**.
+- Failed attempts: **39**. Runner errors: **0**.
+- API calls: **166**. Tokens: **287,275 input + 154,509 output**. Attempt wall time: **1891.7 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103/`.
+
+<!-- usage-accounting:api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:start -->
+### Usage accounting
+
+Calls: 166. Token totals: complete.
+Input: 287,275; cached: 174,080; uncached: 113,195; output: 154,509.
+Prompt/KV cache token reuse rate: 60.60%; eligible calls: 166/166.
+API cost known subtotal: 0.041132610 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 70 | 79,230 | 74,240 | 59,219 | 70 | 0.012444840 USD (complete) |
+| repair_generation | 96 | 208,045 | 99,840 | 95,290 | 96 | 0.028687770 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/166 |
+| latest_diagnostics | unknown | 0/96 |
+| prior_assistant_responses | unknown | 0/96 |
+| task_specification | unknown | 0/166 |
+| template_instructions | unknown | 0/498 |
+<!-- usage-accounting:api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
+
+## Run 033: api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103
+
+- Date: 2026-11-18. Status: **Completed**. Part of the [five-trial rerun of failed tasks](#five-trial-rerun-of-failed-tasks-runs-029033).
+- Model: `deepseek/deepseek-v4-flash` pinned to OpenRouter provider `deepinfra/fp8` (no fallback); `--context-mode llm_summary`; 14 tasks × 5 trials; settings as in the section above.
+- Passes: **31/70 (44.3%)**; first answer: **19**; after repair: **12**.
+- Failed attempts: **39**. Runner errors: **0**.
+- API calls: **260**. Tokens: **330,972 input + 160,122 output**. Attempt wall time: **1649.9 s**.
+- Evidence (local only): `runs/analogcoder_pro/api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103/`.
+
+<!-- usage-accounting:api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:start -->
+### Usage accounting
+
+Calls: 260. Token totals: complete.
+Input: 330,972; cached: 187,904; uncached: 143,068; output: 160,122.
+Prompt/KV cache token reuse rate: 56.77%; eligible calls: 260/260.
+API cost known subtotal: 0.045080352 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| context_summary | 95 | 75,432 | 14,592 | 14,876 | 95 | 0.008415936 USD (complete) |
+| initial_generation | 70 | 79,230 | 74,240 | 57,538 | 70 | 0.012142260 USD (complete) |
+| repair_generation | 95 | 176,310 | 99,072 | 87,708 | 95 | 0.024522156 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/70 |
+| latest_diagnostics | unknown | 0/95 |
+| system_instructions | unknown | 0/95 |
+| task_specification | unknown | 0/70 |
+| template_and_task_unseparated | unknown | 0/95 |
+| template_instructions | unknown | 0/210 |
+<!-- usage-accounting:api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
+
+## Medium/Hard context-mode comparison: Runs 019–026
+
+Question: on all Medium and Hard tasks, how do the five repair-context modes
+compare in pass@1 and tokens, with auto-fix and the lint gate on?
+
+Scope: the 20 Medium and Hard tasks (14–18 Medium; 9–13 and 19–28 Hard), one trial
+each, so every pass rate below is pass@1 from a single sample per task.
+Settings shared by every run: `qwen3.5:9b` (digest `c97eb11d70b1…`), Ollama 0.40.16,
+temperature 0.5, seed 42, three generations, vision enabled, `--autofix on
+--lint gate`. To keep run paths out of the comparison, every run used the same
+workspace directory (`runs/analogcoder_pro/hf-modes-workspace`) and was renamed
+when it finished; each manifest's `run_id` therefore reads `hf-modes-workspace`,
+and the directory name identifies the run.
+
+### First attempt with the 4,096-token cap (Runs 019–020)
+
+Run 019 (`full_history`, 4,096-token cap, 16,384-token context) passed **6/20**
+(tasks 10, 11, 12, 14, 15, 19) with 221,389 input + 144,715 output = 366,104 tokens
+over 54 calls. **20 of its 52 code-generation replies hit the 4,096-token cap**,
+in 13 of the 20 tasks, including 12 of the 14 failed tasks; those replies are
+81,920 output tokens, 57% of the run's output. The sweep was therefore stopped and
+restarted with a larger cap. Run 020 (`structured_state` at 4k) was interrupted
+after 11 tasks (5 passed) and is not used in the comparison.
+
+### Comparison with a 16,384-token cap (Runs 021–026)
+
+All six runs use `--max-tokens 16384 --context 65536 --request-timeout 1800
+--attempt-timeout 5400`. The `full_history` baseline is Runs 021 + 022: Run 021
+reran the 13 tasks that hit the 4k cap plus control tasks 10 and 15; Run 022 ran
+the other five (11, 12, 14, 24, 25). The five could not be reused from Run 019:
+control task 15 received an identical request but a different reply at the larger
+context (it passed both times).
+
+| Mode | Pass@1 | First try / after repair | Calls | Input | Cached input | Output | Total | Input vs FH | Output vs FH | Total vs FH | Replies at 16k cap | Wall time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `full_history` (FH) | **9/20** | 3 / 6 | 53 | 334,651 | 138,076 | 253,622 | 588,273 | — | — | — | 6 | 233.8 min |
+| `structured_state` | **9/20** | 3 / 6 | 54 | 113,942 | 30,546 | 226,999 | 340,941 | −66.0% | −10.5% | **−42.0%** | 2 | 181.7 min |
+| `structured_ledger` | **9/20** | 3 / 6 | 52 | 116,024 | 32,453 | 212,681 | 328,705 | −65.3% | −16.1% | **−44.1%** | 2 | 171.0 min |
+| `latest_feedback` | **9/20** | 3 / 6 | 52 | 212,669 | 43,056 | 242,350 | 455,019 | −36.5% | −4.4% | **−22.7%** | 5 | 216.4 min |
+| `llm_summary` | **8/20** | 3 / 5 | 79 | 184,779 | 23,480 | 194,420 | 379,199 | −44.8% | −23.3% | **−35.5%** | 1 | 162.6 min |
+
+Totals include every call: initial generation, repairs, waveform analysis, and for
+`llm_summary` its 29 summary calls (73,796 input + 6,923 output tokens). Wall time is
+the sum of attempt times.
+
+Repair-stage input (where the modes differ): `full_history` 301,248;
+`structured_state` 79,787 (−73.5%); `structured_ledger` 86,841 (−71.2%);
+`latest_feedback` 179,266 (−40.5%); `llm_summary` 86,021 plus 73,796 in summary
+calls = 159,817 (−46.9%).
+
+Per task ("gen N" = passed at generation N, 0 = first answer):
+
+| Task | Level | FH | Structured state | Structured ledger | Latest feedback | LLM summary |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 9 | Hard | gen 2 | fail | fail | fail | fail |
+| 10 | Hard | gen 0 | gen 0 | gen 0 | gen 0 | gen 0 |
+| 11 | Hard | gen 1 | gen 1 | gen 1 | gen 1 | gen 1 |
+| 12 | Hard | gen 1 | fail | gen 1 | gen 1 | fail |
+| 13 | Hard | fail | **gen 2** | **gen 2** | fail | fail |
+| 14 | Medium | gen 0 | gen 0 | gen 0 | gen 0 | gen 0 |
+| 15 | Medium | gen 0 | gen 0 | gen 0 | gen 0 | gen 0 |
+| 16 | Medium | gen 1 | gen 1 | gen 1 | gen 1 | gen 1 |
+| 17 | Medium | fail | fail | fail | fail | fail |
+| 18 | Medium | fail | gen 1 | fail | gen 1 | gen 1 |
+| 19 | Hard | fail | fail | fail | fail | fail |
+| 20 | Hard | gen 1 | gen 1 | gen 1 | gen 1 | gen 1 |
+| 21 | Hard | fail | fail | gen 2 | fail | fail |
+| 22–26, 28 | Hard | fail | fail | fail | fail | fail |
+| 27 | Hard | gen 2 | gen 2 | fail | gen 2 | gen 1 |
+
+Auto-fix and lint (all runs had both on):
+
+| Mode | Passes after auto-fix | AF-UNIT rewrites | Generations gated by lint | Ledger rollbacks / repeat warnings |
+| --- | ---: | ---: | ---: | --- |
+| `full_history` | 3 | 6 | 9 | — |
+| `structured_state` | 3 | 10 | 8 | — |
+| `structured_ledger` | 1 | 4 | 9 | 2 / 3 |
+| `latest_feedback` | 2 | 6 | 9 | — |
+| `llm_summary` | 1 | 11 | 13 | — |
+
+Observations:
+
+- **Pass@1 is the same within noise**: 9/20 for four modes, 8/20 for `llm_summary`.
+  With one sample per task, these do not separate the modes.
+- **The structured modes cut tokens the most**: total −42% (`structured_state`) and
+  −44% (`structured_ledger`), from about −66% input and −73%/−71% repair input,
+  at the same pass@1. `latest_feedback` saves −23%, because it still resends the
+  latest reply, which can be up to 16k tokens. `llm_summary` saves −36% but makes
+  79 calls instead of 53.
+- **Output tokens dominate the structured modes**: 213k–227k of their 329k–341k
+  total. Output fell only 4–23% across modes; the larger cap moved the cost to the
+  output side.
+- **Task 13 passed only in the structured modes.** Its first answer was identical in
+  all five runs; `full_history`, `latest_feedback`, and `llm_summary` failed, while
+  both structured modes passed at generation 2. In earlier runs task 13 never passed.
+- **First answers were not fully deterministic at this context size.** Every mode
+  sent byte-identical first requests, but only 13–14 of 20 first answers matched the
+  baseline's. Tasks 9, 15, 17, 18, and 21 differed in all four modes. Pass
+  differences on those tasks (for example task 9 passing only under `full_history`,
+  or task 18 failing only there) mix sampling variation with the repair context.
+  Tasks 12, 13, and 27 had identical first answers everywhere, so their differences
+  come from the repair step: task 13 favours the structured modes, while task 12
+  failed under `structured_state` and `llm_summary` and task 27 under
+  `structured_ledger`.
+- **The ledger's rollback and repeated-failure warning fired live for the first time**
+  (2 rollbacks, 3 warnings in Run 024).
+- **The larger cap helped the baseline**: 6/20 at 4k (Run 019) against 9/20 at 16k
+  (Runs 021–022), and replies at the cap fell from 20 to 6, but total tokens rose
+  from 366,104 to 588,273 (+61%). Tasks 13 and 26 still ran to 16k under
+  `full_history`, so some replies are loops rather than long answers.
+- **Not solved by any mode**: tasks 17, 19, 22–26, and 28.
+
+Reproduce the per-mode tables (the baseline spans two directories):
+
+```sh
+P=runs/analogcoder_pro; S=20261118-0223
+.venv/bin/python baselines/analogcoder_pro/compare_runs.py \
+  $P/mh16k-full_history-capped-rerun-af-gate-qwen35-9b-$S $P/mh16k-full_history-remaining-af-gate-qwen35-9b-$S \
+  $P/mh16k-structured_state-all-af-gate-qwen35-9b-$S $P/mh16k-structured_ledger-all-af-gate-qwen35-9b-$S \
+  $P/mh16k-latest_feedback-all-af-gate-qwen35-9b-$S $P/mh16k-llm_summary-all-af-gate-qwen35-9b-$S
+```
+
+Local merged export: `runs/analogcoder_pro/mh16k-comparison-20261118-0223.json`.
+Sweep scripts (local): `runs/analogcoder_pro/sweep_mh16k.sh`, `sweep_mh16k_tail.sh`.
+
+## Run 019: mh-full_history-af-gate-qwen35-9b-20261117-2313
+
+- Date: 2026-11-17. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `full_history`, 4,096-token cap, 16,384-token context. 6/20 passed; 20 of 52 code-generation replies hit the cap. Superseded by the 16k comparison.
+- Attempt wall time: 124.54 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh-full_history-af-gate-qwen35-9b-20261117-2313/`.
+
+<!-- usage-accounting:mh-full_history-af-gate-qwen35-9b-20261117-2313:start -->
+### Usage accounting
+
+Calls: 54. Token totals: complete.
+Input: 221,389; cached: 101,632; uncached: 119,757; output: 144,715.
+Prompt/KV cache token reuse rate: 45.91%; eligible calls: 54/54.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 20 | 24,210 | 12,164 | 57,787 | 20 | 0 USD (complete) |
+| repair_generation | 32 | 192,206 | 89,468 | 86,306 | 32 | 0 USD (complete) |
+| waveform_analysis | 2 | 4,973 | 0 | 622 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/52 |
+| image | unknown | 0/2 |
+| latest_diagnostics | unknown | 0/32 |
+| prior_assistant_responses | unknown | 0/47 |
+| prior_feedback | unknown | 0/15 |
+| system_instructions | unknown | 0/54 |
+| task_specification | unknown | 0/52 |
+| template_instructions | unknown | 0/156 |
+| waveform_text | unknown | 0/2 |
+<!-- usage-accounting:mh-full_history-af-gate-qwen35-9b-20261117-2313:end -->
+
+## Run 020: mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted
+
+- Date: 2026-11-18. Status: **Interrupted**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `structured_state` at the 4k cap. Stopped after 11 tasks when the sweep was restarted with a larger cap; 5 of 11 passed. Not part of the comparison.
+- Attempt wall time: 56.57 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted/`.
+
+<!-- usage-accounting:mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted:start -->
+### Usage accounting
+
+Calls: 31. Token totals: partial observed subtotal.
+Input: 44,245 (observed subtotal; 30/31 calls); cached: 23,321 (observed subtotal; 30/31 calls); uncached: 20,924 (observed subtotal; 30/31 calls); output: 79,034 (observed subtotal; 30/31 calls).
+Prompt/KV cache token reuse rate: 52.71%; eligible calls: 30/31.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 12 | 16,060 | 9,518 | 36,595 | 12 | 0 USD (complete) |
+| repair_generation | 17 | 26,681 | 13,803 | 41,739 | 16 | 0 USD (complete) |
+| waveform_analysis | 2 | 1,504 | 0 | 700 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/12 |
+| image | unknown | 0/2 |
+| latest_diagnostics | unknown | 0/17 |
+| system_instructions | unknown | 0/31 |
+| task_specification | unknown | 0/12 |
+| template_instructions | unknown | 0/36 |
+| waveform_text | unknown | 0/2 |
+<!-- usage-accounting:mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted:end -->
+
+## Run 021: mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `full_history` at 16k for the 13 tasks that hit the 4k cap plus controls 10 and 15. 6/15 passed (9, 10, 15, 16, 20, 27). Control 10 reproduced Run 019 exactly; control 15 received the same request but a different reply.
+- Attempt wall time: 216.32 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 41. Token totals: complete.
+Input: 301,509; cached: 122,531; uncached: 178,978; output: 233,274.
+Prompt/KV cache token reuse rate: 40.64%; eligible calls: 41/41.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 15 | 18,225 | 8,767 | 103,899 | 15 | 0 USD (complete) |
+| repair_generation | 24 | 274,843 | 113,764 | 128,752 | 24 | 0 USD (complete) |
+| waveform_analysis | 2 | 8,441 | 0 | 623 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/39 |
+| image | unknown | 0/2 |
+| latest_diagnostics | unknown | 0/24 |
+| prior_assistant_responses | unknown | 0/35 |
+| prior_feedback | unknown | 0/11 |
+| system_instructions | unknown | 0/41 |
+| task_specification | unknown | 0/39 |
+| template_instructions | unknown | 0/117 |
+| waveform_text | unknown | 0/2 |
+<!-- usage-accounting:mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223:end -->
+
+## Run 022: mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `full_history` at 16k for tasks 11, 12, 14, 24, 25. 3/5 passed (11, 12, 14). Together with Run 021 this forms the 16k baseline.
+- Attempt wall time: 17.44 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 12. Token totals: complete.
+Input: 33,142; cached: 15,545; uncached: 17,597; output: 20,348.
+Prompt/KV cache token reuse rate: 46.90%; eligible calls: 12/12.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 5 | 5,985 | 2,131 | 12,190 | 5 | 0 USD (complete) |
+| repair_generation | 6 | 26,405 | 13,414 | 7,795 | 6 | 0 USD (complete) |
+| waveform_analysis | 1 | 752 | 0 | 363 | 1 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/11 |
+| image | unknown | 0/1 |
+| latest_diagnostics | unknown | 0/6 |
+| prior_assistant_responses | unknown | 0/8 |
+| prior_feedback | unknown | 0/2 |
+| system_instructions | unknown | 0/12 |
+| task_specification | unknown | 0/11 |
+| template_instructions | unknown | 0/33 |
+| waveform_text | unknown | 0/1 |
+<!-- usage-accounting:mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223:end -->
+
+## Run 023: mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `structured_state` at 16k. 9/20 passed (10, 11, 13, 14, 15, 16, 18, 20, 27).
+- Attempt wall time: 181.65 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 54. Token totals: complete.
+Input: 113,942; cached: 30,546; uncached: 83,396; output: 226,999.
+Prompt/KV cache token reuse rate: 26.81%; eligible calls: 54/54.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 20 | 24,210 | 11,675 | 121,054 | 20 | 0 USD (complete) |
+| repair_generation | 30 | 79,787 | 18,871 | 104,664 | 30 | 0 USD (complete) |
+| waveform_analysis | 4 | 9,945 | 0 | 1,281 | 4 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/20 |
+| image | unknown | 0/4 |
+| latest_diagnostics | unknown | 0/30 |
+| system_instructions | unknown | 0/54 |
+| task_specification | unknown | 0/20 |
+| template_instructions | unknown | 0/60 |
+| waveform_text | unknown | 0/4 |
+<!-- usage-accounting:mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223:end -->
+
+## Run 024: mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `structured_ledger` at 16k. 9/20 passed (10, 11, 12, 13, 14, 15, 16, 20, 21). 2 rollbacks and 3 repeated-failure warnings.
+- Attempt wall time: 171.04 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 52. Token totals: complete.
+Input: 116,024; cached: 32,453; uncached: 83,571; output: 212,681.
+Prompt/KV cache token reuse rate: 27.97%; eligible calls: 52/52.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 20 | 24,210 | 12,767 | 120,301 | 20 | 0 USD (complete) |
+| repair_generation | 30 | 86,841 | 19,686 | 91,680 | 30 | 0 USD (complete) |
+| waveform_analysis | 2 | 4,973 | 0 | 700 | 2 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/20 |
+| image | unknown | 0/2 |
+| latest_diagnostics | unknown | 0/30 |
+| system_instructions | unknown | 0/52 |
+| task_specification | unknown | 0/20 |
+| template_instructions | unknown | 0/60 |
+| waveform_text | unknown | 0/2 |
+<!-- usage-accounting:mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223:end -->
+
+## Run 025: mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `latest_feedback` at 16k. 9/20 passed (10, 11, 12, 14, 15, 16, 18, 20, 27).
+- Attempt wall time: 216.41 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 52. Token totals: complete.
+Input: 212,669; cached: 43,056; uncached: 169,613; output: 242,350.
+Prompt/KV cache token reuse rate: 20.25%; eligible calls: 52/52.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| initial_generation | 20 | 24,210 | 11,699 | 121,833 | 20 | 0 USD (complete) |
+| repair_generation | 29 | 179,266 | 31,357 | 119,531 | 29 | 0 USD (complete) |
+| waveform_analysis | 3 | 9,193 | 0 | 986 | 3 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/49 |
+| image | unknown | 0/3 |
+| latest_diagnostics | unknown | 0/29 |
+| prior_assistant_responses | unknown | 0/29 |
+| system_instructions | unknown | 0/52 |
+| task_specification | unknown | 0/49 |
+| template_instructions | unknown | 0/147 |
+| waveform_text | unknown | 0/3 |
+<!-- usage-accounting:mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223:end -->
+
+## Run 026: mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223
+
+- Date: 2026-11-18. Status: **Completed**. Part of the
+  [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
+- `llm_summary` at 16k. 8/20 passed (10, 11, 14, 15, 16, 18, 20, 27); 29 summary calls, no fallbacks.
+- Attempt wall time: 162.57 minutes. Runner errors: **0**. `--autofix on --lint gate`.
+- Evidence (local only): `runs/analogcoder_pro/mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223/`.
+
+<!-- usage-accounting:mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223:start -->
+### Usage accounting
+
+Calls: 79. Token totals: complete.
+Input: 184,779; cached: 23,480; uncached: 161,299; output: 194,420.
+Prompt/KV cache token reuse rate: 12.71%; eligible calls: 79/79.
+API cost known subtotal: 0 USD (complete).
+Electricity estimate: unknown; machine estimate: unknown.
+Component tokens are unavailable or explicitly estimated per string; character spans are not token counts. Chat framing and image-token attribution remain unallocated.
+
+Stage token values below are observed subtotals; cache coverage is shown separately.
+
+| Stage | Calls | Input | Cached input | Output | Cache eligible calls | API cost subtotal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| context_summary | 29 | 73,796 | 1,759 | 6,923 | 29 | 0 USD (complete) |
+| initial_generation | 20 | 24,210 | 10,017 | 120,301 | 20 | 0 USD (complete) |
+| repair_generation | 29 | 86,021 | 11,704 | 66,833 | 29 | 0 USD (complete) |
+| waveform_analysis | 1 | 752 | 0 | 363 | 1 | 0 USD (complete) |
+
+| Prompt component | Estimated tokens (observed subtotal) | Measured spans |
+| --- | ---: | ---: |
+| examples | unknown | 0/20 |
+| image | unknown | 0/1 |
+| latest_diagnostics | unknown | 0/29 |
+| system_instructions | unknown | 0/79 |
+| task_specification | unknown | 0/20 |
+| template_and_task_unseparated | unknown | 0/29 |
+| template_instructions | unknown | 0/60 |
+| waveform_text | unknown | 0/1 |
+<!-- usage-accounting:mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223:end -->
+
+## qwen3.5-9b via API, five trials: Runs 034–038
+
+Question: does the local `qwen3.5:9b` result (Runs 021–026 of the Medium/Hard
+comparison) hold up with five trials per task, and can the same model served by an
+API reproduce it faster?
+
+Model `qwen/qwen3.5-9b`, the same model as the local Ollama tag, pinned with
+`--provider deepinfra/bf16` (bf16 weights; the local copy is Q4_K_M). Sampling
+matches the local runs: temperature 0.5 plus the Ollama Modelfile defaults the local
+requests inherit, sent explicitly with the new `--top-p 0.95 --top-k 20
+--presence-penalty 1.5` flags. Other settings as in the local runs: three
+generations, 16,384-token output cap, auto-fix on, lint gate, vision on, thinking off,
+seed 42. All 28 tasks, five trials each (`--trials 5`), five modes: 700 attempts.
+Each mode ran as four task shards in parallel (20 processes); seeds depend only on
+task and trial, so sharding changes no request. Script:
+`runs/analogcoder_pro/sweep_api_qwen9b.sh`.
+
+Run notes:
+
+- The first launch (01:40) used 20 streams and hit HTTP 429
+  (`upstream_provider_shared_pool`, DeepInfra), which the launcher records as a runner
+  error. It was stopped after about ten minutes and is excluded
+  (`runs/analogcoder_pro/interrupted-qwen9b-api-20261119-0140-429/`). The launcher
+  gained `--transient-retries N` (default 0, behavior unchanged): an unserved request
+  is resent with backoff and the waits are stored per call. The sweep was restarted
+  at 01:48 with `--transient-retries 8`.
+- During the sweep the retry rule was widened twice: at 02:02 to cover a non-JSON
+  HTTP 200 body, and at 02:36 to cover TLS and connection failures. Each attempt
+  starts a fresh worker that loads the launcher, so later attempts used the wider
+  rule while the manifests keep the hash of the 01:48 file. Requests and sampling
+  were unchanged. Launcher SHA-256 at the end of the sweep: `1e9e4a5d92c7…`.
+- Two attempts failed on transport before those changes (latest feedback, trial 3 of
+  tasks 14 and 21). They were rerun with `--trials 1 --seed 342`, which produces the
+  same seeds (14342, 21342) as the original trial 3; both reruns failed normally and
+  replace the transport errors in the tables.
+- The six remaining runner errors are upstream checker crashes on model output
+  (mostly `IndexError` in `run.py` line 426, `check_function`), counted as
+  non-successes as usual.
+- Retries actually used: 3 in total, all short. Cost $1.07 for the 700 attempts
+  ($1.11 including the interrupted launch, smoke test and reruns). The sweep took 71
+  minutes of wall-clock time (01:48–02:59).
+
+All 28 tasks. pass@1 is the mean per-task pass rate; pass@5 is the share of tasks
+passed at least once in five trials. Intervals resample the 28 tasks.
+
+| Mode | Passed / attempts | pass@1 | 95% CI | pass@5 | 95% CI | First answer / after repair | Repair success | Runner errors |
+| --- | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| full_history | 64/140 | 45.7% | 31.4–60.7% | 67.9% | 50.0–85.7% | 41 / 23 | 23/98 (23%) | 1 |
+| structured_state | 69/140 | 49.3% | 36.4–62.9% | 78.6% | 64.3–92.9% | 41 / 28 | 28/97 (29%) | 2 |
+| structured_ledger | 72/140 | 51.4% | 38.6–64.3% | 82.1% | 67.9–96.4% | 47 / 25 | 25/92 (27%) | 1 |
+| latest_feedback | 67/140 | 47.9% | 33.6–62.1% | 71.4% | 53.6–85.7% | 47 / 20 | 20/92 (22%) | 1 |
+| llm_summary | 66/140 | 47.1% | 32.1–62.1% | 71.4% | 53.6–85.7% | 40 / 26 | 26/99 (26%) | 1 |
+
+| Mode | Calls | Input tokens | Output tokens | Replies cut off at cap | Cost (USD) | Attempt time: total / mean / median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_history | 338 | 1,272,313 | 784,793 | 0 | 0.2450 | 3.36 h / 1.4 / 1.2 min |
+| structured_state | 326 | 597,992 | 878,560 | 0 | 0.1916 | 3.73 h / 1.6 / 1.2 min |
+| structured_ledger | 323 | 591,784 | 858,670 | 0 | 0.1880 | 3.62 h / 1.5 / 1.2 min |
+| latest_feedback | 319 | 867,525 | 731,595 | 0 | 0.1965 | 3.19 h / 1.4 / 1.2 min |
+| llm_summary | 518 | 1,112,769 | 897,331 | 1 | 0.2459 | 3.76 h / 1.6 / 1.3 min |
+
+Tasks 9–28, the Medium/Hard set of the local comparison:
+
+| Mode | pass@1 | 95% CI | pass@5 | First answer / after repair | Repair success | Repair success vs full history (95% CI) | Input tokens | Output tokens |
+| --- | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: |
+| full_history | 28.0% | 14.0–44.0% | 55.0% | 18 / 10 | 10/81 (12%) | — | 1,105,856 | 654,219 |
+| structured_state | 33.0% | 21.0–45.0% | 70.0% | 10 / 23 | 23/88 (26%) | +13.8 pp (+3.8 to +23.1) | 509,863 | 762,786 |
+| structured_ledger | 36.0% | 23.0–49.0% | 75.0% | 19 / 17 | 17/80 (21%) | +8.9 pp (+0.3 to +16.7) | 494,476 | 726,240 |
+| latest_feedback | 33.0% | 18.0–48.0% | 60.0% | 21 / 12 | 12/78 (15%) | +3.0 pp (−6.1 to +11.9) | 724,680 | 606,676 |
+| llm_summary | 31.0% | 16.0–47.0% | 60.0% | 13 / 18 | 18/86 (21%) | +8.6 pp (−1.7 to +20.0) | 968,482 | 765,909 |
+
+Observations:
+
+- **pass@1 does not separate the modes.** On all 28 tasks the five modes span
+  45.7–51.4%, and every paired difference to full history has an interval that
+  includes zero (structured ledger: +5.7 points, −0.7 to +12.1). pass@5 spreads more
+  (67.9% for full history, 82.1% for structured ledger) but rests on 28 yes/no values
+  per mode.
+- **The first answer sets the noise floor.** First requests are identical in every
+  mode, yet first-answer passes range from 40 to 47 of 140 (10 to 21 of 100 on tasks
+  9–28). Differences of that size are chance.
+- **On the Medium/Hard tasks the structured modes repair more often.** Of attempts
+  whose first answer failed, full history repaired 12%, structured state 26% and
+  structured ledger 21%. Both intervals exclude zero (task bootstrap), though only just
+  for the ledger, and with four modes and two task sets compared some caution is due.
+  On tasks 1–8 every mode passes 85–90% and repair rates are not comparable.
+- **Input tokens fall by half with the structured modes** (1.27M → 0.60M on all
+  tasks), as locally. Output rises 9–12% because more repairs run; cost still
+  falls 22–23%. Unlike the local runs, time does not fall: on DeepInfra, input is
+  processed quickly and output dominates, so structured modes take slightly longer.
+- **The local runaway outputs did not reproduce.** None of the 700 first answers
+  reached the 16k cap (median 2,122 tokens, maximum 12,598) and only one repair did (llm summary, task 23).
+  Locally, task 13's first answer filled the cap in every mode and tasks 9, 17–19 and
+  21 ran to 7–16k tokens; here their medians are 1.5–7k. The local "full history
+  copies its own runaway reply" effect therefore has no material to act on.
+  Two differences could explain the longer local replies, and these runs cannot
+  separate them: Q4_K_M versus bf16 weights, and the serving stack (Ollama's llama.cpp
+  sampler applies `presence_penalty` to a recent token window, while server engines
+  usually apply it to all generated tokens).
+- **API pass rates on tasks 9–28 are lower than the local single trials** (28–36%
+  pass@1 versus 40–45% locally, Runs 021–026). The local figures are one trial per
+  task (intervals about ±20 points), so this is suggestive only.
+- Tasks 17, 24, 25 and 28 never passed in 25 attempts per task; tasks 1, 3–8, 10 and
+  15 passed in 22–25 of 25.
+
+Reproduce the tables (reads saved artifacts only; add `--tasks 9-28` for the subset):
+
+```sh
+python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
+  'api-*-[ar]*-af-gate-qwen35-9b-deepinfra-20261119-0[12]*'
+```
+
+Per-run usage-accounting blocks are omitted because each mode spans four shard
+directories plus a rerun; the tables above are computed from the same saved calls.
+
+## Run 034: api-full_history-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148
+
+- Date: 2026-11-19. Status: **Completed**. Part of the [qwen3.5-9b API comparison](#qwen35-9b-via-api-five-trials-runs-034038).
+- Model: `qwen/qwen3.5-9b` pinned to `deepinfra/bf16` (no fallback); `--context-mode full_history`; 28 tasks × 5 trials; settings as in the section above.
+- Passes: **64/140 (45.7%)**; first answer: **41**; after repair: **23**.
+- Failed attempts: **75**. Runner errors: **1** (upstream checker crashes; transport errors were rerun).
+- API calls: **338**. Tokens: **1,272,313 input + 784,793 output**. Cost: **$0.2450**. Attempt wall time: **12127.1 s**.
+- Evidence (local only), four task shards: `api-full_history-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-full_history-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-full_history-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-full_history-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`.
+
+## Run 035: api-structured_state-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148
+
+- Date: 2026-11-19. Status: **Completed**. Part of the [qwen3.5-9b API comparison](#qwen35-9b-via-api-five-trials-runs-034038).
+- Model: `qwen/qwen3.5-9b` pinned to `deepinfra/bf16` (no fallback); `--context-mode structured_state`; 28 tasks × 5 trials; settings as in the section above.
+- Passes: **69/140 (49.3%)**; first answer: **41**; after repair: **28**.
+- Failed attempts: **69**. Runner errors: **2** (upstream checker crashes; transport errors were rerun).
+- API calls: **326**. Tokens: **597,992 input + 878,560 output**. Cost: **$0.1916**. Attempt wall time: **13447.6 s**.
+- Evidence (local only), four task shards: `api-structured_state-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_state-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_state-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_state-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`.
+
+## Run 036: api-structured_ledger-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148
+
+- Date: 2026-11-19. Status: **Completed**. Part of the [qwen3.5-9b API comparison](#qwen35-9b-via-api-five-trials-runs-034038).
+- Model: `qwen/qwen3.5-9b` pinned to `deepinfra/bf16` (no fallback); `--context-mode structured_ledger`; 28 tasks × 5 trials; settings as in the section above.
+- Passes: **72/140 (51.4%)**; first answer: **47**; after repair: **25**.
+- Failed attempts: **67**. Runner errors: **1** (upstream checker crashes; transport errors were rerun).
+- API calls: **323**. Tokens: **591,784 input + 858,670 output**. Cost: **$0.1880**. Attempt wall time: **13015.6 s**.
+- Evidence (local only), four task shards: `api-structured_ledger-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_ledger-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_ledger-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-structured_ledger-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`.
+
+## Run 037: api-latest_feedback-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148
+
+- Date: 2026-11-19. Status: **Completed**. Part of the [qwen3.5-9b API comparison](#qwen35-9b-via-api-five-trials-runs-034038).
+- Model: `qwen/qwen3.5-9b` pinned to `deepinfra/bf16` (no fallback); `--context-mode latest_feedback`; 28 tasks × 5 trials; settings as in the section above.
+- Passes: **67/140 (47.9%)**; first answer: **47**; after repair: **20**.
+- Failed attempts: **72**. Runner errors: **1** (upstream checker crashes; transport errors were rerun).
+- API calls: **319**. Tokens: **867,525 input + 731,595 output**. Cost: **$0.1965**. Attempt wall time: **11481.8 s**.
+- Evidence (local only), four task shards: `api-latest_feedback-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-latest_feedback-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-latest_feedback-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-latest_feedback-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`. Rerun of trial 3 for tasks 14 and 21 after transport errors: `api-latest_feedback-rerun-t3-af-gate-qwen35-9b-deepinfra-20261119-0259/`.
+
+## Run 038: api-llm_summary-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148
+
+- Date: 2026-11-19. Status: **Completed**. Part of the [qwen3.5-9b API comparison](#qwen35-9b-via-api-five-trials-runs-034038).
+- Model: `qwen/qwen3.5-9b` pinned to `deepinfra/bf16` (no fallback); `--context-mode llm_summary`; 28 tasks × 5 trials; settings as in the section above.
+- Passes: **66/140 (47.1%)**; first answer: **40**; after repair: **26**.
+- Failed attempts: **73**. Runner errors: **1** (upstream checker crashes; transport errors were rerun).
+- API calls: **518**. Tokens: **1,112,769 input + 897,331 output**. Cost: **$0.2459**. Attempt wall time: **13538.9 s**.
+- Evidence (local only), four task shards: `api-llm_summary-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`.
 
 ## Preparatory environment validation
 
