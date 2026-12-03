@@ -626,7 +626,7 @@ def slide_setup():
                   "5 trials per task, which gives task-bootstrap confidence intervals. All API runs together cost about $1.5.")
     rows = [["", "Model / serving", "Tasks × trials", "Purpose", "Runs"],
             ["E1", "qwen3.5:9b, local Ollama (Q4_K_M)", "28 × 1", "Baseline, bottleneck analysis", "002"],
-            ["E2", "qwen3.5:9b local, 16k output cap", "20 Med/Hard × 1, 5 modes", "Modes on hard tasks", "021–026"],
+            ["E2", "qwen3.5:9b local, 16k output cap", "20 Med/Hard × 1, 5 modes", "Modes on hard tasks", "L021–L026"],
             [[("E3", {"bold": True, "color": RED})], [("qwen3.5-9B API (DeepInfra bf16)", {"bold": True})], [("28 × 5, 5 modes", {"bold": True})],
              [("Main comparison, CIs", {"bold": True})], "034–038"],
             ["E4", "DeepSeek-V4-Flash API (fp8)", "14 hard × 5, 5 modes", "Second model", "029–033"],

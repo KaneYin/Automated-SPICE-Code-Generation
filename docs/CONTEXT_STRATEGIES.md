@@ -1,6 +1,6 @@
 # Repair-context strategies
 
-A repair request can carry the previous attempts in six ways. Select one with
+A repair request can carry the previous attempts in eight ways (five main modes and three ablations). Select one with
 `--context-mode` on the local Pro launcher. The default, `full_history`, is the
 unchanged upstream behavior.
 
@@ -19,6 +19,8 @@ unchanged upstream behavior.
 | `structured_state` | Task prompt plus a state block: latest code, verified facts, failure layer and class, trimmed evidence, a layer-specific instruction | None |
 | `structured_ledger` | The state block, plus a ledger of each attempt's change and outcome, rollback to the best candidate, and a repeated-failure warning | None |
 | `structured_plan` | The state block, plus the candidate's own design plan (its reply with code removed, capped at 3,000 characters) and the upstream instruction to explain each change | None |
+| `state_raw_feedback` | The state block with the checker's feedback verbatim instead of trimmed evidence and the layer instruction (ablation) | None |
+| `latest_feedback_flat` | `latest_feedback`'s text as one fresh user message instead of an assistant turn plus a user turn (ablation) | None |
 
 Only requests in the `repair_generation` phase are rewritten. Initial
 generation and waveform analysis are sent unchanged. The pinned upstream runner
@@ -67,7 +69,13 @@ it produced; the instruction asks the model to say in one or two sentences what 
 plan caused the failure, then rewrite the code with each change commented. When no
 candidate exists (no code yet), no plan is added. `context_strategy.state.plan_chars`
 records the plan length sent. Results: Runs 039–041 in the
-[experiment log](../EXPERIMENT_LOG.md).
+[experiment log](../EXPERIMENT_LOG.md): it did not recover DeepSeek's repairs.
+
+`state_raw_feedback` and `latest_feedback_flat` (Runs 042–044) each change one more
+thing: the feedback text, and the turn structure. On DeepSeek-V4-Flash neither content
+change helped, while first repairs succeeded more often when the previous answer was sent
+as the model's own assistant turn (pooled 18% against 10–11%; a post hoc grouping, see
+the log).
 
 ## What is recorded
 

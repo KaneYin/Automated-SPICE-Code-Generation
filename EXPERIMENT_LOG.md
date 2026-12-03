@@ -31,14 +31,14 @@ experiment directory.
 | [Auto-fix on, lint off](#run-016-hf-afon-lintoff-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 9.97 min |
 | [Auto-fix on, lint report](#run-017-hf-afon-lintreport-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 9.13 min |
 | [Auto-fix on, lint gate](#run-018-hf-afon-lintgate-qwen35-9b-20261117-2003) | 2026-11-17 | Completed | `qwen3.5:9b` | 2/3 | 1 | 0 | 8.98 min |
-| [Medium/Hard, full history, 4k cap](#run-019-mh-full_history-af-gate-qwen35-9b-20261117-2313) | 2026-11-17 | Completed | `qwen3.5:9b` | 6/20 | 14 | 0 | 124.54 min |
-| [Medium/Hard, structured state, 4k cap (stopped)](#run-020-mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted) | 2026-11-18 | Interrupted | `qwen3.5:9b` | 5/11 finished (20 planned) | 6 | 0 | 56.57 min |
-| [Medium/Hard 16k, full history (15 tasks)](#run-021-mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 6/15 | 9 | 0 | 216.32 min |
-| [Medium/Hard 16k, full history (5 tasks)](#run-022-mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 3/5 | 2 | 0 | 17.44 min |
-| [Medium/Hard 16k, structured state](#run-023-mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 181.65 min |
-| [Medium/Hard 16k, structured ledger](#run-024-mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 171.04 min |
-| [Medium/Hard 16k, latest feedback](#run-025-mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 216.41 min |
-| [Medium/Hard 16k, LLM summary](#run-026-mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 8/20 | 12 | 0 | 162.57 min |
+| [Medium/Hard, full history, 4k cap](#run-l019-mh-full_history-af-gate-qwen35-9b-20261117-2313) | 2026-11-17 | Completed | `qwen3.5:9b` | 6/20 | 14 | 0 | 124.54 min |
+| [Medium/Hard, structured state, 4k cap (stopped)](#run-l020-mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted) | 2026-11-18 | Interrupted | `qwen3.5:9b` | 5/11 finished (20 planned) | 6 | 0 | 56.57 min |
+| [Medium/Hard 16k, full history (15 tasks)](#run-l021-mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 6/15 | 9 | 0 | 216.32 min |
+| [Medium/Hard 16k, full history (5 tasks)](#run-l022-mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 3/5 | 2 | 0 | 17.44 min |
+| [Medium/Hard 16k, structured state](#run-l023-mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 181.65 min |
+| [Medium/Hard 16k, structured ledger](#run-l024-mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 171.04 min |
+| [Medium/Hard 16k, latest feedback](#run-l025-mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 9/20 | 11 | 0 | 216.41 min |
+| [Medium/Hard 16k, LLM summary](#run-l026-mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223) | 2026-11-18 | Completed | `qwen3.5:9b` | 8/20 | 12 | 0 | 162.57 min |
 | [API deepseek-v4-flash: full_history](#run-019-api-full_history-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 18/28 (64.3%) | 10 | 0 | 8.69 min |
 | [API deepseek-v4-flash: structured_state](#run-020-api-structured_state-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 18/28 (64.3%) | 10 | 0 | 8.33 min |
 | [API deepseek-v4-flash: structured_ledger](#run-021-api-structured_ledger-all-af-gate-dsv4flash-20261118-0257) | 2026-11-18 | Completed | `deepseek/deepseek-v4-flash` | 17/28 (60.7%) | 11 | 0 | 8.89 min |
@@ -59,6 +59,12 @@ experiment directory.
 | [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: structured_ledger](#run-036-api-structured_ledger-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 72/140 (51.4%) | 67 | 1 | 216.93 min |
 | [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: latest_feedback](#run-037-api-latest_feedback-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 67/140 (47.9%) | 72 | 1 | 191.36 min |
 | [API qwen3.5-9b (DeepInfra bf16), 28 tasks × 5 trials: llm_summary](#run-038-api-llm_summary-all-x5-af-gate-qwen35-9b-deepinfra-20261119-0148) | 2026-11-19 | Completed | `qwen/qwen3.5-9b` | 66/140 (47.1%) | 73 | 1 | 225.65 min |
+| [Plan ablation, DeepSeek (DeepInfra fp8), 14 tasks × 5: full_history](#run-039-api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 36/70 (51.4%) | 34 | 0 | 26.4 min |
+| [Plan ablation, DeepSeek: structured_state](#run-040-api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 24/70 (34.3%) | 46 | 0 | 22.2 min |
+| [Plan ablation, DeepSeek: structured_plan](#run-041-api-structured_plan-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 25/70 (35.7%) | 45 | 0 | 24.6 min |
+| [Mechanism ablation, DeepSeek: latest_feedback](#run-042-api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 28.3 min |
+| [Mechanism ablation, DeepSeek: state_raw_feedback](#run-043-api-state_raw_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 27/70 (38.6%) | 43 | 0 | 25.6 min |
+| [Mechanism ablation, DeepSeek: latest_feedback_flat](#run-044-api-latest_feedback_flat-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 26/70 (37.1%) | 44 | 0 | 29.1 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -1762,7 +1768,9 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | template_instructions | unknown | 0/210 |
 <!-- usage-accounting:api-llm_summary-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103:end -->
 
-## Medium/Hard context-mode comparison: Runs 019–026
+## Medium/Hard context-mode comparison: Runs L019–L026
+
+Run numbers L019–L026 mark the local Medium/Hard runs. They were first logged as 019–026, which collided with the API runs 019–028 recorded the same day; the L prefix was added on 2026-12-03.
 
 Question: on all Medium and Hard tasks, how do the five repair-context modes
 compare in pass@1 and tokens, with auto-fix and the lint gate on?
@@ -1776,22 +1784,22 @@ workspace directory (`runs/analogcoder_pro/hf-modes-workspace`) and was renamed
 when it finished; each manifest's `run_id` therefore reads `hf-modes-workspace`,
 and the directory name identifies the run.
 
-### First attempt with the 4,096-token cap (Runs 019–020)
+### First attempt with the 4,096-token cap (Runs L019–L020)
 
-Run 019 (`full_history`, 4,096-token cap, 16,384-token context) passed **6/20**
+Run L019 (`full_history`, 4,096-token cap, 16,384-token context) passed **6/20**
 (tasks 10, 11, 12, 14, 15, 19) with 221,389 input + 144,715 output = 366,104 tokens
 over 54 calls. **20 of its 52 code-generation replies hit the 4,096-token cap**,
 in 13 of the 20 tasks, including 12 of the 14 failed tasks; those replies are
 81,920 output tokens, 57% of the run's output. The sweep was therefore stopped and
-restarted with a larger cap. Run 020 (`structured_state` at 4k) was interrupted
+restarted with a larger cap. Run L020 (`structured_state` at 4k) was interrupted
 after 11 tasks (5 passed) and is not used in the comparison.
 
-### Comparison with a 16,384-token cap (Runs 021–026)
+### Comparison with a 16,384-token cap (Runs L021–L026)
 
 All six runs use `--max-tokens 16384 --context 65536 --request-timeout 1800
---attempt-timeout 5400`. The `full_history` baseline is Runs 021 + 022: Run 021
-reran the 13 tasks that hit the 4k cap plus control tasks 10 and 15; Run 022 ran
-the other five (11, 12, 14, 24, 25). The five could not be reused from Run 019:
+--attempt-timeout 5400`. The `full_history` baseline is Runs L021 + L022: Run L021
+reran the 13 tasks that hit the 4k cap plus control tasks 10 and 15; Run L022 ran
+the other five (11, 12, 14, 24, 25). The five could not be reused from Run L019:
 control task 15 received an identical request but a different reply at the larger
 context (it passed both times).
 
@@ -1867,9 +1875,9 @@ Observations:
   failed under `structured_state` and `llm_summary` and task 27 under
   `structured_ledger`.
 - **The ledger's rollback and repeated-failure warning fired live for the first time**
-  (2 rollbacks, 3 warnings in Run 024).
-- **The larger cap helped the baseline**: 6/20 at 4k (Run 019) against 9/20 at 16k
-  (Runs 021–022), and replies at the cap fell from 20 to 6, but total tokens rose
+  (2 rollbacks, 3 warnings in Run L024).
+- **The larger cap helped the baseline**: 6/20 at 4k (Run L019) against 9/20 at 16k
+  (Runs L021–L022), and replies at the cap fell from 20 to 6, but total tokens rose
   from 366,104 to 588,273 (+61%). Tasks 13 and 26 still ran to 16k under
   `full_history`, so some replies are loops rather than long answers.
 - **Not solved by any mode**: tasks 17, 19, 22–26, and 28.
@@ -1887,7 +1895,7 @@ P=runs/analogcoder_pro; S=20261118-0223
 Local merged export: `runs/analogcoder_pro/mh16k-comparison-20261118-0223.json`.
 Sweep scripts (local): `runs/analogcoder_pro/sweep_mh16k.sh`, `sweep_mh16k_tail.sh`.
 
-## Run 019: mh-full_history-af-gate-qwen35-9b-20261117-2313
+## Run L019: mh-full_history-af-gate-qwen35-9b-20261117-2313
 
 - Date: 2026-11-17. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -1926,7 +1934,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/2 |
 <!-- usage-accounting:mh-full_history-af-gate-qwen35-9b-20261117-2313:end -->
 
-## Run 020: mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted
+## Run L020: mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted
 
 - Date: 2026-11-18. Status: **Interrupted**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -1963,11 +1971,11 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/2 |
 <!-- usage-accounting:mh-structured_state-af-gate-qwen35-9b-20261117-2313-cap4k-interrupted:end -->
 
-## Run 021: mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223
+## Run L021: mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
-- `full_history` at 16k for the 13 tasks that hit the 4k cap plus controls 10 and 15. 6/15 passed (9, 10, 15, 16, 20, 27). Control 10 reproduced Run 019 exactly; control 15 received the same request but a different reply.
+- `full_history` at 16k for the 13 tasks that hit the 4k cap plus controls 10 and 15. 6/15 passed (9, 10, 15, 16, 20, 27). Control 10 reproduced Run L019 exactly; control 15 received the same request but a different reply.
 - Attempt wall time: 216.32 minutes. Runner errors: **0**. `--autofix on --lint gate`.
 - Evidence (local only): `runs/analogcoder_pro/mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223/`.
 
@@ -2002,11 +2010,11 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/2 |
 <!-- usage-accounting:mh16k-full_history-capped-rerun-af-gate-qwen35-9b-20261118-0223:end -->
 
-## Run 022: mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223
+## Run L022: mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
-- `full_history` at 16k for tasks 11, 12, 14, 24, 25. 3/5 passed (11, 12, 14). Together with Run 021 this forms the 16k baseline.
+- `full_history` at 16k for tasks 11, 12, 14, 24, 25. 3/5 passed (11, 12, 14). Together with Run L021 this forms the 16k baseline.
 - Attempt wall time: 17.44 minutes. Runner errors: **0**. `--autofix on --lint gate`.
 - Evidence (local only): `runs/analogcoder_pro/mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223/`.
 
@@ -2041,7 +2049,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/1 |
 <!-- usage-accounting:mh16k-full_history-remaining-af-gate-qwen35-9b-20261118-0223:end -->
 
-## Run 023: mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223
+## Run L023: mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -2078,7 +2086,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/4 |
 <!-- usage-accounting:mh16k-structured_state-all-af-gate-qwen35-9b-20261118-0223:end -->
 
-## Run 024: mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223
+## Run L024: mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -2115,7 +2123,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/2 |
 <!-- usage-accounting:mh16k-structured_ledger-all-af-gate-qwen35-9b-20261118-0223:end -->
 
-## Run 025: mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223
+## Run L025: mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -2153,7 +2161,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 | waveform_text | unknown | 0/3 |
 <!-- usage-accounting:mh16k-latest_feedback-all-af-gate-qwen35-9b-20261118-0223:end -->
 
-## Run 026: mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223
+## Run L026: mh16k-llm_summary-all-af-gate-qwen35-9b-20261118-0223
 
 - Date: 2026-11-18. Status: **Completed**. Part of the
   [Medium/Hard context-mode comparison](#mediumhard-context-mode-comparison-runs-019026).
@@ -2194,7 +2202,7 @@ Stage token values below are observed subtotals; cache coverage is shown separat
 
 ## qwen3.5-9b via API, five trials: Runs 034–038
 
-Question: does the local `qwen3.5:9b` result (Runs 021–026 of the Medium/Hard
+Question: does the local `qwen3.5:9b` result (Runs L021–L026 of the Medium/Hard
 comparison) hold up with five trials per task, and can the same model served by an
 API reproduce it faster?
 
@@ -2292,7 +2300,7 @@ Observations:
   sampler applies `presence_penalty` to a recent token window, while server engines
   usually apply it to all generated tokens).
 - **API pass rates on tasks 9–28 are lower than the local single trials** (28–36%
-  pass@1 versus 40–45% locally, Runs 021–026). The local figures are one trial per
+  pass@1 versus 40–45% locally, Runs L021–L026). The local figures are one trial per
   task (intervals about ±20 points), so this is suggestive only.
 - Tasks 17, 24, 25 and 28 never passed in 25 attempts per task; tasks 1, 3–8, 10 and
   15 passed in 22–25 of 25.
@@ -2351,6 +2359,179 @@ directories plus a rerun; the tables above are computed from the same saved call
 - Failed attempts: **73**. Runner errors: **1** (upstream checker crashes; transport errors were rerun).
 - API calls: **518**. Tokens: **1,112,769 input + 897,331 output**. Cost: **$0.2459**. Attempt wall time: **13538.9 s**.
 - Evidence (local only), four task shards: `api-llm_summary-all-x5-s0-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s1-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s2-af-gate-qwen35-9b-deepinfra-20261119-0148/`; `api-llm_summary-all-x5-s3-af-gate-qwen35-9b-deepinfra-20261119-0148/`.
+
+## Plan-restoring ablation: Runs 039–041
+
+Question: Runs 029–033 found that `structured_state` repairs DeepSeek-V4-Flash's hard
+tasks less often than `full_history`. The structured state drops two things full history
+sends: the model's own design plan from its previous answer, and the upstream instruction
+to mark and explain each change. Does restoring both recover the repairs?
+
+New mode `structured_plan` ([CONTEXT_STRATEGIES.md](docs/CONTEXT_STRATEGIES.md)): the
+structured state plus the candidate's reply with code removed (capped at 3,000
+characters) and the upstream explain-each-change instruction. `full_history` and
+`structured_state` were rerun the same day as controls. Settings exactly as Runs 029–033:
+`deepseek/deepseek-v4-flash` pinned to `deepinfra/fp8`, the same 14 tasks × 5 trials,
+three generations, temperature 0.5, seed 42, auto-fix on, lint gate, thinking and vision
+off, 196,608-token cap; plus `--transient-retries 8` (no retries were needed). Code at
+commit `632dff5`. Script: `runs/analogcoder_pro/sweep_plan_ablation.sh` (`WHICH=ds`).
+
+| Mode | Passed / attempts | pass@1 | 95% CI | First answer / after repair | Repair success | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| full_history | 36/70 | 51.4% | 31.4–71.4% | 18 / 18 | 18/52 (35%) | 311,233 | 149,217 | 0.0404 |
+| structured_state | 24/70 | 34.3% | 17.1–54.3% | 17 / 7 | 7/53 (13%) | 245,402 | 123,334 | 0.0321 |
+| structured_plan | 25/70 | 35.7% | 18.6–52.9% | 16 / 9 | 9/54 (17%) | 299,667 | 142,011 | 0.0394 |
+
+Paired difference in pass@1 vs `full_history` (task bootstrap, 10,000 draws):
+`structured_state` −17.1 pp (−30.0 to −5.7; better on 1 task, worse on 7, tied on 6);
+`structured_plan` −15.7 pp (−31.4 to −1.4; better 1, worse 6, tied 7).
+`structured_plan` vs `structured_state`: pass@1 +1.4 pp (−8.6 to +12.9), repair success
++3.5 pp (−5.1 to +13.3).
+
+| Task | full_history | structured_state | structured_plan |
+| ---: | ---: | ---: | ---: |
+| 2 | 0/5 | 1/5 | 2/5 |
+| 10 | 4/5 | 2/5 | 1/5 |
+| 11 | 2/5 | 1/5 | 2/5 |
+| 12 | 3/5 | 3/5 | 2/5 |
+| 13 | 3/5 | 0/5 | 0/5 |
+| 16 | 5/5 | 5/5 | 5/5 |
+| 17 | 4/5 | 2/5 | 1/5 |
+| 18 | 5/5 | 5/5 | 5/5 |
+| 22 | 3/5 | 0/5 | 3/5 |
+| 23 | 2/5 | 1/5 | 1/5 |
+| 24, 25, 28 | 0/5 each | 0/5 each | 0/5 each |
+| 27 | 5/5 | 4/5 | 3/5 |
+
+Observations:
+
+- **The DeepSeek drop replicates and is now clear.** Two weeks after Runs 029–033, the
+  same comparison gives −17.1 pp with an interval that excludes zero (it was −14.3 pp,
+  borderline). Repair success: 35% with full history against 13% with the structured state.
+- **Restoring the plan and the explain step does not recover it.** `structured_plan`
+  repairs 17% of failed first answers, within noise of `structured_state`. The hypothesis
+  from Runs 029–033 is not supported; something else that full history keeps matters
+  for this model. [Runs 042–044](#mechanism-ablation-runs-042044) test two candidates (verbatim feedback, turn structure).
+- **First answers are again equal within noise** (16–18 of 70), so the gap is in repair.
+- **Plan text costs tokens**: `structured_plan` used 22% more input than
+  `structured_state`, close to `full_history`, without the pass rate.
+- **Contamination check.** While these runs were in progress, `harness_fixes/autofix.py`
+  and `lint.py` in the main tree briefly held uncommitted new rules (about 05:31–05:37);
+  workers load the harness per attempt. No attempt in any of the three runs recorded an
+  `AF-MULUNIT` or `LINT-MUL-UNIT` entry (DeepSeek made no unit slips at all: zero
+  AF-UNIT rewrites), so behaviour was identical to the committed code. Later sweeps run
+  from a `git worktree` pinned to a commit.
+- The launcher wrapper was stopped by mistake while these runs were active, so the
+  workspaces were renamed to their final names by hand after they finished; the runs
+  themselves were not interrupted.
+
+A parallel qwen3.5-9b sweep (`full_history` and `structured_plan`, 28 tasks × 5) on
+`deepinfra/bf16` hit HTTP 429 `engine_overloaded` on every request and was stopped after
+a few minutes (kept in `runs/analogcoder_pro/interrupted-qwen9b-ablation-20261203-429/`).
+It was restarted on `deepinfra/bf16/priority`, the same bf16 weights on DeepInfra's
+priority tier.
+
+Reproduce:
+
+```sh
+python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
+  'api-*-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate'
+```
+
+## Run 039: api-full_history-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [plan-restoring ablation](#plan-restoring-ablation-runs-039041).
+- Passes: **36/70 (51.4%)**; first answer 18, after repair 18. Runner errors: 0. Calls 161; 311,233 input + 149,217 output tokens; $0.0404.
+
+## Run 040: api-structured_state-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [plan-restoring ablation](#plan-restoring-ablation-runs-039041).
+- Passes: **24/70 (34.3%)**; first answer 17, after repair 7. Runner errors: 0. Calls 171; 245,402 input + 123,334 output tokens; $0.0321.
+
+## Run 041: api-structured_plan-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [plan-restoring ablation](#plan-restoring-ablation-runs-039041).
+- Passes: **25/70 (35.7%)**; first answer 16, after repair 9. Runner errors: 0. Calls 174; 299,667 input + 142,011 output tokens; $0.0394.
+
+## Mechanism ablation: Runs 042–044
+
+Question: Runs 039–041 showed that restoring the design plan does not recover DeepSeek's
+repairs under the structured state. Is it the verbatim checker feedback, or the turn
+structure (the previous answer sent as the model's own assistant turn)?
+
+Two new modes, each changing one thing ([CONTEXT_STRATEGIES.md](docs/CONTEXT_STRATEGIES.md)):
+`state_raw_feedback` is `structured_state` with the checker's feedback sent verbatim in
+place of trimmed evidence and the layer instruction; `latest_feedback_flat` sends
+`latest_feedback`'s content (previous answer and verbatim feedback) as one fresh user
+message. `latest_feedback` was rerun as a same-day control. Settings as Runs 039–041;
+code at commit `91ed33d`, run from a git worktree pinned to it. Script:
+`sweep_plan_ablation.sh` (`WHICH=ds2`). Cost $0.12 for the three runs.
+
+All six DeepSeek modes run on 2026-12-03 (Runs 039–044), 14 tasks × 5 trials:
+
+| Mode | pass@1 | pass@1 vs full history (95% CI) | Repair success | First answer / gen 1 / gen 2 |
+| --- | ---: | --- | ---: | --- |
+| full_history | 51.4% | ref. | 18/52 (35%) | 18 / 13 / 5 |
+| latest_feedback | 41.4% | −10.0 pp (−22.9 to +2.9) | 11/52 (21%) | 18 / 6 / 5 |
+| latest_feedback_flat | 37.1% | −14.3 pp (−28.6 to −1.4) | 10/54 (19%) | 16 / 6 / 4 |
+| state_raw_feedback | 38.6% | −12.9 pp (−27.1 to 0.0) | 10/53 (19%) | 17 / 6 / 4 |
+| structured_plan | 35.7% | −15.7 pp (−31.4 to −1.4) | 9/54 (17%) | 16 / 4 / 5 |
+| structured_state | 34.3% | −17.1 pp (−30.0 to −5.7) | 7/53 (13%) | 17 / 5 / 2 |
+
+| Task | latest_feedback | state_raw_feedback | latest_feedback_flat |
+| ---: | ---: | ---: | ---: |
+| 2 | 2/5 | 0/5 | 1/5 |
+| 10 | 1/5 | 1/5 | 1/5 |
+| 11 | 3/5 | 1/5 | 3/5 |
+| 12 | 3/5 | 2/5 | 3/5 |
+| 13 | 2/5 | 0/5 | 0/5 |
+| 16 | 5/5 | 5/5 | 5/5 |
+| 17 | 2/5 | 5/5 | 1/5 |
+| 18 | 5/5 | 5/5 | 5/5 |
+| 22 | 1/5 | 3/5 | 2/5 |
+| 23 | 1/5 | 3/5 | 1/5 |
+| 24, 25, 28 | 0/5 each | 0/5 each | 0/5 each |
+| 27 | 4/5 | 2/5 | 4/5 |
+
+Observations:
+
+- **Full history's lead today is mostly at the first repair, where it cannot come from
+  history.** At generation 1, `full_history` and `latest_feedback` send the same request
+  type: the task, the first answer as an assistant turn, and the verbatim feedback. Today
+  they repaired 13/52 and 6/52 at generation 1; on 2026-11-18 (Runs 029, 032) the order was
+  reversed, 7/52 and 12/54. Identical request types differ by about 10 points between
+  days, so single-run differences of this size are noise.
+- **Pooling identical request types gives a consistent format effect.** First-repair
+  success (generation-1 passes / attempts whose first answer failed), task bootstrap:
+  answer as the model's own turn (full history and latest feedback, both days, four runs)
+  38/210 = 18.1%; the same content in one user message (`latest_feedback_flat`) 6/54 =
+  11.1%, −7.0 pp (−15.7 to −0.1); the structured-state family (`structured_state` both
+  days, `state_raw_feedback`, `structured_plan`) 21/217 = 9.7%, −8.4 pp (−16.1 to −2.1).
+  `latest_feedback_flat` differs from `latest_feedback` only in turn structure, so for
+  this model the previous answer as its own turn seems to matter more than which text
+  the feedback contains. The grouping was chosen after seeing the data and the flat
+  interval only just excludes zero, so this is suggestive.
+- **No content change recovers the repairs.** Verbatim feedback (19%) and the restored
+  plan (17%) sit with the structured state (13%) and the flat transcript (19%), not
+  with full history (35%).
+- **Second repairs** are rare for every mode (2–5 per 40–50 attempts); no conclusion.
+- First answers again equal within noise (16–18 of 70).
+- Figure: `VIZ/figures_academic/fig11_mechanism.png` (`VIZ/make_ablation_figure.py`).
+
+## Run 042: api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [mechanism ablation](#mechanism-ablation-runs-042044).
+- Passes: **29/70 (41.4%)**; first answer 18, after repair 11. Runner errors: 0. Calls 168; 287,492 input + 155,481 output tokens; $0.0414.
+
+## Run 043: api-state_raw_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [mechanism ablation](#mechanism-ablation-runs-042044).
+- Passes: **27/70 (38.6%)**; first answer 17, after repair 10. Runner errors: 0. Calls 170; 253,065 input + 137,687 output tokens; $0.0348.
+
+## Run 044: api-latest_feedback_flat-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [mechanism ablation](#mechanism-ablation-runs-042044).
+- Passes: **26/70 (37.1%)**; first answer 16, after repair 10. Runner errors: 0. Calls 172; 299,354 input + 158,356 output tokens; $0.0426.
 
 ## Preparatory environment validation
 

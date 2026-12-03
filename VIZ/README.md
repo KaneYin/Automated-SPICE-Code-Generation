@@ -20,14 +20,16 @@ so every value on a slide can be checked without rerunning.
 | --- | --- | --- |
 | `fig1_baseline_growth` | Input tokens per request by generation, full history | Run 002 |
 | `fig2_failure_taxonomy` | 67 failure messages by cause | Runs 002, 004, 006–010 (hand classification, constants in the script) |
-| `fig3_repair_input` | Mean input tokens per generation, five modes | Runs 034–038 (API) and 021–026 (local) |
+| `fig3_repair_input` | Mean input tokens per generation, five modes | Runs 034–038 (API) and L021–L026 (local) |
 | `fig4_tokens_cost` | Input, output, USD per mode | Runs 034–038 |
 | `fig5_pass_rates` | pass@1, pass@5 with task-bootstrap 95% CI | Runs 034–038 |
 | `fig6_paired_forest` | Paired per-task pass@1 difference vs full history | Runs 034–038, 029–033 |
-| `fig7_tradeoff` | Total tokens vs pass@1, three experiments | Runs 034–038, 021–026, 029–033 |
+| `fig7_tradeoff` | Total tokens vs pass@1, three experiments | Runs 034–038, L021–L026, 029–033 |
 | `fig8_autofix` | Total tokens and passes, auto-fix × lint | Runs 013–018 |
 | `fig9_models` | Pass rate (first answer / after repair) and tokens per attempt, five models × five modes | Runs 034–038, 019–028, 2026-11-23 Qwen3.6-35B-A3B and Llama-3.3-70B sweep (finished runs only) |
 | `fig10_expect` | Input saved by structured state vs repair share; cut per repair vs answer length | Same as fig9, full history and structured state |
+| `fig11_mechanism` | DeepSeek mechanism ablation: pass@1 for six repair contexts; first repair pooled by request format (`make_ablation_figure.py`) | Runs 039–044, 029, 032 |
+| `fig0_pipeline` | Diagram of the loop and our additions (`make_pipeline_figure.py`, no data) | none |
 
 Definitions used in the code (`common.py`):
 

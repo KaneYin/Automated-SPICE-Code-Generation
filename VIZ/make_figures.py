@@ -23,7 +23,7 @@ from common import (ACCENT, ACCENT2, COLOR, GRID, MARKER, INK, INK2, LABEL, MODE
 
 QWEN_API = "api-*-[ar]*-af-gate-qwen35-9b-deepinfra-20261119-0[12]*"  # Runs 034-038
 DSV4_FAIL14 = "api-*-fail14-x5-af-gate-dsv4flash-deepinfra-20261118-1103"  # Runs 029-033
-LOCAL_MH16K = "mh16k-*-af-gate-qwen35-9b-20261118-0223"  # Runs 021-026 (local)
+LOCAL_MH16K = "mh16k-*-af-gate-qwen35-9b-20261118-0223"  # Runs L021-L026 (local)
 GEN_PHASES = {"initial_generation", "repair_generation", "context_summary"}
 
 _cache = {}

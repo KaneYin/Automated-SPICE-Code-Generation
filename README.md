@@ -1,12 +1,25 @@
 # Automated-SPICE-Code-Generation
-This is the repo of the project on an fully automated SPICE code generation framework with optimazition on performance-cost tradeoffs
 
-Project additions: [local Pro baseline](baselines/analogcoder_pro/README.md),
-[experiment log](EXPERIMENT_LOG.md), [usage accounting](docs/USAGE_ACCOUNTING.md),
-[repair-context strategies](docs/CONTEXT_STRATEGIES.md),
-[context-engineering research notes](docs/CONTEXT_ENGINEERING_NOTES.md),
-[auto-fix and lint layer](docs/AUTOFIX.md),
-and [implementation notes](IMPLEMENTATION_LOG.md).
+This project measures and reduces the token cost of LLM agents that design analog circuits
+as PySpice code. It builds on the AnalogCoder-Pro generate, simulate and repair loop (kept
+unchanged) and adds per-call token accounting, repair-context strategies that rebuild the
+repair prompt instead of replaying the whole conversation, and a zero-token auto-fix and
+lint pass for common PySpice slips. The original AnalogCoder README follows below the line.
+
+| Where | What |
+| --- | --- |
+| [`papers/paper_draft.md`](papers/paper_draft.md) | Paper draft: motivation, method, experiments, results, future work |
+| [`EXPERIMENT_LOG.md`](EXPERIMENT_LOG.md) | Every run: settings, pass counts, tokens, cost, observations |
+| [`baselines/analogcoder_pro/`](baselines/analogcoder_pro/README.md) | Launcher for the pinned AnalogCoder-Pro runner (Ollama or OpenRouter) |
+| [`context_engineering/`](docs/CONTEXT_STRATEGIES.md) | Repair-context strategies, including the structured repair state |
+| [`harness_fixes/`](docs/AUTOFIX.md) | Zero-token auto-fix and lint before simulation |
+| [`usage_accounting/`](docs/USAGE_ACCOUNTING.md) | Token, cache and cost records per model call |
+| [`VIZ/`](VIZ/README.md) | Figures computed from saved runs, circuit schematics, plotted data as CSV |
+| [`slides/`](slides/README.md) | Final presentation and its build script |
+| [`docs/CONTEXT_ENGINEERING_NOTES.md`](docs/CONTEXT_ENGINEERING_NOTES.md), [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md) | Research notes and implementation decisions |
+
+Raw run artifacts live in `runs/` (local, not tracked). Offline tests, no model calls:
+`.venv/bin/python -m unittest discover -s tests`.
 
 ---
 

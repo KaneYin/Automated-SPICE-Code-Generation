@@ -1,0 +1,4 @@
+group,repaired_at_gen1,reached_repair1,rate,ci_lo,ci_hi
+"Answer as own turn (full history, latest feedback; both days, 4 runs)",38,210,0.181,0.1004,0.2826
+"Same content, one user message (latest feedback, flat)",6,54,0.1111,0.0492,0.1731
+"Structured state family (state ×2, + verbatim feedback, + plan)",21,217,0.0968,0.0502,0.1517
