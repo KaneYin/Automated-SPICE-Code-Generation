@@ -11,8 +11,16 @@ import re
 from .state import (CLASS_INSTRUCTION, INSTRUCTION, VERIFIED_BY_RANK, best_attempt, describe_change,
                     parse_attempts, repeated_failure)
 
-MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger")
-VERSION = "context-strategies-v1"
+MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger",
+         "structured_plan")
+VERSION = "context-strategies-v2"
+
+# structured_plan: the structured state plus the candidate's own design plan and the
+# upstream "explain each change" step, both of which structured_state drops.
+PLAN_MAX_CHARS = 3000
+PLAN_INSTRUCTION = ("Before writing code, check your design plan above against the failure and state in one or two "
+                    "sentences what in the plan or its implementation caused it. Then rewrite the complete corrected "
+                    "code, with each modification clearly marked and explained in a comment.")
 
 SUMMARY_SYSTEM = "You summarize failed analog circuit design attempts for a repair step."
 SUMMARY_PROMPT = """Below are earlier design attempts for one circuit task and the feedback each received.
@@ -50,7 +58,15 @@ def _code_block(code):
     return f"```python\n{code}\n```" if code else "(no code was produced)"
 
 
-def _state_block(attempts, generation_budget, ledger):
+def _plan_text(answer, max_chars=PLAN_MAX_CHARS):
+    """The reasoning part of an answer, capped; the head holds the design plan."""
+    plan = _strip_code(answer or "")
+    if len(plan) > max_chars:
+        plan = plan[:max_chars].rstrip() + "\n... (rest of the plan truncated)"
+    return plan
+
+
+def _state_block(attempts, generation_budget, ledger, plan=False):
     latest = attempts[-1]
     candidate = best_attempt(attempts) if ledger else (latest if latest.code else None)
     rolled_back = ledger and candidate is not None and candidate is not latest
@@ -90,11 +106,22 @@ def _state_block(attempts, generation_budget, ledger):
     elif ledger and repeated_failure(attempts):
         instruction = ("The last two attempts failed in the same way, so the previous kind of fix does not work. "
                        "Take a different approach. " + instruction)
+    plan_chars = 0
+    if plan and candidate is not None:
+        plan_text = _plan_text(candidate.answer)
+        if plan_text:
+            plan_chars = len(plan_text)
+            # The plan goes just before the candidate code it produced.
+            at = lines.index(f"CANDIDATE (attempt {candidate.index + 1}):")
+            lines[at:at] = [f"YOUR DESIGN PLAN (attempt {candidate.index + 1}, code omitted):", plan_text, ""]
+            instruction = instruction + " " + PLAN_INSTRUCTION
     lines += ["", "INSTRUCTION: " + instruction]
     state = {"candidate_attempt": candidate.index if candidate is not None else None,
              "rolled_back": bool(rolled_back), "layer": failure.layer, "error_class": failure.error_class,
              "affected_nodes": failure.affected_nodes, "repeated_failure": bool(ledger and repeated_failure(attempts)),
              "attempt_classes": [a.error_class for a in attempts]}
+    if plan:
+        state["plan_chars"] = plan_chars
     return "\n".join(lines), state
 
 
@@ -148,8 +175,9 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
     if mode == "latest_feedback":
         result = [dict(m) for m in prefix] + [
             {"role": "assistant", "content": latest.answer}, {"role": "user", "content": latest.feedback}]
-    elif mode in {"structured_state", "structured_ledger"}:
-        block, state = _state_block(attempts, generation_budget, ledger=mode == "structured_ledger")
+    elif mode in {"structured_state", "structured_ledger", "structured_plan"}:
+        block, state = _state_block(attempts, generation_budget, ledger=mode == "structured_ledger",
+                                    plan=mode == "structured_plan")
         result = _fresh_prompt(prefix, block)
         metadata["state"] = state
     metadata.update(applied=True, sent_messages=len(result), sent_chars=sum(len(m["content"]) for m in result))

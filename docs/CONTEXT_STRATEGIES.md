@@ -1,6 +1,6 @@
 # Repair-context strategies
 
-A repair request can carry the previous attempts in five ways. Select one with
+A repair request can carry the previous attempts in six ways. Select one with
 `--context-mode` on the local Pro launcher. The default, `full_history`, is the
 unchanged upstream behavior.
 
@@ -18,6 +18,7 @@ unchanged upstream behavior.
 | `llm_summary` | Task prompt, a model-written summary of earlier reasoning and feedback, the latest code, the latest feedback | One per repair |
 | `structured_state` | Task prompt plus a state block: latest code, verified facts, failure layer and class, trimmed evidence, a layer-specific instruction | None |
 | `structured_ledger` | The state block, plus a ledger of each attempt's change and outcome, rollback to the best candidate, and a repeated-failure warning | None |
+| `structured_plan` | The state block, plus the candidate's own design plan (its reply with code removed, capped at 3,000 characters) and the upstream instruction to explain each change | None |
 
 Only requests in the `repair_generation` phase are rewritten. Initial
 generation and waveform analysis are sent unchanged. The pinned upstream runner
@@ -54,6 +55,19 @@ produced. No model call is involved.
 The task prompt always comes first and the state last, so the prompt-cache
 prefix stays stable. The task prompt already states the task, node names, and
 Vdd, so the state block does not repeat them.
+
+## The plan-restoring ablation (`structured_plan`)
+
+`structured_state` drops two things that `full_history` sends: the model's own design
+plan from its previous answer, and the upstream instruction to mark and explain each
+modification. `structured_plan` adds both back on top of the state block, and nothing
+else, to test whether their loss explains why DeepSeek-V4-Flash repaired less often
+with the structured state (Runs 029–033). The plan sits just before the candidate code
+it produced; the instruction asks the model to say in one or two sentences what in the
+plan caused the failure, then rewrite the code with each change commented. When no
+candidate exists (no code yet), no plan is added. `context_strategy.state.plan_chars`
+records the plan length sent. Results: Runs 039–041 in the
+[experiment log](../EXPERIMENT_LOG.md).
 
 ## What is recorded
 

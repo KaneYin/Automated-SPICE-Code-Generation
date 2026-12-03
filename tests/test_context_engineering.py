@@ -115,6 +115,30 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(meta["state"]["candidate_attempt"], 1)
         self.assertEqual(self.messages[1]["content"], "TASK PROMPT\n## Answer\n")  # input not mutated
 
+    def test_structured_plan_restores_plan_and_explain_step(self):
+        out, meta = build_context("structured_plan", self.messages, generation_budget=3)
+        self.assertEqual([m["role"] for m in out], ["system", "user"])
+        text = out[-1]["content"]
+        self.assertTrue(text.startswith("TASK PROMPT"))
+        self.assertIn("YOUR DESIGN PLAN (attempt 2, code omitted):\nPlan text.", text)
+        self.assertLess(text.index("YOUR DESIGN PLAN"), text.index("CANDIDATE (attempt 2):"))
+        self.assertIn("each modification clearly marked and explained", text)
+        self.assertIn("FAILURE: layer=PYTHON_API class=UNIT_NAME", text)
+        self.assertNotIn("TRIED", text)
+        self.assertEqual(meta["state"]["plan_chars"], len("Plan text.\n[code omitted]"))
+        # Same as structured_state apart from the plan block and the extra instruction.
+        base = build_context("structured_state", self.messages, generation_budget=3)[0][-1]["content"]
+        self.assertTrue(text.startswith(base.split("CANDIDATE")[0]))
+        # A long plan is capped; no candidate means no plan.
+        long = conversation(("x" * 10000 + answer("circuit.R('1', 'a', 'b', 1)"), FUNCTION))
+        text = build_context("structured_plan", long)[0][-1]["content"]
+        self.assertIn("(rest of the plan truncated)", text)
+        self.assertLess(len(text), 5000)
+        empty = conversation(("I kept thinking and wrote no code", NO_CODE))
+        out, meta = build_context("structured_plan", empty)
+        self.assertNotIn("YOUR DESIGN PLAN", out[-1]["content"])
+        self.assertEqual(meta["state"]["plan_chars"], 0)
+
     def test_ledger_records_changes_and_repeats(self):
         out, meta = build_context("structured_ledger", self.messages, generation_budget=3)
         text = out[-1]["content"]
