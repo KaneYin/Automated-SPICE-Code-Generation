@@ -28,7 +28,8 @@ so every value on a slide can be checked without rerunning.
 | `fig8_autofix` | Total tokens and passes, auto-fix × lint | Runs 013–018 |
 | `fig9_models` | Pass rate (first answer / after repair) and tokens per attempt, five models × five modes | Runs 034–038, 019–028, 2026-11-23 Qwen3.6-35B-A3B and Llama-3.3-70B sweep (finished runs only) |
 | `fig10_expect` | Input saved by structured state vs repair share; cut per repair vs answer length | Same as fig9, full history and structured state |
-| `fig11_mechanism` | DeepSeek mechanism ablation: pass@1 for six repair contexts; first repair pooled by request format (`make_ablation_figure.py`) | Runs 039–044, 029, 032 |
+| `fig11_mechanism` | DeepSeek mechanism ablation: pass@1 for eight repair contexts; first repair pooled by request format (`make_ablation_figure.py`) | Runs 039–046, 029, 032 |
+| `fig12_budget_curves` | pass@1 at equal per-attempt token budgets, four models (`make_budget_figure.py`, data from `experiments/analyze_repair_dynamics.py`) | Runs 029–030, 034–035, 039–040, 047–052, 055–056 |
 | `fig0_pipeline` | Diagram of the loop and our additions (`make_pipeline_figure.py`, no data) | none |
 
 Definitions used in the code (`common.py`):

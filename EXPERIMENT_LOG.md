@@ -77,6 +77,8 @@ experiment directory.
 | [qwen3.5-9b (DeepInfra bf16 priority), 28 tasks × 5: structured_plan](#run-054-api-structured_plan-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio) | 2026-12-03 | Completed | `qwen/qwen3.5-9b` | 71/140 (50.7%) | 69 | 0 | 1117.2 min |
 | [DeepSeek, 5 generations (replication): full_history](#run-055-api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 46/70 (65.7%) | 24 | 0 | 33.2 min |
 | [DeepSeek, 5 generations (replication): structured_state](#run-056-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 34/70 (48.6%) | 36 | 0 | 28.0 min |
+| [DeepSeek, other 14 tasks: full_history](#run-057-api-full_history-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 62/70 (88.6%) | 8 | 0 | 13.2 min |
+| [DeepSeek, other 14 tasks: structured_state](#run-058-api-structured_state-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 67/70 (95.7%) | 3 | 0 | 11.4 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2886,6 +2888,156 @@ python3 experiments/summarize_trials.py runs/analogcoder_pro \
 
 - Date: 2026-12-03. Status: **Completed**. Part of the [five-generation replication](#five-generation-budget-replication-runs-055056).
 - Passes: **34/70 (48.6%)**; first answer 17, after repair 17. 362,281 input + 163,027 output tokens; $0.0442.
+
+## DeepSeek on the other 14 tasks: Runs 057–058
+
+Question: every DeepSeek multi-trial run so far used the 14 tasks that failed at least once
+in its first sweep, so Table 4 had no 28-task DeepSeek row. What does the comparison look
+like on all 28 tasks? Pre-registered as P4 in `experiments/PREREG_repair_dynamics.md`.
+
+Same settings as Runs 039–040 (`deepinfra/fp8`, three generations, temperature 0.5, seed 42,
+196,608-token cap, auto-fix on, lint gate), tasks 1 3 4 5 6 7 8 9 14 15 19 20 21 26 × 5
+trials. Worktree at `c629c8b`, script `experiments/sweep_plan_ablation.sh` (`WHICH=dseasy`),
+stamp `20261203-easy`. Cost $0.041 for both runs.
+
+| Mode | Run | Passes | First answer / after repair | Repair success | Input (cached) | Output | Cost (USD) |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| full_history | 057 | 62/70 (88.6%) | 58 / 4 | 4/12 | 154,981 (110,592) | 90,503 | 0.0223 |
+| structured_state | 058 | 67/70 (95.7%) | 58 / 9 | 9/12 | 121,001 (95,744) | 80,282 | 0.0184 |
+
+Run 058 vs 057: +7.1 pp (95% CI +1.4 to +14.3; better on 4 tasks, worse on none).
+
+All 28 tasks (`python3 experiments/deepseek_all28.py`; `summarize_trials.py` cannot merge
+directories with disjoint task sets that lack shard suffixes):
+
+| Combination | full_history | structured_state | Difference (95% CI) | Repair success | Input | Cost |
+| --- | ---: | ---: | --- | --- | ---: | ---: |
+| Same day, Runs 039–040 + 057–058 | 70.0% | 65.0% | −5.0 (−13.6, +2.9) | 22/64 vs 16/65 | −21% | −19% |
+| First run, Runs 029–030 + 057–058 | 67.1% | 63.6% | −3.6 (−12.1, +5.0) | 18/64 vs 18/69 | | |
+
+Observations:
+
+- **P4 half holds.** Both modes passed 58 of 70 first answers on these tasks, as predicted.
+  The 28-task gap (−5.0 pp) is smaller than the predicted half of the 14-task gap (−8.6 pp)
+  because the structured state did *better* on the easy tasks, and its interval now includes
+  zero.
+- On the easy tasks the structured state repaired 9 of 12 failed first answers against 4 of
+  12. Twelve failures per arm is a small sample; this is not evidence that the state helps
+  DeepSeek, but it shows the drop is specific to the hard tasks.
+- DeepInfra reported cached input tokens for DeepSeek on 2026-12-03 (71% of full-history
+  input in Run 057), so costs here include cache discounts, unlike the qwen and Llama runs.
+
+## Run 057: api-full_history-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy
+
+- Date: 2026-12-03. Status: **Completed**. Part of [DeepSeek on the other 14 tasks](#deepseek-on-the-other-14-tasks-runs-057058).
+- Passes: **62/70 (88.6%)**; first answer 58, after repair 4. Runner errors: 0. Calls 91; 154,981 input + 90,503 output tokens; $0.0223.
+
+## Run 058: api-structured_state-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy
+
+- Date: 2026-12-03. Status: **Completed**. Part of [DeepSeek on the other 14 tasks](#deepseek-on-the-other-14-tasks-runs-057058).
+- Passes: **67/70 (95.7%)**; first answer 58, after repair 9. Runner errors: 0. Calls 86; 121,001 input + 80,282 output tokens; $0.0184.
+
+## Repair-dynamics analysis (pre-registered, no model calls): A1–A3
+
+Question: three re-analyses of saved runs, fixed in advance in
+`experiments/PREREG_repair_dynamics.md` (commit `c629c8b`, before any of them were computed).
+(1) At an equal token budget per attempt, which mode passes more? (2) Is the structured
+state's repair success non-inferior to full history within 5 pp? (3) Does the structured
+state make models repeat the same failure?
+
+Data: Runs 034/035 (qwen), 051/052 (Llama), 047/048 (GPT-6 Luna), 029/030 and 039/040
+(DeepSeek, three generations), 049/050 and 055/056 (DeepSeek, five generations). 1,393
+attempts after dropping runner errors (so pass rates differ slightly from Table 4, which
+counts runner errors as failures). Bootstrap 10,000 draws, seed 0, tasks resampled within
+each run pair, paired by task.
+
+Implementation notes: Run 034 made vision (plot-reading) calls; their tokens are charged to
+the generation they follow and they are not counted as generations. Failure signatures use
+`Attempt.signature` from `context_engineering/state.py` on the raw upstream feedback in each
+attempt's `p<task>_<trial>_messages.txt`, which all modes record.
+
+### A1: pass rate at equal per-attempt token budgets
+
+Policy: an attempt stops before the call that would push its cumulative input + output
+tokens above B. B* = median tokens of a `full_history` attempt that used every generation:
+18,306 (qwen), 8,687 (Llama), 6,956 (GPT-6 Luna), 8,672 (DeepSeek).
+
+| | full_history | structured_state | Difference (95% CI) |
+| --- | ---: | ---: | --- |
+| DeepSeek, 5 generations, at B* = 8,672 (primary) | 37.9% | 39.3% | +1.4 (−5.0, +7.9) |
+| DeepSeek, 5 generations, no budget | 57.9% | 45.0% | |
+
+Pass rate at B* from the curves (Figure `fig12_budget_curves.png`, data
+`VIZ/data/budget_curves.csv`): qwen 41.4 / 48.0, Llama 43.6 / 48.6, GPT-6 Luna 73.6 / 73.0,
+DeepSeek three generations 42.1 / 32.9.
+
+- **P1 is wrong for DeepSeek at B*.** The prediction was a negative point estimate; it is
+  +1.4 pp. At the budget of one full-length full-history attempt, the two modes are level.
+  The gap opens only above about 10k tokens: the structured state's curve flattens at 45%
+  from about 14k tokens on, while full history keeps rising to 58% at about 25k. This needs
+  the five-generation cap: on the three-generation runs the structured state cannot spend its
+  savings on more attempts and trails at every budget above 2k tokens (32.9% vs 42.1% at B*).
+- At low budgets the comparison is dominated by first answers and the first repair, which
+  are noisy: on the three-generation DeepSeek runs full history leads by 4–10 pp at
+  3–8k tokens, on the five-generation runs the structured state leads by up to 7 pp.
+- **P1 mostly holds for qwen and Llama:** the structured state is at or above full history at
+  every budget above 4.7k (qwen) and 2.4k (Llama) tokens, by up to +8.8 and +6.4 pp. Below
+  that, where only first answers and some first repairs fit, it trails by up to 2.9 and 3.6 pp,
+  which is within first-answer noise. **GPT-6 Luna** is level (−2.9 to +2.1 pp): its first
+  answers pass so often that budgets barely matter.
+
+### A2: repair success, non-inferiority margin −5 pp
+
+| | full_history | structured_state | Difference (95% CI) | First-answer control |
+| --- | ---: | ---: | --- | --- |
+| qwen3.5-9B | 23.5% | 28.9% | +5.4 (−6.1, +15.7) | +0.2 (−10.7, +10.2) |
+| Llama-3.3-70B | 22.1% | 20.9% | −1.2 (−13.7, +11.1) | +2.9 (−2.9, +8.6) |
+| GPT-6 Luna | 20.0% | 27.9% | +7.9 (−5.6, +23.4) | −1.4 (−8.6, +5.0) |
+| DeepSeek-V4-Flash | 30.8% | 14.5% | −16.2 (−27.7, −5.0) | −4.3 (−12.1, +1.4) |
+| **All four, equal weight (primary)** | | | **−1.0 (−7.2, +5.4)** | −0.7 (−4.6, +3.0) |
+| Three, DeepSeek excluded (exploratory) | | | +4.0 (−3.2, +11.6) | +0.5 (−4.0, +4.9) |
+
+- **P2 holds:** across all four models, non-inferiority is not shown (lower bound −7.2 pp).
+- Without DeepSeek the lower bound is −3.2 pp, inside the margin. That subset excludes the
+  model already known to drop, so it is selected on the outcome; it says the structured
+  state is not worse by more than 5 pp *for models like these three*, not in general.
+- The first-answer controls are near zero, as they should be (identical first requests).
+
+### A3: repeated failures on consecutive failed generations
+
+| Model | Mode | Pairs | Same signature | Resubmitted code | Revisited older code |
+| --- | --- | ---: | ---: | ---: | ---: |
+| qwen3.5-9B | full_history | 84 | 26.2% | 3.8% | 1.2% |
+| qwen3.5-9B | structured_state | 78 | 48.7% | 4.6% | 2.6% |
+| Llama-3.3-70B | full_history | 84 | 41.7% | 0.0% | 0.0% |
+| Llama-3.3-70B | structured_state | 74 | 55.4% | 13.3% | 10.8% |
+| GPT-6 Luna | full_history | 37 | 70.3% | 19.5% | 13.5% |
+| GPT-6 Luna | structured_state | 34 | 55.9% | 14.3% | 5.9% |
+| DeepSeek, 3 gen. | full_history | 84 | 51.2% | 9.0% | 2.4% |
+| DeepSeek, 3 gen. | structured_state | 99 | 59.6% | 17.2% | 8.1% |
+| DeepSeek, 5 gen. | full_history | 232 | 52.6% | 11.2% | 10.8% |
+| DeepSeek, 5 gen. | structured_state | 257 | 65.0% | 33.0% | 26.1% |
+
+- **P3's first half holds:** DeepSeek repeats the same failure more under the structured
+  state (+8.4 pp at three generations, +12.4 at five).
+- **Its second half does not:** qwen (+22.5 pp) and Llama (+13.7 pp) repeat more too, and
+  they lose no repair success. As written in the pre-registration, repeated failure is
+  therefore not a DeepSeek-specific explanation, and the hypothesis that the drop comes from
+  the model forgetting what it tried is weakened.
+- Post hoc, labelled as such: with five generations the structured state resubmitted
+  identical code in a third of DeepSeek's repairs, and its pass curve stops rising at the
+  same point (A1). An exploratory check on Run 032 (`latest_feedback`, which also shows only
+  the latest attempt) found 17.7% resubmissions with repair success equal to full history
+  (27.8%), so resubmission alone does not explain the drop either. A zero-token detector for
+  identical resubmissions is a candidate improvement for every model; it would need its own
+  pre-registered test.
+
+Reproduce:
+
+```sh
+.venv/bin/python experiments/analyze_repair_dynamics.py --csv-dir VIZ/data
+VIZ_THEME=academic .venv/bin/python VIZ/make_budget_figure.py
+```
 
 ## Preparatory environment validation
 

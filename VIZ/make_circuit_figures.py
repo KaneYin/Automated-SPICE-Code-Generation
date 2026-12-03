@@ -236,10 +236,10 @@ def fig_before_waveform():
            "[LINT-UNDEFINED-UNIT] line 23: `kOhm` is not defined; use u_kOhm", family="monospace", fontsize=9,
            color=INK2, transform=b.transAxes, va="top")
     b.text(0.0, 0.2, "Line 17 would also fail: PySpice 1.5 raises TypeError for float * unit.\n"
-           "The lint does not flag it (a gap in the rule set).", fontsize=9.5, color=MUTED, transform=b.transAxes,
+           "Ruleset v1 (this run) missed it; v3 rewrites it to 2.53@u_uF before simulation (AF-MULUNIT).", fontsize=9.5, color=MUTED, transform=b.transAxes,
            va="top")
     b.text(0.0, 0.04, "The next generation wrote 10@u_mH, 1@u_kOhm, 2.53@u_uF, swapped R1 and C1\n"
-           "(R1 in series, C1 to ground), and passed (Figure circ3, panel b).", fontsize=10, color=GOOD, transform=b.transAxes, va="top")
+           "(R1 in series, C1 to ground), and passed (Figure 6, panel b).", fontsize=10, color=GOOD, transform=b.transAxes, va="top")
     fig.tight_layout()
     save(fig, "circ4_errors_before_waveform")
 
