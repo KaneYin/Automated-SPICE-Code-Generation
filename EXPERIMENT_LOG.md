@@ -2533,6 +2533,33 @@ Observations:
 - Date: 2026-12-03. Status: **Completed**. Part of the [mechanism ablation](#mechanism-ablation-runs-042044).
 - Passes: **26/70 (37.1%)**; first answer 16, after repair 10. Runner errors: 0. Calls 172; 299,354 input + 158,356 output tokens; $0.0426.
 
+## Turn-structure test (pre-registered): Runs 045–046
+
+Written and committed on 2026-12-03 before either run started.
+
+Question: Runs 042–044 suggested, from a grouping chosen after seeing the data, that
+DeepSeek-V4-Flash repairs more often when its previous answer is sent as its own
+assistant turn. This test checks that lead with two new modes and predictions fixed in
+advance. `structured_turn`: the previous answer as an assistant turn, then the structured
+state (without repeating the code) as the user turn. `structured_turn_code`: the same with
+only the previous code as the assistant turn. Same model, provider, 14 tasks × 5 trials
+and settings as Runs 039–044. Code at commit `1de3b5f` (includes auto-fix ruleset v2 and
+the widened UNIT_NAME instruction; DeepSeek produced no unit rewrites in Runs 039–044, so
+neither is expected to matter, and the rewrite counts will be reported).
+
+Primary measure: first-repair success (generation-1 passes / attempts whose first answer
+failed), compared with the structured-state family pooled in Runs 042–044 (21/217 = 9.7%)
+and the answer-as-turn group (38/210 = 18.1%).
+
+Predictions, if turn structure is the cause:
+
+1. `structured_turn` first-repair success ≥ 15%.
+2. `structured_turn_code` first-repair success ≥ 15% if the role alone matters; near 10%
+   if the model needs its own reasoning text in that turn.
+3. Both use fewer input tokens than `latest_feedback` (Run 042: 287,492).
+
+If `structured_turn` stays near 10%, the turn-structure lead is not supported.
+
 ## Preparatory environment validation
 
 Status: **Passed**. Model: **None; no LLM requests**.
