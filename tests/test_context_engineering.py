@@ -166,6 +166,25 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual([m["role"] for m in nested], ["system", "user", "assistant", "user"])
         self.assertEqual(nested[-2]["content"], latest_answer)
 
+    def test_structured_turn_keeps_the_answer_as_an_assistant_turn(self):
+        for mode, turn in (("structured_turn", self.messages[-2]["content"]),
+                           ("structured_turn_code", "```python\n")):
+            out, meta = build_context(mode, self.messages, generation_budget=3)
+            self.assertEqual([m["role"] for m in out], ["system", "user", "assistant", "user"], mode)
+            self.assertEqual(out[1]["content"], "TASK PROMPT\n## Answer\n")  # task prompt unchanged
+            self.assertTrue(out[2]["content"].startswith(turn[:12]), mode)
+            block = out[3]["content"]
+            self.assertTrue(block.startswith("## Repair state"))
+            self.assertIn("CANDIDATE: your previous answer above (attempt 2).", block)
+            self.assertNotIn("```", block)  # the code is not repeated
+            self.assertIn("FAILURE: layer=PYTHON_API class=UNIT_NAME", block)
+        self.assertNotIn("Plan text.", build_context("structured_turn_code", self.messages)[0][2]["content"])
+        # Without code there is no assistant turn to send: the state is sent alone.
+        empty = conversation(("I kept thinking and wrote no code", NO_CODE))
+        out, _ = build_context("structured_turn", empty)
+        self.assertEqual([m["role"] for m in out], ["system", "user"])
+        self.assertIn("CANDIDATE: none", out[-1]["content"])
+
     def test_ledger_records_changes_and_repeats(self):
         out, meta = build_context("structured_ledger", self.messages, generation_budget=3)
         text = out[-1]["content"]

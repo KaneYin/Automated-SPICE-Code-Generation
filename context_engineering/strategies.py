@@ -12,14 +12,18 @@ from .state import (CLASS_INSTRUCTION, INSTRUCTION, VERIFIED_BY_RANK, best_attem
                     parse_attempts, repeated_failure)
 
 MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger",
-         "structured_plan", "state_raw_feedback", "latest_feedback_flat")
-VERSION = "context-strategies-v3"
+         "structured_plan", "state_raw_feedback", "latest_feedback_flat", "structured_turn",
+         "structured_turn_code")
+VERSION = "context-strategies-v4"
 
 # Mechanism ablations (each changes one thing relative to an existing mode):
 #   state_raw_feedback:   structured_state, but the checker's feedback is sent verbatim in place
 #                         of the trimmed evidence and the layer-specific instruction
 #   latest_feedback_flat: latest_feedback's content (previous answer + verbatim feedback) in one
 #                         fresh user message instead of an assistant turn followed by a user turn
+#   structured_turn:      the previous answer as the model's own assistant turn, then the state
+#                         block (without repeating the code) as the user turn
+#   structured_turn_code: the same, with only the previous code as the assistant turn
 
 # structured_plan: the structured state plus the candidate's own design plan and the
 # upstream "explain each change" step, both of which structured_state drops.
@@ -72,7 +76,7 @@ def _plan_text(answer, max_chars=PLAN_MAX_CHARS):
     return plan
 
 
-def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False):
+def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False, code_in_turn=False):
     latest = attempts[-1]
     candidate = best_attempt(attempts) if ledger else (latest if latest.code else None)
     rolled_back = ledger and candidate is not None and candidate is not latest
@@ -87,6 +91,8 @@ def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=F
     elif rolled_back:
         lines += [f"CANDIDATE (attempt {candidate.index + 1}, the best so far; later attempts were worse and are discarded):",
                   _code_block(candidate.code)]
+    elif code_in_turn:
+        lines += [f"CANDIDATE: your previous answer above (attempt {candidate.index + 1})."]
     else:
         lines += [f"CANDIDATE (attempt {candidate.index + 1}):", _code_block(candidate.code)]
     verified = list(VERIFIED_BY_RANK.get(failure.rank, [])) if candidate is not None else []
@@ -189,7 +195,15 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
         result = _fresh_prompt(prefix, "\n".join([
             "## Your previous answer", latest.answer.strip(), "",
             "## Feedback on your previous answer", latest.feedback.strip()]))
-    elif mode in {"structured_state", "structured_ledger", "structured_plan", "state_raw_feedback"}:
+    elif mode in {"structured_turn", "structured_turn_code"} and latest.code:
+        block, state = _state_block(attempts, generation_budget, ledger=False, code_in_turn=True)
+        turn = latest.answer if mode == "structured_turn" else _code_block(latest.code)
+        result = [dict(m) for m in prefix] + [{"role": "assistant", "content": turn},
+                                               {"role": "user", "content": block}]
+        metadata["state"] = state
+    elif mode in {"structured_state", "structured_ledger", "structured_plan", "state_raw_feedback",
+                  "structured_turn", "structured_turn_code"}:
+        # structured_turn*: without code there is nothing to put in the assistant turn; send the state alone
         block, state = _state_block(attempts, generation_budget, ledger=mode == "structured_ledger",
                                     plan=mode == "structured_plan", raw_feedback=mode == "state_raw_feedback")
         result = _fresh_prompt(prefix, block)
