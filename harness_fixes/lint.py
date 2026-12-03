@@ -207,14 +207,36 @@ def _duplicates(tree, circuits):
     return findings
 
 
+# Methods models invent to create or join nodes (seen in qwen3.5-9B output: connect,
+# new_node, NODE, create_net, declare_node, ...). PySpice has no node objects to create.
+_NODE_INVENTION = re.compile(r"^(connect|wire|join|n|node|net|new_?(node|net)|create_?(node|net)|declare_?node|add_?node|"
+                             r"make_?node|nodal_?name|empty_?node|node_?create)$", re.IGNORECASE)
+_REMOVAL = {"delete", "remove", "pop", "clear", "remove_element", "delete_element"}
+
+
+def _api_hint(method, allowed):
+    """A specific next step for a common invented method, or None."""
+    if method in _REMOVAL:
+        return "elements cannot be removed once created; define each element exactly once"
+    if _NODE_INVENTION.match(method):
+        return ("PySpice has no node objects to create or connect: a node is just a name string used in element "
+                "calls, for example circuit.R('1', 'n1', 'n2', 1@u_kOhm)")
+    matches = sorted(a for a in allowed if a.lower() == method.lower())
+    if matches:
+        return f"did you mean `{matches[0]}`?"
+    return None
+
+
 def _unknown_api(tree, circuits):
     allowed = circuit_attributes()
     findings = []
     for node in ast.walk(tree):
         method = _circuit_call(node, circuits)
         if method is not None and method not in allowed:
+            hint = _api_hint(method, allowed)
             findings.append(Finding("LINT-UNKNOWN-API", node.lineno,
-                                    f"`{node.func.value.id}.{method}(...)`: PySpice Circuit has no method `{method}`"))
+                                    f"`{node.func.value.id}.{method}(...)`: PySpice Circuit has no method `{method}`"
+                                    + (f"; {hint}" if hint else "")))
     return findings
 
 

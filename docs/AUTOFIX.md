@@ -159,7 +159,7 @@ statically ([`lint.py`](../harness_fixes/lint.py)).
 | --- | --- | --- |
 | LINT-SYNTAX | Code that still does not parse, with a hint when the line uses a Python keyword as a parameter | — |
 | LINT-DUP-ELEMENT | An element defined twice. The SPICE name is PREFIX + name, introspected from PySpice: each element class registers its class name, `ALIAS`, and `LONG_ALIAS` as Circuit methods, and `Element.name` is `PREFIX + str(name)`. So `circuit.R('1')` is `R1` and `circuit.MOSFET('M1')` is `MM1` | Only top-level statements; names tracked per circuit variable; stops at the first `detach()` (testbench code detaches and re-adds sources); computed names are skipped |
-| LINT-UNKNOWN-API | `circuit.<method>(...)` where `<method>` is not in `dir(Circuit)` | Only on variables assigned from `Circuit(...)` |
+| LINT-UNKNOWN-API | `circuit.<method>(...)` where `<method>` is not in `dir(Circuit)`. Since v3 the message adds a next step for common inventions: node constructors (`connect`, `new_node`, `NODE`, `create_net`, ... → nodes are name strings), removal (`remove`, `delete` → define each element once), and case slips (`RESISTOR` → `Resistor`). These were 202 findings in the v2 replay of Runs 034–038 | Only on variables assigned from `Circuit(...)` |
 | LINT-UNDEFINED-UNIT | A unit-like name still undefined after auto-fix, with a suggestion | Skipped when an unknown star import is present; user-defined names are ignored |
 | LINT-MUL-UNIT | A bare unit shortcut on either side of `*` (`u_V * 5`, or a form auto-fix skipped) | Only names PySpice exports; skipped when the code defines the name |
 | LINT-SUBCIRCUIT | An X element whose subcircuit name is never registered with `circuit.subcircuit(...)` | Upstream supplies the opamp as `opamp.py` (`class Opamp`, `NAME = 'Opamp'`); the runner copies it next to the code and the prompt says `from opamp import *` then `circuit.subcircuit(Opamp())`. The rule resolves registered names from classes in the code and from `opamp.py` (only when imported), compares case-insensitively like ngspice, and stays silent if any `subcircuit(...)` argument or an `include`/`lib` cannot be resolved |
@@ -202,7 +202,7 @@ changed: 13 to `UNIT_NAME`, 10 to `DUPLICATE_ELEMENT`, 1 to `UNKNOWN_API`, 3 to
 
 ## What is recorded
 
-- `manifest.json` → `harness_fixes`: modes, ruleset version (`harness-fixes-v2`; v1 before 2026-12-03),
+- `manifest.json` → `harness_fixes`: modes, ruleset version (`harness-fixes-v3`; v1 before 2026-12-03),
   SHA-256 of `autofix.py`, `lint.py`, `units.py`, `runtime.py`, `patch.py`, and
   the patched runtime hash. Present only when a flag is on.
 - `harness/task_N/trial_M/gen_K.json` per generation: `raw_code` (upstream
@@ -310,7 +310,9 @@ Commands (raw runs exist only on the machine that produced them):
 ## Follow-ups (out of scope)
 
 - Report lines discarded after `simulator = circuit.simulator()`, using the raw
-  reply rather than the executed code (task 28).
+  reply rather than the executed code (task 28). Measured on 2026-12-03: 0 of the
+  1,257 code-bearing responses in Runs 034–038 define an element after that line, so
+  this was not pursued.
 - A netlist topology check (DC path to ground, voltage-source loops) for
   "singular matrix" failures.
 - Recovering hidden ngspice errors when a checker prints only "analysis failed."

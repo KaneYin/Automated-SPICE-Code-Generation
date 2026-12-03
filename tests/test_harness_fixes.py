@@ -183,6 +183,16 @@ class LintTests(unittest.TestCase):
     def test_unknown_circuit_methods(self):
         findings = lint(HEADER + "circuit.connect('a', 'b')\ncircuit.element('R1')\nsimulator = circuit.simulator()\n")
         self.assertEqual([(f.rule, f.line) for f in findings], [("LINT-UNKNOWN-API", 4)])
+        self.assertIn("a node is just a name string", findings[0].message)
+        hints = {"circuit.RESISTOR('1', 'a', 'b', 1)\n": "did you mean `Resistor`?",
+                 "circuit.new_node('n1')\n": "no node objects", "circuit.NODE('n1')\n": "no node objects",
+                 "circuit.remove('R1')\n": "cannot be removed", "circuit.frobnicate()\n": None}
+        for body, expected in hints.items():
+            message = lint(HEADER + body)[0].message
+            if expected:
+                self.assertIn(expected, message, body)
+            else:
+                self.assertTrue(message.endswith("has no method `frobnicate`"), message)
 
     def test_unit_multiplied_with_times(self):
         findings = lint(HEADER + "y = u_V * 5\nz = 5 * u_kOhm\nok = 5 @ u_V\n")
