@@ -12,6 +12,8 @@
 #               structured_turn_code
 #   WHICH=ds5   same DeepSeek setup with a five-generation budget (MAXGEN=5): full_history,
 #               structured_state
+#   WHICH=dseasy  same DeepSeek setup on the other 14 tasks (Runs 057-058), so DeepSeek covers
+#               all 28 tasks: full_history, structured_state
 #   WHICH=qwen  qwen3.5-9b on all 28 tasks x 5 (settings of Runs 034-038):
 #               full_history control plus structured_plan, four task shards per mode
 #   QWEN_PROVIDER=deepinfra/bf16/priority  same bf16 weights on DeepInfra's priority tier
@@ -34,13 +36,15 @@ if [ "${DRY_RUN:-0}" != 1 ]; then
 fi
 
 MAXGEN=${MAXGEN:-3}
-if [ "$WHICH" = ds ] || [ "$WHICH" = ds2 ] || [ "$WHICH" = ds3 ] || [ "$WHICH" = ds5 ]; then
+if [ "$WHICH" = ds ] || [ "$WHICH" = ds2 ] || [ "$WHICH" = ds3 ] || [ "$WHICH" = ds5 ] || [ "$WHICH" = dseasy ]; then
   TAG=dsv4flash-deepinfra; KIND=fail14-x5; TRIALS=5
   MODES=(full_history structured_state structured_plan)
   [ "$WHICH" = ds2 ] && MODES=(latest_feedback state_raw_feedback latest_feedback_flat)
   [ "$WHICH" = ds3 ] && MODES=(structured_turn structured_turn_code)
   if [ "$WHICH" = ds5 ]; then MODES=(full_history structured_state); MAXGEN=5; KIND=fail14-x5-g5; fi
   SHARDS=("2 10 11 12 13 16 17 18 22 23 24 25 27 28")
+  if [ "$WHICH" = dseasy ]; then MODES=(full_history structured_state); KIND=easy14-x5
+    SHARDS=("1 3 4 5 6 7 8 9 14 15 19 20 21 26"); fi
   COMMON=(--backend openrouter --model deepseek/deepseek-v4-flash --provider deepinfra/fp8 --no-vision
           --max-generations "$MAXGEN" --temperature 0.5 --seed 42 --max-tokens 196608
           --request-timeout 3600 --attempt-timeout 10800 --transient-retries 8 --autofix on --lint gate)
