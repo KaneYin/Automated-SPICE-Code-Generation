@@ -1,4 +1,4 @@
-"""Mechanism ablation on DeepSeek-V4-Flash (Runs 039-044): which part of full history matters?
+"""Mechanism ablation on DeepSeek-V4-Flash (Runs 039-046): which part of full history matters?
 
 Reads results.json of the 2026-12-03 runs (14 hard tasks x 5 trials, same settings) and plots,
 per mode, pass@1 and repair success, each as a paired difference from full_history with a
@@ -19,7 +19,7 @@ import common  # noqa: E402
 from common import DATA_OUT, GRID, INK, INK2, MUTED, OUT, RUNS, plt  # noqa: E402
 
 common.style()
-STAMPS = ("20261203-ablate", "20261203-ablate2")
+STAMPS = ("20261203-ablate", "20261203-ablate2", "20261203-turn")
 # (mode, label, what it sends on a repair)
 MODES = [
     ("full_history", "Full history", "all earlier answers + verbatim feedback, as turns"),
@@ -28,6 +28,8 @@ MODES = [
     ("state_raw_feedback", "State + verbatim feedback", "code-only state, checker feedback verbatim"),
     ("structured_plan", "State + plan", "state + design plan + explain-each-change"),
     ("structured_state", "Structured state", "code-only state, trimmed evidence + layer instruction"),
+    ("structured_turn", "State after own answer*", "previous answer as assistant turn, then state"),
+    ("structured_turn_code", "State after own code*", "previous code as assistant turn, then state"),
 ]
 
 
@@ -105,6 +107,8 @@ def main():
         ("Structured state family\n(state ×2, + verbatim feedback,\n+ plan)",
          [("structured_state", "20261203-ablate"), ("structured_state", "20261118-1103"),
           ("state_raw_feedback", "20261203-ablate2"), ("structured_plan", "20261203-ablate")]),
+        ("Pre-registered test*:\nown answer or code as a turn,\nthen the state (2 runs)",
+         [("structured_turn", "20261203-turn"), ("structured_turn_code", "20261203-turn")]),
     ]
     pooled = [(label, [gen1(m, st) for m, st in runs]) for label, runs in groups]
 
@@ -123,11 +127,11 @@ def main():
             w.writerow([label.replace("\n", " "), repaired, reached, round(repaired / reached, 4),
                         round(boot[249], 4), round(boot[9749], 4)])
 
-    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.3), gridspec_kw={"width_ratios": [1.25, 1]})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 5.2), gridspec_kw={"width_ratios": [1.25, 1]})
     ys = list(range(len(rows)))[::-1]
     for y, r in zip(ys, rows):
         color = INK if r["mode"] == "full_history" else common.ACCENT2 if r["mode"].startswith("latest") \
-            else common.ACCENT
+            else MUTED if r["mode"].startswith("structured_turn") else common.ACCENT
         a.plot(100 * r["pass1"], y, "o", color=color, ms=7, zorder=3)
         if r["mode"] != "full_history":
             shift = r["pass1"] - r["d_pass1"]
@@ -139,11 +143,13 @@ def main():
     a.set_yticklabels([f"{r['label']}\n({r['sends']})" for r in rows], fontsize=8.5)
     a.set_xlim(10, 75)
     a.set_xlabel("pass@1 (%); bar: 95% CI of the paired difference from full history")
-    a.set_title("(a) pass@1 by repair context, 2026-12-03", loc="left", fontsize=11.5, fontweight="bold")
+    a.set_title("(a) pass@1 by repair context, 2026-12-03 (* pre-registered)", loc="left", fontsize=11.5,
+                fontweight="bold")
     a.grid(True, axis="x", color=GRID, lw=0.6)
     yb = list(range(len(stats)))[::-1]
     for y, (label, repaired, reached, r, lo, hi) in zip(yb, stats):
-        color = INK if y == yb[0] else common.ACCENT2 if "flat" in label else common.ACCENT
+        color = INK if y == yb[0] else common.ACCENT2 if "flat" in label else MUTED if "Pre-reg" in label \
+            else common.ACCENT
         b.barh(y, 100 * r, color=color, alpha=0.85, height=0.55)
         b.plot([100 * lo, 100 * hi], [y, y], color=INK, lw=1.4)
         b.text(100 * hi + 0.8, y, f"{100 * r:.1f}%  ({repaired}/{reached})", va="center", fontsize=9.5, color=INK2)

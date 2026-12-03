@@ -65,6 +65,8 @@ experiment directory.
 | [Mechanism ablation, DeepSeek: latest_feedback](#run-042-api-latest_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 28.3 min |
 | [Mechanism ablation, DeepSeek: state_raw_feedback](#run-043-api-state_raw_feedback-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 27/70 (38.6%) | 43 | 0 | 25.6 min |
 | [Mechanism ablation, DeepSeek: latest_feedback_flat](#run-044-api-latest_feedback_flat-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 26/70 (37.1%) | 44 | 0 | 29.1 min |
+| [Turn test (pre-registered), DeepSeek: structured_turn](#run-045-api-structured_turn-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 20.7 min |
+| [Turn test (pre-registered), DeepSeek: structured_turn_code](#run-046-api-structured_turn_code-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 22/70 (31.4%) | 48 | 0 | 21.0 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2559,6 +2561,45 @@ Predictions, if turn structure is the cause:
 3. Both use fewer input tokens than `latest_feedback` (Run 042: 287,492).
 
 If `structured_turn` stays near 10%, the turn-structure lead is not supported.
+
+### Result (added after the runs)
+
+| Mode | Passed / attempts | pass@1 | vs full history, Run 039 (95% CI) | First answer / gen 1 / gen 2 | First-repair success | Repair success | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| structured_turn | 29/70 | 41.4% | −10.0 pp (−25.7 to +4.3) | 19 / 4 / 6 | 4/51 (7.8%) | 10/51 (20%) | 273,754 | 120,850 | 0.0337 |
+| structured_turn_code | 22/70 | 31.4% | −20.0 pp (−32.9 to −7.1) | 12 / 6 / 4 | 6/58 (10.3%) | 10/58 (17%) | 260,902 | 112,364 | 0.0300 |
+
+Against the predictions:
+
+1. `structured_turn` first-repair success 7.8%, below 15%. **Not met.**
+2. `structured_turn_code` 10.3%, near 10%.
+3. Input below `latest_feedback`'s 287,492 in both runs. Met (−5% and −9%).
+
+**The turn-structure lead is not supported.** Sending the previous answer (or its code)
+as the model's own turn before the state did not restore first repairs (pooled 10/109 =
+9.2%, the same as the structured-state family's 9.7%). The post hoc pooled difference in
+Runs 042–044 was most likely noise. Across the eight DeepSeek contexts tried on
+2026-12-03, every context that sends only the latest attempt repaired 13–21% of failed
+first answers, against 35% for `full_history`; the tested factors (design plan, verbatim
+feedback, turn structure) do not explain the remaining gap, and it may itself be partly
+noise (at the first repair, full history and latest feedback send the same request type
+and still differed by 7 attempts). No auto-fix rewrites occurred in either run, so ruleset
+v2 had no effect. Code ran from a worktree at `1de3b5f`; cost $0.064.
+
+`structured_turn_code`'s first answers passed 12 of 70, below the 16–19 of every other
+run that day although first requests are identical; this is the first-answer noise floor,
+and it accounts for most of that mode's low pass@1.
+
+## Run 045: api-structured_turn-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [pre-registered turn-structure test](#turn-structure-test-pre-registered-runs-045046).
+- Passes: **29/70 (41.4%)**; first answer 19, after repair 10. Runner errors: 0. 273,754 input + 120,850 output tokens; $0.0337.
+
+## Run 046: api-structured_turn_code-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [pre-registered turn-structure test](#turn-structure-test-pre-registered-runs-045046).
+- Passes: **22/70 (31.4%)**; first answer 12, after repair 10. Runner errors: 0. 260,902 input + 112,364 output tokens; $0.0300.
+
 
 ## Preparatory environment validation
 

@@ -1,6 +1,6 @@
 # Repair-context strategies
 
-A repair request can carry the previous attempts in eight ways (five main modes and three ablations). Select one with
+A repair request can carry the previous attempts in ten ways (five main modes and five ablations). Select one with
 `--context-mode` on the local Pro launcher. The default, `full_history`, is the
 unchanged upstream behavior.
 
@@ -21,6 +21,8 @@ unchanged upstream behavior.
 | `structured_plan` | The state block, plus the candidate's own design plan (its reply with code removed, capped at 3,000 characters) and the upstream instruction to explain each change | None |
 | `state_raw_feedback` | The state block with the checker's feedback verbatim instead of trimmed evidence and the layer instruction (ablation) | None |
 | `latest_feedback_flat` | `latest_feedback`'s text as one fresh user message instead of an assistant turn plus a user turn (ablation) | None |
+| `structured_turn` | The previous answer as an assistant turn, then the state block without the code (ablation) | None |
+| `structured_turn_code` | The same with only the previous code as the assistant turn (ablation) | None |
 
 Only requests in the `repair_generation` phase are rewritten. Initial
 generation and waveform analysis are sent unchanged. The pinned upstream runner
@@ -74,8 +76,10 @@ records the plan length sent. Results: Runs 039–041 in the
 `state_raw_feedback` and `latest_feedback_flat` (Runs 042–044) each change one more
 thing: the feedback text, and the turn structure. On DeepSeek-V4-Flash neither content
 change helped, while first repairs succeeded more often when the previous answer was sent
-as the model's own assistant turn (pooled 18% against 10–11%; a post hoc grouping, see
-the log).
+as the model's own assistant turn (pooled 18% against 10–11%; a post hoc grouping).
+A pre-registered test with `structured_turn` and `structured_turn_code` (Runs 045–046)
+did not confirm that: first repairs stayed at 8–10%. The cause of DeepSeek's lower
+repair rate under the structured state remains open.
 
 ## What is recorded
 
