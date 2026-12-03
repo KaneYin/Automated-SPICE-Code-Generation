@@ -375,3 +375,57 @@ Boundaries:
 - Gate feedback is wrapped in the unchanged upstream execution-error template.
 - Out of scope, noted as follow-ups: netlist topology checks, hidden ngspice
   errors, prompt contract changes, output-side controls.
+
+## 2026-12-03: Ablation contexts, auto-fix ruleset v2, figures and paper draft
+
+Repair contexts added for ablations (`context_engineering/strategies.py`, version
+`context-strategies-v4`), each changing one thing relative to an existing mode:
+
+- `structured_plan`: structured state plus the candidate's reply with code removed
+  (capped at 3,000 characters) and the upstream explain-each-change instruction.
+- `state_raw_feedback`: structured state with the checker's feedback verbatim in place
+  of trimmed evidence and the layer instruction.
+- `latest_feedback_flat`: `latest_feedback`'s text in one user message.
+- `structured_turn` / `structured_turn_code`: the previous answer (or only its code)
+  as an assistant turn, then the state block without the code as the user turn. When
+  the latest attempt has no code they fall back to the state alone.
+
+Decisions:
+
+- Each mode is a single-factor change, so a result can be attributed. Tests compare
+  each mode's request with the mode it modifies (shared prefix, same turn roles).
+- Sweeps that must not see later edits run from a `git worktree` pinned to a commit
+  (`CODE=<dir>` in `runs/analogcoder_pro/sweep_plan_ablation.sh`); outputs still go to
+  the main `runs/`. Reason: workers import the harness per attempt, and an edit in
+  the main tree during a sweep would change later attempts.
+- The turn-structure follow-up (Runs 045–046) was pre-registered in the experiment log
+  and committed before it ran, because the lead came from a grouping chosen after
+  seeing the data.
+
+Auto-fix ruleset v2 (`harness_fixes`, `RULESET_VERSION = "harness-fixes-v2"`):
+
+- AF-MULUNIT: `<expr> * u_X` → `<expr> @ u_X`. Checked in PySpice 1.5 that every
+  multiplication with a bare unit shortcut raises `TypeError` (numbers, float
+  variables, parenthesised expressions, even UnitValues), and that `@` works for ints,
+  floats, numpy floats and expressions. So the rewrite can only turn a guaranteed crash
+  into working code. This replaces the v1 decision to only report `5.0 * volt`.
+- AF-SINUMBER: SPICE suffixes glued to numbers (`10k@u_Ω`, `10pF`, `w=2.53u`). Relies
+  on Python 3.10/3.11 `tokenize` splitting `10k` into NUMBER and NAME; documented. `M`
+  is excluded (milli or mega).
+- LINT-MUL-UNIT for the forms auto-fix leaves alone; `TypeError ... UnitValueShorcut`
+  tracebacks and the new lint tag map to `UNIT_NAME`.
+- Table entries `u_Farad`, `u_farad`, `u_OHM`, `u_kOHM` (seen in qwen output).
+
+Validation: 92 offline tests pass; 0 rewrites and 0 error findings on the 63 known-good
+designs. Offline replay of the 1,579 saved responses of Runs 034–038 under v1 and v2:
+43 fail → pass, 0 pass → fail; 26 of the gains are first answers (6 attempts that failed
+live would pass). The v2 development happened in a scratch copy of the packages while
+a sweep was using the main tree; the brief window in which the main tree held the
+edits is documented in the experiment log (no attempt was affected).
+
+Figures: `VIZ/simulate_circuits.py` re-simulates four generated circuits with the
+project's PySpice and ngspice; `VIZ/make_circuit_figures.py` draws schematics with
+schemdraw (run in a throwaway uv environment so the pinned `.venv` is unchanged);
+`VIZ/make_pipeline_figure.py` draws Figure 1; `VIZ/make_ablation_figure.py` draws the
+DeepSeek mechanism figure. Experiment-log housekeeping: the local Medium/Hard runs
+are renamed L019–L026 to end a collision with API Runs 019–028.
