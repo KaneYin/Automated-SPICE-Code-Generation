@@ -71,6 +71,8 @@ experiment directory.
 | [GPT-6 Luna, 28 tasks × 5: structured_state](#run-048-api-structured_state-all-x5-af-gate-gpt6luna-20261203-x5) | 2026-12-03 | Completed | `openai/gpt-6-luna` | 105/140 (75.0%) | 34 | 1 | 24.6 min |
 | [DeepSeek, 5 generations: full_history](#run-049-api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 35/70 (50.0%) | 35 | 0 | 37.2 min |
 | [DeepSeek, 5 generations: structured_state](#run-050-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 28.7 min |
+| [Llama-3.3-70B (DeepInfra turbo), 28 tasks × 5: full_history](#run-051-api-full_history-all-x5-af-gate-llama33-70b-20261203-x5) | 2026-12-03 | Completed | `meta-llama/llama-3.3-70b-instruct` | 66/140 (47.1%) | 74 | 0 | 225.6 min |
+| [Llama-3.3-70B, 28 tasks × 5: structured_state](#run-052-api-structured_state-all-x5-af-gate-llama33-70b-20261203-x5) | 2026-12-03 | Completed | `meta-llama/llama-3.3-70b-instruct` | 68/140 (48.6%) | 72 | 0 | 202.2 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2721,6 +2723,54 @@ python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
 
 - Date: 2026-12-03. Status: **Completed**. Part of the [five-generation budget test](#five-generation-budget-deepseek-runs-049050).
 - Passes: **29/70 (41.4%)**; first answer 16, after repair 13. 388,885 input + 175,918 output tokens; $0.0470.
+
+## Llama-3.3-70B, five trials: Runs 051–052
+
+Question: the same as Runs 047–048, for a mid-strength open model.
+
+`meta-llama/llama-3.3-70b-instruct` pinned to `deepinfra/turbo`, all 28 tasks × 5 trials,
+`full_history` and `structured_state`, four task shards per mode. Settings as the
+2026-11-23 one-trial run (16,384-token cap, three generations, temperature 0.5, seed 42,
+auto-fix on with ruleset v1, lint gate, thinking and vision off) with
+`--transient-retries 8`. Code: worktree at `91ed33d`. Script:
+`experiments/sweep_x5_models.sh` (`WHICH=llama` part of the first launch). DeepInfra
+answered HTTP 429 (`upstream_provider_shared_pool`) intermittently; the launcher made 17
+transient retries (13 and 4 per mode, 5 minutes of waits) and every request was served.
+
+| Mode | Passed / attempts | pass@1 | 95% CI | pass@5 | First answer / after repair | Repair success | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_history | 66/140 | 47.1% | 32.1–62.9% | 71.4% | 45 / 21 | 21/95 (22%) | 661,769 | 256,119 | 0.1481 |
+| structured_state | 68/140 | 48.6% | 33.6–63.6% | 67.9% | 49 / 19 | 19/91 (21%) | 456,707 | 231,442 | 0.1197 |
+
+Paired pass@1 difference +1.4 pp (95% CI −7.9 to +10.7); better on 4 tasks, worse on 3,
+tied on 21. Tasks 9–28: 32.0% against 35.0%, repair success 17% in both.
+
+Observations:
+
+- **No pass-rate effect**, as for qwen3.5-9b and GPT-6 Luna. Repair success is the same
+  in both modes (21–22%), unlike qwen's Medium/Hard gain and DeepSeek's loss.
+- **Input −31%, cost −19%.** DeepInfra reported no cached tokens for this model, so cost
+  follows tokens, unlike GPT-6 Luna (Runs 047–048). Output fell 10%.
+- With five trials, three of the four models tested on all 28 tasks (qwen3.5-9b, GPT-6
+  Luna, Llama-3.3-70B) show no detectable pass-rate change with the structured state;
+  DeepSeek-V4-Flash, tested on its 14 hardest tasks, is the exception.
+
+Reproduce:
+
+```sh
+python3 experiments/summarize_trials.py runs/analogcoder_pro \
+  'api-*-all-x5-s?-af-gate-llama33-70b-20261203-x5'
+```
+
+## Run 051: api-full_history-all-x5-af-gate-llama33-70b-20261203-x5
+
+- Date: 2026-12-03. Status: **Completed**. Part of [Llama-3.3-70B, five trials](#llama-33-70b-five-trials-runs-051052). Four task shards (`...-all-x5-s0..s3-...`).
+- Passes: **66/140 (47.1%)**; first answer 45, after repair 21. Runner errors: 0. 661,769 input + 256,119 output tokens; $0.1481.
+
+## Run 052: api-structured_state-all-x5-af-gate-llama33-70b-20261203-x5
+
+- Date: 2026-12-03. Status: **Completed**. Part of [Llama-3.3-70B, five trials](#llama-33-70b-five-trials-runs-051052). Four task shards.
+- Passes: **68/140 (48.6%)**; first answer 49, after repair 19. Runner errors: 0. 456,707 input + 231,442 output tokens; $0.1197.
 
 ## Preparatory environment validation
 
