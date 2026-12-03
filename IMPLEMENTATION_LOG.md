@@ -429,3 +429,16 @@ schemdraw (run in a throwaway uv environment so the pinned `.venv` is unchanged)
 `VIZ/make_pipeline_figure.py` draws Figure 1; `VIZ/make_ablation_figure.py` draws the
 DeepSeek mechanism figure. Experiment-log housekeeping: the local Medium/Hard runs
 are renamed L019–L026 to end a collision with API Runs 019–028.
+
+Later on 2026-12-03:
+
+- Never edit a shell script in place while a sweep is running from it. bash reads
+  scripts incrementally; a Python rewrite of `sweep_plan_ablation.sh` (same inode) made
+  the running qwen sweep resume at an old byte offset after its last `wait` and stop on
+  the workspace guard (no runs were affected; Runs 053–054). `sed -i` writes a new file
+  and is safe; the tracked copies in `experiments/` are the ones to edit.
+- The sweep scripts are now tracked in `experiments/` and find the repository from their
+  own location; the copies in `runs/analogcoder_pro/` are the ones that ran.
+- Five-trial runs for GPT-6 Luna and Llama-3.3-70B, a five-generation DeepSeek run and
+  the qwen plan ablation (Runs 047–054) all ran from worktrees pinned to ruleset-v1
+  commits, so they compare directly with Runs 029–038.

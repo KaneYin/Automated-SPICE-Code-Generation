@@ -73,6 +73,8 @@ experiment directory.
 | [DeepSeek, 5 generations: structured_state](#run-050-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 28.7 min |
 | [Llama-3.3-70B (DeepInfra turbo), 28 tasks × 5: full_history](#run-051-api-full_history-all-x5-af-gate-llama33-70b-20261203-x5) | 2026-12-03 | Completed | `meta-llama/llama-3.3-70b-instruct` | 66/140 (47.1%) | 74 | 0 | 225.6 min |
 | [Llama-3.3-70B, 28 tasks × 5: structured_state](#run-052-api-structured_state-all-x5-af-gate-llama33-70b-20261203-x5) | 2026-12-03 | Completed | `meta-llama/llama-3.3-70b-instruct` | 68/140 (48.6%) | 72 | 0 | 202.2 min |
+| [qwen3.5-9b (DeepInfra bf16 priority), 28 tasks × 5: full_history](#run-053-api-full_history-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio) | 2026-12-03 | Completed | `qwen/qwen3.5-9b` | 65/140 (46.4%) | 74 | 1 | 1121.4 min |
+| [qwen3.5-9b (DeepInfra bf16 priority), 28 tasks × 5: structured_plan](#run-054-api-structured_plan-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio) | 2026-12-03 | Completed | `qwen/qwen3.5-9b` | 71/140 (50.7%) | 69 | 0 | 1117.2 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2771,6 +2773,64 @@ python3 experiments/summarize_trials.py runs/analogcoder_pro \
 
 - Date: 2026-12-03. Status: **Completed**. Part of [Llama-3.3-70B, five trials](#llama-33-70b-five-trials-runs-051052). Four task shards.
 - Passes: **68/140 (48.6%)**; first answer 49, after repair 19. Runner errors: 0. 456,707 input + 231,442 output tokens; $0.1197.
+
+## Plan-restoring mode on qwen3.5-9b: Runs 053–054
+
+Question: does `structured_plan` (Runs 039–041) behave differently on the model where the
+structured state helped? A same-day `full_history` control also checks whether Run 034
+replicates two weeks later.
+
+`qwen/qwen3.5-9b` on `deepinfra/bf16/priority` (the standard `deepinfra/bf16` tier returned
+HTTP 429 `engine_overloaded` on every request that morning; the priority tier serves the
+same bf16 weights at 1.5× the price and was much slower: mean attempt 8.0 minutes against
+1.4 in Runs 034–038). All 28 tasks × 5 trials, four task shards per mode. Settings as Runs
+034–038 (top-p 0.95, top-k 20, presence penalty 1.5, temperature 0.5, 16,384-token cap,
+vision on, thinking off, auto-fix on with ruleset v1, lint gate, three generations,
+`--transient-retries 8`). Code: worktree at `554b2a8`. Script:
+`experiments/sweep_plan_ablation.sh` (`WHICH=qwen QWEN_PROVIDER=deepinfra/bf16/priority`).
+
+| Mode | Passed / attempts | pass@1 | 95% CI | pass@5 | First answer / after repair | Repair success | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_history | 65/140 | 46.4% | 32.1–61.4% | 67.9% | 42 / 23 | 23/97 (24%) | 1,284,223 | 821,125 | 0.3774 |
+| structured_plan | 71/140 | 50.7% | 37.1–64.3% | 82.1% | 45 / 26 | 26/95 (27%) | 726,184 | 799,665 | 0.2889 |
+
+Paired pass@1 difference +4.3 pp (95% CI −5.0 to +13.6); better on 10 tasks, worse on 5,
+tied on 13. Tasks 9–28: 30.0% against 35.0%; repair success 14% (11/80) against 21% (17/82).
+
+Observations:
+
+- **The baseline replicates.** `full_history` gave 46.4% pass@1 and 1,284,223 input tokens,
+  against 45.7% and 1,272,313 in Run 034 two weeks earlier on the standard tier.
+- **Restoring the plan neither helps nor hurts qwen.** pass@1 and Medium/Hard repair
+  success move the same way as with the structured state in Runs 034–038 (21–26% repair
+  on tasks 9–28 against 12% for full history).
+- **The plan costs tokens without a benefit**: input −43% against −53% for
+  `structured_state` (Run 035); cost −23%. On neither model did restoring the plan add
+  anything, so the plain structured state remains the better default.
+- One `full_history` attempt ended in an upstream checker crash (runner error).
+- **Script incident.** `sweep_plan_ablation.sh` was edited in place (a Python rewrite of
+  the same file) while this sweep was running from it. After its final `wait`, bash
+  resumed reading the changed file at an old byte offset, ran a fragment and stopped at
+  the workspace-exists guard with exit 1. All eight shards had already finished and been
+  renamed; nothing else ran. Running scripts must not be edited in place (copy, or use
+  `sed -i`, which writes a new file).
+
+Reproduce:
+
+```sh
+python3 experiments/summarize_trials.py runs/analogcoder_pro \
+  'api-*-all-x5-s?-af-gate-qwen35-9b-deepinfra-20261203-prio'
+```
+
+## Run 053: api-full_history-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio
+
+- Date: 2026-12-03. Status: **Completed**. Part of [plan-restoring mode on qwen3.5-9b](#plan-restoring-mode-on-qwen35-9b-runs-053054). Four task shards.
+- Passes: **65/140 (46.4%)**; first answer 42, after repair 23. Runner errors: 1 (checker crash). 1,284,223 input + 821,125 output tokens; $0.3774.
+
+## Run 054: api-structured_plan-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio
+
+- Date: 2026-12-03. Status: **Completed**. Part of [plan-restoring mode on qwen3.5-9b](#plan-restoring-mode-on-qwen35-9b-runs-053054). Four task shards.
+- Passes: **71/140 (50.7%)**; first answer 45, after repair 26. Runner errors: 0. 726,184 input + 799,665 output tokens; $0.2889.
 
 ## Preparatory environment validation
 
