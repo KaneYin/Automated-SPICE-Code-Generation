@@ -67,6 +67,10 @@ experiment directory.
 | [Mechanism ablation, DeepSeek: latest_feedback_flat](#run-044-api-latest_feedback_flat-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-ablate2) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 26/70 (37.1%) | 44 | 0 | 29.1 min |
 | [Turn test (pre-registered), DeepSeek: structured_turn](#run-045-api-structured_turn-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 20.7 min |
 | [Turn test (pre-registered), DeepSeek: structured_turn_code](#run-046-api-structured_turn_code-fail14-x5-af-gate-dsv4flash-deepinfra-20261203-turn) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 22/70 (31.4%) | 48 | 0 | 21.0 min |
+| [GPT-6 Luna, 28 tasks × 5: full_history](#run-047-api-full_history-all-x5-af-gate-gpt6luna-20261203-x5) | 2026-12-03 | Completed | `openai/gpt-6-luna` | 104/140 (74.3%) | 36 | 0 | 24.0 min |
+| [GPT-6 Luna, 28 tasks × 5: structured_state](#run-048-api-structured_state-all-x5-af-gate-gpt6luna-20261203-x5) | 2026-12-03 | Completed | `openai/gpt-6-luna` | 105/140 (75.0%) | 34 | 1 | 24.6 min |
+| [DeepSeek, 5 generations: full_history](#run-049-api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 35/70 (50.0%) | 35 | 0 | 37.2 min |
+| [DeepSeek, 5 generations: structured_state](#run-050-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 29/70 (41.4%) | 41 | 0 | 28.7 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2600,6 +2604,123 @@ and it accounts for most of that mode's low pass@1.
 - Date: 2026-12-03. Status: **Completed**. Part of the [pre-registered turn-structure test](#turn-structure-test-pre-registered-runs-045046).
 - Passes: **22/70 (31.4%)**; first answer 12, after repair 10. Runner errors: 0. 260,902 input + 112,364 output tokens; $0.0300.
 
+
+## GPT-6 Luna, five trials: Runs 047–048
+
+Question: does the qwen3.5-9b result (token saving, no pass-rate change) hold for a strong
+model with five trials per task? Runs 024–028 had one trial.
+
+`openai/gpt-6-luna` (not pinned; OpenRouter routes it to OpenAI), all 28 tasks × 5 trials,
+`full_history` and `structured_state`. Settings as Runs 024–028 except the output cap,
+16,384 tokens instead of 64,000 (two replies had looped to 64k in Run 025); three
+generations, temperature 0.5, seed 42, auto-fix on (ruleset v1), lint gate, thinking and
+vision off, `--transient-retries 8`. Code: worktree at `91ed33d`. Script:
+`runs/analogcoder_pro/sweep_x5_models.sh` (`WHICH=luna`); the first launch of this model
+failed before any request because of an empty-array expansion under bash 3.2 and was fixed.
+
+Four `structured_state` attempts were rejected by OpenAI moderation (HTTP 400 "flagged as
+potentially violating our usage policy") on harmless prompts: two first requests (tasks 24
+and 28, trial 0; the identical requests passed in `full_history`) and two repair requests
+(task 22 trial 2, task 25 trial 3). They were rerun with `--trials 1 --seed 42+100·N`
+(directories `...-rerun-t0/t2/t3-...`); task 28 trial 0 was flagged again and stays a
+runner error.
+
+| Mode | Passed / attempts | pass@1 | 95% CI | pass@5 | First answer / after repair | Repair success | Runner errors |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| full_history | 104/140 | 74.3% | 60.0–87.9% | 82.1% | 95 / 9 | 9/45 (20%) | 0 |
+| structured_state | 105/140 | 75.0% | 60.0–88.6% | 82.1% | 93 / 12 | 12/46 (26%) | 1 |
+
+| Mode | Calls | Input | Cached input | Output | Cost (USD) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| full_history | 222 | 354,519 | 213,589 | 140,677 | 0.0892 |
+| structured_state | 225 | 306,029 | 127,388 | 144,568 | 0.0950 |
+
+Paired pass@1 difference: +0.7 pp (95% CI −4.3 to +5.7); better on 4 tasks, worse on 3,
+tied on 21.
+
+Observations:
+
+- **No pass-rate effect for a strong model**, as for qwen3.5-9b: the first answer passes
+  93–95 of 140 attempts and leaves little for any repair context to change.
+- **Input falls 14%, but cost rises 7%.** OpenAI caches the growing prefix of the full
+  conversation: 60% of `full_history`'s input was served from cache against 42% for the
+  structured state, whose single fresh user message has a shorter reusable prefix. With
+  cache-read discounts, the tokens full history resends are cheap. For providers with
+  prompt caching, token savings do not translate one to one into cost savings.
+- Moderation false positives remain a nuisance for this model (4 of 140 structured-state
+  attempts, 0 of 140 full-history attempts); too few to attribute to the prompt format.
+
+Reproduce:
+
+```sh
+python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
+  'api-*-[ar]*-af-gate-gpt6luna-20261203-x5'
+```
+
+## Run 047: api-full_history-all-x5-af-gate-gpt6luna-20261203-x5
+
+- Date: 2026-12-03. Status: **Completed**. Part of [GPT-6 Luna, five trials](#gpt-6-luna-five-trials-runs-047048).
+- Passes: **104/140 (74.3%)**; first answer 95, after repair 9. Runner errors: 0. 354,519 input + 140,677 output tokens; $0.0892.
+
+## Run 048: api-structured_state-all-x5-af-gate-gpt6luna-20261203-x5
+
+- Date: 2026-12-03. Status: **Completed**. Part of [GPT-6 Luna, five trials](#gpt-6-luna-five-trials-runs-047048).
+- Passes: **105/140 (75.0%)** after substituting three reruns; first answer 93, after repair 12. Runner errors: 1 (moderation). 306,029 input + 144,568 output tokens including reruns; $0.0950.
+
+## Five-generation budget, DeepSeek: Runs 049–050
+
+Question: AnalogCoder capped attempts at three partly because tokens keep rising. Under
+the structured state the repair request stays flat, so the saving should grow with the
+budget (projection in the paper, Section 5.5). Does a five-generation budget pay off, and
+does the saving grow as projected?
+
+Same setup as Runs 039–040 (same day, 14 hard tasks × 5, `deepinfra/fp8`, ruleset v1;
+worktree at `91ed33d`) with `--max-generations 5`. Script: `sweep_plan_ablation.sh`
+(`WHICH=ds5`). The upstream runner names its work directory `..._retry_5` above three
+generations; the launcher's result lookup handles it.
+
+| Mode | Budget | Passes | Passes by generation 0 / 1 / 2 / 3 / 4 | Input | Output | Cost (USD) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| full_history | 3 (Run 039) | 36/70 | 18 / 13 / 5 / – / – | 311,233 | 149,217 | 0.0404 |
+| full_history | 5 | 35/70 | 13 / 7 / 6 / 7 / 2 | 749,269 | 251,990 | 0.0760 |
+| structured_state | 3 (Run 040) | 24/70 | 17 / 5 / 2 / – / – | 245,402 | 123,334 | 0.0321 |
+| structured_state | 5 | 29/70 | 16 / 7 / 2 / 1 / 3 | 388,885 | 175,918 | 0.0470 |
+
+At five generations, `structured_state` vs `full_history`: pass@1 −8.6 pp (95% CI −27.1 to
++7.1; better on 3 tasks, worse on 3, tied on 8).
+
+Observations:
+
+- **The saving grows with the budget, as projected.** `structured_state` used 21% less
+  input than `full_history` at three generations and 48% less at five. Going from three
+  to five generations raised `full_history` input by 141% and `structured_state` input by
+  58%.
+- **Two more repairs bought full history nothing here.** 35 passes against 36, at 88% more
+  cost; its first answers happened to pass less often in this run (13 against 18), so the
+  extra 9 late repairs only made up for that. The structured state gained 5 passes (4 at
+  generations 3–4) for 46% more cost, narrowing its gap to full history from −17.1 pp to
+  −8.6 pp (no longer significant).
+- **Per pass**: `full_history` $0.0011 at three generations and $0.0022 at five;
+  `structured_state` $0.0013 at three and $0.0016 at five; at matched budgets full history still passes more on these
+  tasks for this model. The budget result is one run per arm; first answers vary by
+  several passes between runs.
+
+Reproduce:
+
+```sh
+python3 runs/analogcoder_pro/summarize_trials.py runs/analogcoder_pro \
+  'api-*-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5'
+```
+
+## Run 049: api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [five-generation budget test](#five-generation-budget-deepseek-runs-049050).
+- Passes: **35/70 (50.0%)**; first answer 13, after repair 22. 749,269 input + 251,990 output tokens; $0.0760.
+
+## Run 050: api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [five-generation budget test](#five-generation-budget-deepseek-runs-049050).
+- Passes: **29/70 (41.4%)**; first answer 16, after repair 13. 388,885 input + 175,918 output tokens; $0.0470.
 
 ## Preparatory environment validation
 
