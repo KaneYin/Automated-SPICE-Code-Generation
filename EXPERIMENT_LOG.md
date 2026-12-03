@@ -75,6 +75,8 @@ experiment directory.
 | [Llama-3.3-70B, 28 tasks × 5: structured_state](#run-052-api-structured_state-all-x5-af-gate-llama33-70b-20261203-x5) | 2026-12-03 | Completed | `meta-llama/llama-3.3-70b-instruct` | 68/140 (48.6%) | 72 | 0 | 202.2 min |
 | [qwen3.5-9b (DeepInfra bf16 priority), 28 tasks × 5: full_history](#run-053-api-full_history-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio) | 2026-12-03 | Completed | `qwen/qwen3.5-9b` | 65/140 (46.4%) | 74 | 1 | 1121.4 min |
 | [qwen3.5-9b (DeepInfra bf16 priority), 28 tasks × 5: structured_plan](#run-054-api-structured_plan-all-x5-af-gate-qwen35-9b-deepinfra-20261203-prio) | 2026-12-03 | Completed | `qwen/qwen3.5-9b` | 71/140 (50.7%) | 69 | 0 | 1117.2 min |
+| [DeepSeek, 5 generations (replication): full_history](#run-055-api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 46/70 (65.7%) | 24 | 0 | 33.2 min |
+| [DeepSeek, 5 generations (replication): structured_state](#run-056-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 34/70 (48.6%) | 36 | 0 | 28.0 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -2699,6 +2701,9 @@ Observations:
   input than `full_history` at three generations and 48% less at five. Going from three
   to five generations raised `full_history` input by 141% and `structured_state` input by
   58%.
+- **Superseded by the replication (Runs 055–056):** the next two points did not hold up.
+  Pooled over both runs, both modes gain from five generations and the gap stays at
+  about −13 pp.
 - **Two more repairs bought full history nothing here.** 35 passes against 36, at 88% more
   cost; its first answers happened to pass less often in this run (13 against 18), so the
   extra 9 late repairs only made up for that. The structured state gained 5 passes (4 at
@@ -2831,6 +2836,56 @@ python3 experiments/summarize_trials.py runs/analogcoder_pro \
 
 - Date: 2026-12-03. Status: **Completed**. Part of [plan-restoring mode on qwen3.5-9b](#plan-restoring-mode-on-qwen35-9b-runs-053054). Four task shards.
 - Passes: **71/140 (50.7%)**; first answer 45, after repair 26. Runner errors: 0. 726,184 input + 799,665 output tokens; $0.2889.
+
+## Five-generation budget replication: Runs 055–056
+
+Question: Runs 049–050 were one run per arm, and first answers vary by several passes
+between runs. Do their results replicate?
+
+Identical setup and code (worktree at `91ed33d`), script `experiments/sweep_plan_ablation.sh`
+(`WHICH=ds5`), stamp `20261203-g5b`.
+
+| Mode | Run | Passes | By generation 0 / 1 / 2 / 3 / 4 | Input | Output | Cost (USD) |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| full_history | 049 | 35/70 | 13 / 7 / 6 / 7 / 2 | 749,269 | 251,990 | 0.0760 |
+| full_history | 055 | 46/70 | 19 / 6 / 14 / 6 / 1 | 599,834 | 208,990 | 0.0621 |
+| structured_state | 050 | 29/70 | 16 / 7 / 2 / 1 / 3 | 388,885 | 175,918 | 0.0470 |
+| structured_state | 056 | 34/70 | 17 / 10 / 3 / 2 / 2 | 362,281 | 163,027 | 0.0442 |
+
+Run 056 vs 055: pass@1 −17.1 pp (95% CI −37.1 to −1.4; better on 2 tasks, worse on 5, tied
+on 7).
+
+Pooled over both runs, five generations: `full_history` 81/140 (57.9%), `structured_state`
+63/140 (45.0%). Three generations, pooled over Runs 029–030 and 039–040: 68/140 (48.6%) and
+46/140 (32.9%).
+
+Observations:
+
+- **The token result replicates.** `structured_state` used 40% less input than
+  `full_history` here and 44% less pooled, against 21% at three generations.
+- **The pass-rate result of Runs 049–050 does not.** Full history's first answers passed
+  13 of 70 in Run 049 and 19 here; with that noise removed by pooling, both modes gain
+  about 9–12 points from two more generations, and the structured state stays about 13
+  points behind full history on these tasks for this model, as at three generations.
+- Comparisons across days carry provider-side variance; the within-day gaps are −8.6 and
+  −17.1 pp.
+
+Reproduce:
+
+```sh
+python3 experiments/summarize_trials.py runs/analogcoder_pro \
+  'api-*-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b'
+```
+
+## Run 055: api-full_history-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [five-generation replication](#five-generation-budget-replication-runs-055056).
+- Passes: **46/70 (65.7%)**; first answer 19, after repair 27. 599,834 input + 208,990 output tokens; $0.0621.
+
+## Run 056: api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b
+
+- Date: 2026-12-03. Status: **Completed**. Part of the [five-generation replication](#five-generation-budget-replication-runs-055056).
+- Passes: **34/70 (48.6%)**; first answer 17, after repair 17. 362,281 input + 163,027 output tokens; $0.0442.
 
 ## Preparatory environment validation
 
