@@ -139,6 +139,33 @@ class StrategyTests(unittest.TestCase):
         self.assertNotIn("YOUR DESIGN PLAN", out[-1]["content"])
         self.assertEqual(meta["state"]["plan_chars"], 0)
 
+    def test_state_raw_feedback_sends_checker_text_verbatim(self):
+        out, meta = build_context("state_raw_feedback", self.messages, generation_budget=3)
+        text = out[-1]["content"]
+        self.assertTrue(text.startswith("TASK PROMPT"))
+        self.assertIn("FAILURE: layer=PYTHON_API class=UNIT_NAME", text)
+        self.assertIn("FEEDBACK (verbatim from the checker):\n" + self.messages[-1]["content"].strip(), text)
+        self.assertIn("/tmp/run", text)  # not trimmed
+        self.assertNotIn("EVIDENCE:", text)
+        self.assertNotIn("INSTRUCTION:", text)  # the checker's own instruction ends the feedback
+        self.assertNotIn("Plan text.", text)
+        # Everything before the failure line is the same as structured_state.
+        base = build_context("structured_state", self.messages, generation_budget=3)[0][-1]["content"]
+        self.assertEqual(text.split("FAILURE:")[0], base.split("FAILURE:")[0])
+
+    def test_latest_feedback_flat_is_one_user_message(self):
+        out, meta = build_context("latest_feedback_flat", self.messages)
+        self.assertEqual([m["role"] for m in out], ["system", "user"])
+        text = out[-1]["content"]
+        self.assertTrue(text.startswith("TASK PROMPT"))
+        latest_answer, latest_feedback = self.messages[-2]["content"], self.messages[-1]["content"]
+        self.assertIn("## Your previous answer\n" + latest_answer.strip(), text)
+        self.assertTrue(text.endswith("## Feedback on your previous answer\n" + latest_feedback.strip()))
+        # Same content as latest_feedback, different turn structure.
+        nested = build_context("latest_feedback", self.messages)[0]
+        self.assertEqual([m["role"] for m in nested], ["system", "user", "assistant", "user"])
+        self.assertEqual(nested[-2]["content"], latest_answer)
+
     def test_ledger_records_changes_and_repeats(self):
         out, meta = build_context("structured_ledger", self.messages, generation_budget=3)
         text = out[-1]["content"]

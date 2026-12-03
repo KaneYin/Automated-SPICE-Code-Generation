@@ -12,8 +12,14 @@ from .state import (CLASS_INSTRUCTION, INSTRUCTION, VERIFIED_BY_RANK, best_attem
                     parse_attempts, repeated_failure)
 
 MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger",
-         "structured_plan")
-VERSION = "context-strategies-v2"
+         "structured_plan", "state_raw_feedback", "latest_feedback_flat")
+VERSION = "context-strategies-v3"
+
+# Mechanism ablations (each changes one thing relative to an existing mode):
+#   state_raw_feedback:   structured_state, but the checker's feedback is sent verbatim in place
+#                         of the trimmed evidence and the layer-specific instruction
+#   latest_feedback_flat: latest_feedback's content (previous answer + verbatim feedback) in one
+#                         fresh user message instead of an assistant turn followed by a user turn
 
 # structured_plan: the structured state plus the candidate's own design plan and the
 # upstream "explain each change" step, both of which structured_state drops.
@@ -66,7 +72,7 @@ def _plan_text(answer, max_chars=PLAN_MAX_CHARS):
     return plan
 
 
-def _state_block(attempts, generation_budget, ledger, plan=False):
+def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False):
     latest = attempts[-1]
     candidate = best_attempt(attempts) if ledger else (latest if latest.code else None)
     rolled_back = ledger and candidate is not None and candidate is not latest
@@ -89,10 +95,13 @@ def _state_block(attempts, generation_budget, ledger, plan=False):
     if verified:
         lines += ["", "VERIFIED (keep these working):"] + [f"- {fact}" for fact in verified]
     lines += ["", f"FAILURE: layer={failure.layer} class={failure.error_class}"]
-    if failure.affected_nodes:
-        lines += [f"AFFECTED NODES: {', '.join(failure.affected_nodes)}"]
-    if failure.evidence:
-        lines += ["EVIDENCE:", failure.evidence]
+    if raw_feedback:
+        lines += ["FEEDBACK (verbatim from the checker):", failure.feedback.strip()]
+    else:
+        if failure.affected_nodes:
+            lines += [f"AFFECTED NODES: {', '.join(failure.affected_nodes)}"]
+        if failure.evidence:
+            lines += ["EVIDENCE:", failure.evidence]
     if ledger:
         lines += ["", "TRIED (do not repeat a change that did not help):"]
         previous_code = ""
@@ -115,7 +124,8 @@ def _state_block(attempts, generation_budget, ledger, plan=False):
             at = lines.index(f"CANDIDATE (attempt {candidate.index + 1}):")
             lines[at:at] = [f"YOUR DESIGN PLAN (attempt {candidate.index + 1}, code omitted):", plan_text, ""]
             instruction = instruction + " " + PLAN_INSTRUCTION
-    lines += ["", "INSTRUCTION: " + instruction]
+    if not raw_feedback:  # the verbatim feedback already ends with the checker's own instruction
+        lines += ["", "INSTRUCTION: " + instruction]
     state = {"candidate_attempt": candidate.index if candidate is not None else None,
              "rolled_back": bool(rolled_back), "layer": failure.layer, "error_class": failure.error_class,
              "affected_nodes": failure.affected_nodes, "repeated_failure": bool(ledger and repeated_failure(attempts)),
@@ -175,9 +185,13 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
     if mode == "latest_feedback":
         result = [dict(m) for m in prefix] + [
             {"role": "assistant", "content": latest.answer}, {"role": "user", "content": latest.feedback}]
-    elif mode in {"structured_state", "structured_ledger", "structured_plan"}:
+    elif mode == "latest_feedback_flat":
+        result = _fresh_prompt(prefix, "\n".join([
+            "## Your previous answer", latest.answer.strip(), "",
+            "## Feedback on your previous answer", latest.feedback.strip()]))
+    elif mode in {"structured_state", "structured_ledger", "structured_plan", "state_raw_feedback"}:
         block, state = _state_block(attempts, generation_budget, ledger=mode == "structured_ledger",
-                                    plan=mode == "structured_plan")
+                                    plan=mode == "structured_plan", raw_feedback=mode == "state_raw_feedback")
         result = _fresh_prompt(prefix, block)
         metadata["state"] = state
     metadata.update(applied=True, sent_messages=len(result), sent_chars=sum(len(m["content"]) for m in result))
