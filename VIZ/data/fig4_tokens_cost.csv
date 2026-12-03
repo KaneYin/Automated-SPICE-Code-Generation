@@ -1,0 +1,6 @@
+mode,input_tokens,output_tokens,cost_usd
+full_history,1272313,784793,0.245
+latest_feedback,867525,731595,0.1965
+llm_summary,1112769,897331,0.2459
+structured_state,597992,878560,0.1916
+structured_ledger,591784,858670,0.188

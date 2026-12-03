@@ -1,0 +1,29 @@
+Id,Level,Type,Circuit Description,Upstream Prompt
+1,Easy,Amplifier,Common-source amp. with R load,a single-stage common-source amplifier with resistive load R
+2,Easy,Amplifier,3-stage common-source amp. with R loads,A three-stage amplifier with single input and output (each stage is common-source with resistive load)
+3,Easy,Amplifier,Common-drain amp. (follower) with R load,A common-drain amplifier (a.k.a. a source follower) with resistive load R (output Vout at the source)
+4,Easy,Amplifier,Common-gate amp. with R load,A single-stage common-gate amplifier with resistive load R (input signal Vin must be applied at the source terminal)
+5,Easy,Amplifier,Cascode amp. with R load,A single-stage cascode amplifier with two NMOS transistors provides a single-ended output through a resistive load R
+6,Easy,Inverter,NMOS inverter with R load,A NMOS inverter with resistive load R
+7,Easy,Inverter,Logical inverter with NMOS and PMOS,A logical inverter with 1 NMOS and 1 PMOS
+8,Easy,Current Mirror,NMOS constant current source with R load,A simple NMOS constant current source with resistive load R
+9,Hard,Comparator,Op-amp comparator (Vin vs. Vref),an op-amp comparator to make the output high when Vin > Vref and low when Vin < Vref
+10,Hard,Low-pass Filter,Passive low-pass filter,a passive low-pass filter
+11,Hard,High-pass Filter,Passive high-pass filter,a passive high-pass filter
+12,Hard,Band-pass Filter,Passive band-pass filter,a passive band-pass filter
+13,Hard,Band-stop Filter,Passive band-stop filter,a passive band-stop filter
+14,Medium,Amplifier,2-stage amp. with Miller compensation C,A two-stage amplifier with a Miller compensation capacitor
+15,Medium,Amplifier,Common-source amp. with PMOS diode load,A single-stage amplifier (common-source with PMOS diode-connected load (gate and drain are shorted))
+16,Medium,Opamp,"Diff. op-amp, mirror load, 2 outputs","A differential opamp with an active PMOS current mirror load, a tail current source, and two outputs"
+17,Medium,Current Mirror,Cascode current mirror with R load,"A cascode current mirror with 4 mosfets (2 stacked at input side with diode-connected, 2 stacked at output side), reference current source input Iref (connected to Vdd) and resistive load R"
+18,Medium,Opamp,Diff. common-source op-amp with R loads,"A single-stage differential common-source opamp with dual resistive loads, tail current, and a single output"
+19,Hard,Mixer,Gilbert cell mixer,A Gilbert cell mixer to make Voutp - Voutn ∝ (Vrfp - Vrfn) × (Vlop - Vlon)
+20,Hard,Opamp,2-stage diff. op-amp with active loads,"A two-stage differential opamp (first stage: common-source with an active load and a tail current, second stage: common-source with an active load)"
+21,Hard,Opamp,"Telescopic cascode op-amp, 2 outputs","A single-stage telescopic cascode opamp with two outputs (4 nmos as cascode input pair, 4 pmos as cascode loads, and 1 tail current)"
+22,Hard,Oscillator,RC phase-shift oscillator,An RC phase-shift oscillator
+23,Hard,Oscillator,Wien bridge oscillator,A Wien Bridge oscillator
+24,Hard,Integrator,Op-amp integrator,An Opamp integrator with resistor R1 and capacitor Cf
+25,Hard,Differentiator,Op-amp differentiator,An Opamp differentiator with resistor Rf and capacitor C1
+26,Hard,Adder,Op-amp adder,An Opamp adder to make Vout=-(Vin1+Vin2)
+27,Hard,Subtractor,Op-amp subtractor,An Op-amp subtractor to make Vout=Vin2-Vin1
+28,Hard,Schmitt Trigger,Non-inverting Schmitt trigger,A non-inverting Schmitt trigger with positive feedback op-map

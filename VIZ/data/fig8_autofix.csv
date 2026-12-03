@@ -1,0 +1,7 @@
+autofix,lint,total_tokens,passes_of_3,task14_passed,task14_generations
+off,off,36882,2,True,3
+off,report,38130,1,False,3
+off,gate,27396,2,True,2
+on,off,23468,2,True,1
+on,report,23058,2,True,1
+on,gate,21761,2,True,1

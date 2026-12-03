@@ -242,3 +242,10 @@ notes/
 # Locally installed agent research skills
 .claude/skills/
 .orchestra-skills.json
+
+# Reference papers (third-party PDFs; arXiv IDs are cited in papers/paper_draft.md)
+papers/*.pdf
+# LaTeX formula build products (VIZ/latex/build.sh regenerates them)
+VIZ/latex/build/
+# Superseded slide draft (slides/build_deck.py regenerates it)
+slides/ECE594_Final_Draft.pptx

@@ -1,0 +1,13 @@
+experiment,mode,diff_pass1,ci_lo,ci_hi
+qwen3.5-9B · all 28 tasks,latest_feedback,0.0214,-0.0429,0.0857
+qwen3.5-9B · all 28 tasks,llm_summary,0.0143,-0.0571,0.0857
+qwen3.5-9B · all 28 tasks,structured_state,0.0357,-0.05,0.1286
+qwen3.5-9B · all 28 tasks,structured_ledger,0.0571,-0.0071,0.1214
+qwen3.5-9B · Medium/Hard 9–28,latest_feedback,0.05,-0.02,0.12
+qwen3.5-9B · Medium/Hard 9–28,llm_summary,0.03,-0.06,0.12
+qwen3.5-9B · Medium/Hard 9–28,structured_state,0.05,-0.07,0.17
+qwen3.5-9B · Medium/Hard 9–28,structured_ledger,0.08,-0.0,0.16
+DeepSeek-V4-Flash · 14 hard tasks,latest_feedback,-0.0143,-0.1714,0.1286
+DeepSeek-V4-Flash · 14 hard tasks,llm_summary,-0.0143,-0.1571,0.1143
+DeepSeek-V4-Flash · 14 hard tasks,structured_state,-0.1429,-0.2857,-0.0
+DeepSeek-V4-Flash · 14 hard tasks,structured_ledger,-0.1,-0.2714,0.0571

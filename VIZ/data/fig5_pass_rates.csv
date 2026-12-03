@@ -1,0 +1,11 @@
+k,mode,pass_at_k,ci_lo,ci_hi,n_tasks
+1,full_history,0.4571,0.3143,0.6071,28
+1,latest_feedback,0.4786,0.3429,0.6214,28
+1,llm_summary,0.4714,0.3286,0.6214,28
+1,structured_state,0.4929,0.3643,0.6286,28
+1,structured_ledger,0.5143,0.3857,0.65,28
+5,full_history,0.6786,0.5,0.8571,28
+5,latest_feedback,0.7143,0.5357,0.8571,28
+5,llm_summary,0.7143,0.5357,0.8571,28
+5,structured_state,0.7857,0.6429,0.9286,28
+5,structured_ledger,0.8214,0.6786,0.9643,28

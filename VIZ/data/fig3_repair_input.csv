@@ -1,0 +1,11 @@
+experiment,mode,gen0_mean_input,gen1_mean_input,gen2_mean_input,n_gen0,n_gen1,n_gen2
+qwen3.5-9B via API (bf16),full_history,1255,4831,7166,140,99,84
+qwen3.5-9B via API (bf16),latest_feedback,1255,4526,3409,140,92,78
+qwen3.5-9B via API (bf16),llm_summary,1255,4593,5641,140,100,82
+qwen3.5-9B via API (bf16),structured_state,1255,2439,2165,140,99,80
+qwen3.5-9B via API (bf16),structured_ledger,1255,2442,2315,140,93,75
+qwen3.5:9b local (Q4),full_history,1210,7628,13198,20,17,13
+qwen3.5:9b local (Q4),latest_feedback,1210,6585,5611,20,17,12
+qwen3.5:9b local (Q4),llm_summary,1210,5551,5454,20,17,12
+qwen3.5:9b local (Q4),structured_state,1210,3138,2034,20,17,13
+qwen3.5:9b local (Q4),structured_ledger,1210,3011,2743,20,17,13

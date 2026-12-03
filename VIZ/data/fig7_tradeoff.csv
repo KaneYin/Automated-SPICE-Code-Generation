@@ -1,0 +1,16 @@
+experiment,mode,total_tokens,tokens_pct_of_fh,pass1
+qwen3.5-9B API 28 tasks × 5 trials,full_history,2057106,100.0,0.4571
+qwen3.5-9B API 28 tasks × 5 trials,latest_feedback,1599120,77.7,0.4786
+qwen3.5-9B API 28 tasks × 5 trials,llm_summary,2010100,97.7,0.4714
+qwen3.5-9B API 28 tasks × 5 trials,structured_state,1476552,71.8,0.4929
+qwen3.5-9B API 28 tasks × 5 trials,structured_ledger,1450454,70.5,0.5143
+qwen3.5:9b local (16k cap) 20 Medium/Hard tasks × 1,full_history,588273,100.0,0.45
+qwen3.5:9b local (16k cap) 20 Medium/Hard tasks × 1,latest_feedback,455019,77.3,0.45
+qwen3.5:9b local (16k cap) 20 Medium/Hard tasks × 1,llm_summary,379199,64.5,0.4
+qwen3.5:9b local (16k cap) 20 Medium/Hard tasks × 1,structured_state,340941,58.0,0.45
+qwen3.5:9b local (16k cap) 20 Medium/Hard tasks × 1,structured_ledger,328705,55.9,0.45
+DeepSeek-V4-Flash API 14 hard tasks × 5 trials,full_history,483753,100.0,0.4571
+DeepSeek-V4-Flash API 14 hard tasks × 5 trials,latest_feedback,441784,91.3,0.4429
+DeepSeek-V4-Flash API 14 hard tasks × 5 trials,llm_summary,491094,101.5,0.4429
+DeepSeek-V4-Flash API 14 hard tasks × 5 trials,structured_state,388042,80.2,0.3143
+DeepSeek-V4-Flash API 14 hard tasks × 5 trials,structured_ledger,365919,75.6,0.3571

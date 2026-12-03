@@ -1,0 +1,9 @@
+category,count,kind
+Reply cut off at output cap (no code),25,technical
+Undefined unit name (pF, volt, TeraOhm),13,technical
+Element defined twice,10,technical
+Testbench naming contract,4,technical
+Opamp subcircuit not declared,2,technical
+Invented API / syntax typo,2,technical
+Simulation failed, reason hidden,5,unknown
+Real circuit problem,6,circuit
