@@ -8,13 +8,22 @@ from __future__ import annotations
 
 import re
 
-from .state import (CLASS_INSTRUCTION, INSTRUCTION, VERIFIED_BY_RANK, best_attempt, describe_change,
+from .api_lookup import generated_frames, lookup
+from .state import (CLASS_INSTRUCTION, INSTRUCTION, LAYER, VERIFIED_BY_RANK, best_attempt, describe_change,
                     parse_attempts, repeated_failure)
 
 MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger",
          "structured_plan", "state_raw_feedback", "latest_feedback_flat", "structured_turn",
-         "structured_turn_code")
-VERSION = "context-strategies-v4"
+         "structured_turn_code", "structured_lookup", "structured_locate")
+VERSION = "context-strategies-v5"
+
+# Harness lookup (context_engineering/api_lookup.py; grep and exact symbol match, no model call):
+#   structured_lookup: structured_state plus the lookup card (grepped checker snippet for errors raised
+#                      in the appended testbench, introspected PySpice entry for API misuse). A
+#                      testbench error is relabelled CHECKER_CONTRACT and gets that instruction.
+#   structured_locate: ablation of structured_lookup for testbench errors: the same relabel and one
+#                      sentence saying where the failing line is, without the checker snippet. API
+#                      cards are not shown, so for API errors it equals structured_state.
 
 # Mechanism ablations (each changes one thing relative to an existing mode):
 #   state_raw_feedback:   structured_state, but the checker's feedback is sent verbatim in place
@@ -76,7 +85,23 @@ def _plan_text(answer, max_chars=PLAN_MAX_CHARS):
     return plan
 
 
-def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False, code_in_turn=False):
+def _lookup_lines(failure, lookup_mode, task_type):
+    """(card lines, corrected class or None, card metadata) for the structured_lookup/locate modes."""
+    card = lookup(failure.feedback, failure.code, prefer=task_type)
+    if card is None:
+        return [], None, None
+    if lookup_mode == "locate":
+        if card.kind != "CONTRACT":
+            return [], None, None
+        source = next((s for _, s in reversed(generated_frames(failure.feedback))), "")
+        text = (f"LOOKUP (testbench): the failing line `{source}` is not in your code. It belongs to the checker the "
+                f"harness appends after your code ({card.source}).")
+        return [text], card.error_class, dict(card.to_dict(), shown="locate")
+    return [card.text], card.error_class, dict(card.to_dict(), shown="card")
+
+
+def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False, code_in_turn=False,
+                 lookup_mode=None, task_type=None):
     latest = attempts[-1]
     candidate = best_attempt(attempts) if ledger else (latest if latest.code else None)
     rolled_back = ledger and candidate is not None and candidate is not latest
@@ -100,7 +125,12 @@ def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=F
         verified += [fact for fact in attempt.facts if fact not in verified]
     if verified:
         lines += ["", "VERIFIED (keep these working):"] + [f"- {fact}" for fact in verified]
-    lines += ["", f"FAILURE: layer={failure.layer} class={failure.error_class}"]
+    card_lines, corrected_class, card_meta = ([], None, None)
+    if lookup_mode and candidate is not None:
+        card_lines, corrected_class, card_meta = _lookup_lines(failure, lookup_mode, task_type)
+    error_class = corrected_class or failure.error_class
+    layer = LAYER[error_class]
+    lines += ["", f"FAILURE: layer={layer} class={error_class}"]
     if raw_feedback:
         lines += ["FEEDBACK (verbatim from the checker):", failure.feedback.strip()]
     else:
@@ -108,6 +138,8 @@ def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=F
             lines += [f"AFFECTED NODES: {', '.join(failure.affected_nodes)}"]
         if failure.evidence:
             lines += ["EVIDENCE:", failure.evidence]
+        if card_lines:
+            lines += [""] + card_lines
     if ledger:
         lines += ["", "TRIED (do not repeat a change that did not help):"]
         previous_code = ""
@@ -115,7 +147,7 @@ def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=F
             outcome = attempt.error_class + (f": {attempt.headline}" if attempt.headline else "")
             lines.append(f"{attempt.index + 1}. {describe_change(previous_code, attempt.code)} -> {outcome}")
             previous_code = attempt.code or previous_code
-    instruction = CLASS_INSTRUCTION.get(failure.error_class, INSTRUCTION[failure.layer])
+    instruction = CLASS_INSTRUCTION.get(error_class, INSTRUCTION[layer])
     if candidate is None:
         instruction = INSTRUCTION["OUTPUT_FORMAT"]
     elif ledger and repeated_failure(attempts):
@@ -136,6 +168,10 @@ def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=F
              "rolled_back": bool(rolled_back), "layer": failure.layer, "error_class": failure.error_class,
              "affected_nodes": failure.affected_nodes, "repeated_failure": bool(ledger and repeated_failure(attempts)),
              "attempt_classes": [a.error_class for a in attempts]}
+    if lookup_mode:
+        state["lookup"] = card_meta
+        state["original_error_class"] = failure.error_class
+        state["error_class"], state["layer"] = error_class, layer
     if plan:
         state["plan_chars"] = plan_chars
     return "\n".join(lines), state
@@ -148,7 +184,7 @@ def _fresh_prompt(prefix, addition):
     return messages
 
 
-def build_context(mode, messages, generation_budget=None, summarize=None, executed_codes=None):
+def build_context(mode, messages, generation_budget=None, summarize=None, executed_codes=None, task_type=None):
     """Return (messages to send, metadata describing what was done).
 
     `summarize` is a callable taking summary-request messages and returning
@@ -156,6 +192,8 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
     `executed_codes` maps attempt index -> the code actually executed when the
     harness auto-fix rewrote that attempt; it replaces the code extracted from
     the answer, so the candidate shown is the code that was run.
+    `task_type` (e.g. "LowPass") lets the lookup modes attribute a failing
+    testbench line to the task's own checker.
     """
     if mode not in MODES:
         raise ValueError(f"Unknown context mode {mode!r}; choose from {MODES}")
@@ -200,6 +238,12 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
         turn = latest.answer if mode == "structured_turn" else _code_block(latest.code)
         result = [dict(m) for m in prefix] + [{"role": "assistant", "content": turn},
                                                {"role": "user", "content": block}]
+        metadata["state"] = state
+    elif mode in {"structured_lookup", "structured_locate"}:
+        block, state = _state_block(attempts, generation_budget, ledger=False,
+                                    lookup_mode="card" if mode == "structured_lookup" else "locate",
+                                    task_type=task_type)
+        result = _fresh_prompt(prefix, block)
         metadata["state"] = state
     elif mode in {"structured_state", "structured_ledger", "structured_plan", "state_raw_feedback",
                   "structured_turn", "structured_turn_code"}:
