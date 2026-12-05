@@ -44,7 +44,7 @@ experiments:
   proxy_metric: "single-step repair: share of replayed repairs whose next attempt passes the PYTHON_API layer (rank>=2) or passes; secondary: full pass"
   baseline_value: null
   best_value: null
-  total_runs: 0
+  total_runs: 0  # Stage 2 (ds, qwen) and Stage 3 (H3) running as of 2026-12-05
   trajectory: []
 
 outer_loop:

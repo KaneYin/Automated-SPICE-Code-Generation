@@ -27,6 +27,20 @@ class ContractLookup(unittest.TestCase):
         self.assertIn('if "vin" in element.name.lower():', card.text)
         self.assertIn("<-- raised the error", card.text)
 
+    def test_v2_says_the_checker_line_is_invalid(self):
+        v1 = lookup(AC_VALUE, FILTER_CODE, prefer="LowPass")
+        v2 = lookup(AC_VALUE, FILTER_CODE, prefer="LowPass", version=2)
+        self.assertNotIn("itself not valid PySpice", v1.text)
+        self.assertIn("itself not valid PySpice", v2.text)
+        self.assertIn("`ac_value` is not an argument of circuit.V", v2.text)
+        self.assertTrue(v2.text.startswith(v1.text))
+
+    def test_v2_adds_nothing_for_a_valid_checker_line(self):
+        feedback = (HEAD + frame("/x/work/m/p19/0/p19_0_0.py", 40, "circuit.element(source).detach()")
+                    + "KeyError: 'Vrfp'\n")
+        self.assertEqual(lookup(feedback, "c = 1\n", prefer="Mixer", version=2).text,
+                         lookup(feedback, "c = 1\n", prefer="Mixer").text)
+
     def test_same_line_in_own_code_is_not_a_contract(self):
         code = FILTER_CODE + "circuit.V('in', 'Vin', circuit.gnd, dc_value=0, ac_value=1)\n"
         self.assertIsNone(contract_card(AC_VALUE, code))

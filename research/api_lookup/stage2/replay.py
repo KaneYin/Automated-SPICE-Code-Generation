@@ -55,12 +55,19 @@ def _norm_code(code):
     return re.sub(r"\s+", "", code or "")
 
 
-def select(failures_path, out_path, cap=CAP_PER_SET, seed=0):
+def select(failures_path, out_path, cap=CAP_PER_SET, seed=0, exclude=None, only_set=None):
+    """`exclude`: an items file whose (run, task, trial, set) and code are left out (held-out selection)."""
     rows = [json.loads(line) for line in failures_path.open()]
     types = task_types()
     seen_trial = set()
     sets = collections.defaultdict(list)
     seen_code = collections.defaultdict(set)
+    excluded_trials, excluded_code = set(), collections.defaultdict(set)
+    if exclude is not None:
+        for line in exclude.open():
+            old = json.loads(line)
+            excluded_trials.add((old["set"], old["run"], old["task"], old["trial"]))
+            excluded_code[old["set"]].add(_norm_code(old["code"]))
     for row in rows:  # file order = run, task, trial, generation
         if LAYER.get(row["error_class"]) != "PYTHON_API" or not row["code"]:
             continue
@@ -73,12 +80,14 @@ def select(failures_path, out_path, cap=CAP_PER_SET, seed=0):
             continue  # one item per trial and set: the earliest failing generation
         seen_trial.add(key)
         code_key = _norm_code(row["code"])
-        if code_key in seen_code[kind]:
+        if code_key in seen_code[kind] or key in excluded_trials or code_key in excluded_code[kind]:
             continue
         seen_code[kind].add(code_key)
         sets[kind].append(dict(row, set=kind, target=card.target, task_type=types.get(row["task"])))
     items = []
     for kind in ("CONTRACT", "API"):
+        if only_set and kind != only_set:
+            continue
         candidates = sets[kind]
         chosen = candidates if len(candidates) <= cap else random.Random(seed).sample(candidates, cap)
         chosen.sort(key=lambda r: (r["run"], r["task"], r["trial"], r["generation"]))
@@ -196,7 +205,7 @@ def _request_messages(item, arm):
 
 def run(args):
     from harness_fixes.extract import upstream_extract
-    items = [json.loads(line) for line in ITEMS.open()]
+    items = [json.loads(line) for line in (args.items or ITEMS).open()]
     if args.sets:
         items = [i for i in items if i["set"] in args.sets]
     if args.limit:
@@ -213,6 +222,8 @@ def run(args):
     for sample in range(args.samples):
         for item in items:
             arms = ARMS if item["set"] == "CONTRACT" else ("structured_state", "structured_lookup")
+            if args.arms:
+                arms = args.arms
             for arm in arms:
                 if (item["item_id"], arm, sample) not in done:
                     jobs.append((item, arm, sample))
@@ -274,6 +285,10 @@ def main(argv=None):
     s = sub.add_parser("select")
     s.add_argument("--failures", type=Path, default=DATA / "failures.jsonl")
     s.add_argument("--cap", type=int, default=CAP_PER_SET)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--exclude", type=Path, help="Items file to hold out (its trials and code are skipped)")
+    s.add_argument("--only-set", choices=("CONTRACT", "API"))
+    s.add_argument("--out", type=Path, default=ITEMS)
     r = sub.add_parser("run")
     r.add_argument("--backend", choices=("openrouter", "ollama"), required=True)
     r.add_argument("--model", required=True)
@@ -289,9 +304,11 @@ def main(argv=None):
     r.add_argument("--limit", type=int)
     r.add_argument("--budget", type=float, help="Stop when this many dollars are spent")
     r.add_argument("--tag", required=True)
+    r.add_argument("--items", type=Path, help="Items file (default: stage2_items.jsonl)")
+    r.add_argument("--arms", nargs="+", help="Override the arms for every item")
     args = parser.parse_args(argv)
     if args.command == "select":
-        select(args.failures, ITEMS, args.cap)
+        select(args.failures, args.out, args.cap, args.seed, args.exclude, args.only_set)
     else:
         run(args)
 

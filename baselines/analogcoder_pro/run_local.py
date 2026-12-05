@@ -498,7 +498,7 @@ def worker(directory, task_id, trial):
         completions = OpenRouterCompletions(config, call_dir, seed, api_key, manifest["model"], recorder)
     else:
         completions = OllamaCompletions(config, call_dir, seed, recorder)
-    if config.get("context_mode") in ("structured_lookup", "structured_locate"):
+    if config.get("context_mode") in ("structured_lookup", "structured_locate", "structured_lookup_v2"):
         from context_engineering.api_lookup import task_types
         completions.task_type = task_types().get(task_id)  # attributes a failing testbench line to this checker
 

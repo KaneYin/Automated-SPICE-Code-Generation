@@ -14,8 +14,8 @@ from .state import (CLASS_INSTRUCTION, INSTRUCTION, LAYER, VERIFIED_BY_RANK, bes
 
 MODES = ("full_history", "latest_feedback", "llm_summary", "structured_state", "structured_ledger",
          "structured_plan", "state_raw_feedback", "latest_feedback_flat", "structured_turn",
-         "structured_turn_code", "structured_lookup", "structured_locate")
-VERSION = "context-strategies-v5"
+         "structured_turn_code", "structured_lookup", "structured_locate", "structured_lookup_v2")
+VERSION = "context-strategies-v6"
 
 # Harness lookup (context_engineering/api_lookup.py; grep and exact symbol match, no model call):
 #   structured_lookup: structured_state plus the lookup card (grepped checker snippet for errors raised
@@ -24,6 +24,8 @@ VERSION = "context-strategies-v5"
 #   structured_locate: ablation of structured_lookup for testbench errors: the same relabel and one
 #                      sentence saying where the failing line is, without the checker snippet. API
 #                      cards are not shown, so for API errors it equals structured_state.
+#   structured_lookup_v2: structured_lookup whose testbench card also says when the failing checker line
+#                      is itself invalid PySpice (so it always fails and must not be copied).
 
 # Mechanism ablations (each changes one thing relative to an existing mode):
 #   state_raw_feedback:   structured_state, but the checker's feedback is sent verbatim in place
@@ -87,7 +89,7 @@ def _plan_text(answer, max_chars=PLAN_MAX_CHARS):
 
 def _lookup_lines(failure, lookup_mode, task_type):
     """(card lines, corrected class or None, card metadata) for the structured_lookup/locate modes."""
-    card = lookup(failure.feedback, failure.code, prefer=task_type)
+    card = lookup(failure.feedback, failure.code, prefer=task_type, version=2 if lookup_mode == "card2" else 1)
     if card is None:
         return [], None, None
     if lookup_mode == "locate":
@@ -97,7 +99,7 @@ def _lookup_lines(failure, lookup_mode, task_type):
         text = (f"LOOKUP (testbench): the failing line `{source}` is not in your code. It belongs to the checker the "
                 f"harness appends after your code ({card.source}).")
         return [text], card.error_class, dict(card.to_dict(), shown="locate")
-    return [card.text], card.error_class, dict(card.to_dict(), shown="card")
+    return [card.text], card.error_class, dict(card.to_dict(), shown=lookup_mode)
 
 
 def _state_block(attempts, generation_budget, ledger, plan=False, raw_feedback=False, code_in_turn=False,
@@ -239,9 +241,9 @@ def build_context(mode, messages, generation_budget=None, summarize=None, execut
         result = [dict(m) for m in prefix] + [{"role": "assistant", "content": turn},
                                                {"role": "user", "content": block}]
         metadata["state"] = state
-    elif mode in {"structured_lookup", "structured_locate"}:
-        block, state = _state_block(attempts, generation_budget, ledger=False,
-                                    lookup_mode="card" if mode == "structured_lookup" else "locate",
+    elif mode in {"structured_lookup", "structured_locate", "structured_lookup_v2"}:
+        lookup_mode = {"structured_lookup": "card", "structured_locate": "locate", "structured_lookup_v2": "card2"}[mode]
+        block, state = _state_block(attempts, generation_budget, ledger=False, lookup_mode=lookup_mode,
                                     task_type=task_type)
         result = _fresh_prompt(prefix, block)
         metadata["state"] = state

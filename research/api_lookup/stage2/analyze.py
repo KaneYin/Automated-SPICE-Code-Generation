@@ -20,7 +20,9 @@ import statistics
 DATA = Path(__file__).resolve().parent.parent / "data"
 COMPARISONS = {
     "CONTRACT": [("structured_lookup", "structured_state", "H2"), ("structured_lookup", "structured_locate", "H2b"),
-                 ("structured_locate", "structured_state", "explore")],
+                 ("structured_locate", "structured_state", "explore"),
+                 ("structured_lookup_v2", "structured_lookup", "H2c"),
+                 ("structured_lookup_v2", "structured_state", "explore")],
     "API": [("structured_lookup", "structured_state", "H1")],
 }
 OUTCOMES = ("cleared", "passed")
@@ -62,7 +64,19 @@ def bootstrap(diffs, clusters=None, resamples=10000, seed=0):
     return means[int(0.025 * resamples)], means[int(0.975 * resamples) - 1]
 
 
-def analyze(records, label):
+FILTER_TARGETS = ("LowPass.py:9", "HighPass.py:9", "BandPass.py:9", "BandStop.py:9")
+
+
+def copied_checker_line(record):
+    """The reply put the checker's invalid `ac_value=1` call in its own code (raised there, not in the checker)."""
+    return (not record.get("passed") and record.get("next_class") == "PYTHON_ERROR"
+            and "Unknown argument ac_value" in (record.get("next_feedback") or ""))
+
+
+def analyze(records, label, subset=None):
+    if subset == "filters":
+        records = [r for r in records if r["target"] in FILTER_TARGETS]
+        label += " [filter items]"
     print(f"\n=== {label}: {len(records)} replies, runner errors {sum(r.get('error') is not None for r in records)}, "
           f"cost ${sum(r.get('cost') or 0 for r in records):.4f}")
     items = {r["item_id"]: r for r in records}
@@ -103,10 +117,11 @@ def analyze(records, label):
         tokens = [r["completion_tokens"] for r in group if isinstance(r.get("completion_tokens"), int)]
         prompt = [r["prompt_tokens"] for r in group if isinstance(r.get("prompt_tokens"), int)]
         resub = sum(bool(r.get("resubmitted_same_code")) for r in group)
+        copied = sum(copied_checker_line(r) for r in group)
         same = sum(bool(r.get("same_target")) for r in group)
         print(f"  {set_name:8s} {arm:18s} n={len(group):3d} prompt_tok={statistics.mean(prompt) if prompt else 0:7.0f} "
               f"completion_tok={statistics.mean(tokens) if tokens else 0:6.0f} same_target={same:3d} "
-              f"resubmitted={resub:3d} next_classes={collections.Counter(r['next_class'] for r in group).most_common(4)}")
+              f"resubmitted={resub:3d} copied_checker_line={copied:3d} next_classes={collections.Counter(r['next_class'] for r in group).most_common(4)}")
     by_target = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in records:
         if r.get("error") is None:
@@ -122,10 +137,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tag", action="append", required=True)
     parser.add_argument("--out", type=Path, help="Write the comparison rows as CSV")
+    parser.add_argument("--filters", action="store_true", help="Also report the filter-checker items alone")
     args = parser.parse_args(argv)
     rows = []
     for tag in args.tag:
         rows += analyze(load(tag), tag)
+        if args.filters:
+            rows += analyze(load(tag), tag, subset="filters")
     if args.out and rows:
         import csv
         with args.out.open("w", newline="") as handle:

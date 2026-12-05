@@ -127,7 +127,13 @@ def _snippet(text, hit, failing_line):
     return "\n".join(body)
 
 
-def contract_card(feedback, code, sources=None, prefer=None):
+def contract_card(feedback, code, sources=None, prefer=None, version=1):
+    """Grepped checker snippet for an error raised in appended checker code.
+
+    version 2 also says when the checker line itself is invalid PySpice (it then
+    fails whenever it runs), using the API card for that line, so the model does
+    not copy it into its own code.
+    """
     sources = sources if sources is not None else checker_sources()
     for _, source_line in reversed(generated_frames(feedback)):  # innermost generated frame first
         if _in_code(source_line, code):
@@ -150,6 +156,13 @@ def contract_card(feedback, code, sources=None, prefer=None):
                 f"to it:\n{_snippet(sources[name], number, source_line)}\n"
                 "Change your circuit so that this checker code finds what it expects; do not copy the checker code."
                 + reads)
+        if version >= 2:
+            invalid = api_card(feedback, source_line)
+            if invalid is not None:
+                detail = "\n".join(invalid.text.replace("LOOKUP (PySpice API): ", "", 1).splitlines()[:2])
+                text += ("\nThe marked checker line is itself not valid PySpice, so it fails every time it runs:\n"
+                         f"{detail}\nDo not copy it. The only way past it is to make the condition above it true, "
+                         "so the checker never runs that line.")
         return Card("CONTRACT", f"{name}:{number}", text, error_class="CHECKER_CONTRACT",
                     source=f"problem_check/{name}")
     return None
@@ -307,13 +320,13 @@ def api_card(feedback, code, index=None):
     return None
 
 
-def lookup(feedback, code, sources=None, index=None, prefer=None):
+def lookup(feedback, code, sources=None, index=None, prefer=None, version=1):
     """The card for this failure, or None when the gate is closed.
 
     `prefer` is the task type (e.g. "LowPass"), so an identical line in several
     checkers is attributed to the task's own checker.
     """
-    card = contract_card(feedback, code, sources, prefer)
+    card = contract_card(feedback, code, sources, prefer, version)
     if card is not None:
         return card
     frames = generated_frames(feedback)
