@@ -85,6 +85,18 @@ experiment directory.
 | [H3: full_history, other hard x5](#run-062-api-full_history-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 26/50 (52.0%) | 24 | 0 | 0.4 min |
 | [H3: structured_state, other hard x5](#run-063-api-structured_state-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 22/50 (44.0%) | 28 | 0 | 0.4 min |
 | [H3: structured_lookup, other hard x5](#run-064-api-structured_lookup-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 22/50 (44.0%) | 28 | 0 | 0.4 min |
+| [H4 qwen: full_history, filters x10](#run-065-api-full_history-h4a-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 30/40 (75.0%) | 10 | 0 | 10.8 min |
+| [H4 qwen: structured_state, filters x10](#run-066-api-structured_state-h4a-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 32/40 (80.0%) | 8 | 0 | 15.7 min |
+| [H4 qwen: structured_lookup, filters x10](#run-067-api-structured_lookup-h4a-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 32/40 (80.0%) | 8 | 0 | 19.6 min |
+| [H4 Llama: full_history, filters x10](#run-068-api-full_history-h4a-x10-af-gate-llama33-70b-20261205-h4) | 2026-12-05 | Completed | `meta-llama/llama-3.3-70b-instruct` | 23/40 (57.5%) | 17 | 0 | 2.1 min |
+| [H4 Llama: structured_state, filters x10](#run-069-api-structured_state-h4a-x10-af-gate-llama33-70b-20261205-h4) | 2026-12-05 | Completed | `meta-llama/llama-3.3-70b-instruct` | 16/40 (40.0%) | 24 | 0 | 1.7 min |
+| [H4 Llama: structured_lookup, filters x10](#run-070-api-structured_lookup-h4a-x10-af-gate-llama33-70b-20261205-h4) | 2026-12-05 | Completed | `meta-llama/llama-3.3-70b-instruct` | 14/40 (35.0%) | 26 | 0 | 1.9 min |
+| [H4 Luna: full_history, filters x10](#run-071-api-full_history-h4a-x10-af-gate-gpt6luna-20261205-h4) | 2026-12-05 | Completed | `openai/gpt-6-luna` | 36/40 (90.0%) | 0 | 4 | 1.4 min |
+| [H4 Luna: structured_state, filters x10](#run-072-api-structured_state-h4a-x10-af-gate-gpt6luna-20261205-h4) | 2026-12-05 | Completed | `openai/gpt-6-luna` | 38/40 (95.0%) | 0 | 2 | 1.2 min |
+| [H4 Luna: structured_lookup, filters x10](#run-073-api-structured_lookup-h4a-x10-af-gate-gpt6luna-20261205-h4) | 2026-12-05 | Completed | `openai/gpt-6-luna` | 38/40 (95.0%) | 0 | 2 | 0.3 min |
+| [H4 qwen: full_history, Mixer+Subtractor x10](#run-074-api-full_history-h4b-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 5/20 (25.0%) | 15 | 0 | 18.7 min |
+| [H4 qwen: structured_state, Mixer+Subtractor x10](#run-075-api-structured_state-h4b-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 6/20 (30.0%) | 14 | 0 | 21.5 min |
+| [H4 qwen: structured_lookup, Mixer+Subtractor x10](#run-076-api-structured_lookup-h4b-x10-af-gate-qwen35-9b-deepinfra-20261205-h4) | 2026-12-05 | Completed | `qwen/qwen3.5-9b` | 8/20 (40.0%) | 11 | 1 | 61.7 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -3192,6 +3204,104 @@ inside its interval.
 
 - Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
 - Passes: **22/50 (44.0%)**; first answer 14, after repair 8. Runner errors: 0. Calls 118; 166,357 input + 96,257 output tokens; $0.0243.
+
+## Stage 4: lookup card on other models, Runs 065–076
+
+Requested by the user after Stage 3. Pre-registered in `research/api_lookup/stage4/PROTOCOL.md` (commit `4d9e31e`;
+block-B addendum `3a8a3e4`, both before any Stage 4 result). Each model with the settings of its five-trial runs
+(16,384-token cap, three generations, temperature 0.5, seed 42, auto-fix on, lint gate): qwen3.5-9B on
+`deepinfra/bf16` with the Ollama sampler, Llama-3.3-70B on `deepinfra/turbo`, GPT-6 Luna on default routing (arms
+one at a time). Block A: tasks 10-13 × 10 for all three models. Block B (qwen only): tasks 19 and 27 × 10. Scripts
+`experiments/sweep_lookup_h4.sh`, `experiments/sweep_lookup_h4b.sh`; analysis `stage3/analyze.py --prefix h4`.
+
+| Model, block | full_history | structured_state | structured_lookup | lookup − state [95% CI] | Contract-hit trials (fh / state / lookup), passed after |
+| --- | ---: | ---: | ---: | --- | --- |
+| DeepSeek, A (Stage 3, for reference) | 24/40 | 10/40 | 24/40 | +35.0 pp [+15.0, +52.5] | 20→6, 22→0, 18→10 |
+| qwen3.5-9B, A | 30/40 | 32/40 | 32/40 | +0.0 pp [−15.0, +15.0] | 6→2, 7→2, 5→2 |
+| qwen3.5-9B, B (tasks 19, 27) | 5/20 | 6/20 | 8/20 | +10.0 pp [−20.0, +40.0] | 16→2, 15→2, 15→5 |
+| Llama-3.3-70B, A | 23/40 | 16/40 | 14/40 | −5.0 pp [−20.0, +7.5] | 0, 0, 0 |
+| GPT-6 Luna, A | 36/40 | 38/40 | 38/40 | +0.0 pp [−7.5, +7.5] | 0, 0, 0 |
+
+- **H4-qwen, H4-llama, H4-luna, H4-qwen-B: none supported.** Llama and Luna as predicted (no exposure). qwen block A
+  below its prediction (+5 to +15 pp); block B point estimate inside the predicted +5 to +20 pp, CI includes 0.
+- qwen A+B: lookup − state +3.3 pp [−10.0, +16.7]; lookup − full_history +8.3 pp [−5.0, +21.7].
+- Per task, qwen block B (fh / state / lookup): task 19 0/3/2, task 27 5/3/6.
+- Runner errors: Luna 4/2/2 (OpenRouter HTTP 400 from OpenAI, body not logged); qwen lookup block B 1 (read timeout).
+  All counted as non-passes.
+- **Part B (Llama and Luna replay) was not run.** Block B cost $0.145 against the $0.06 estimate (qwen writes about
+  11k output tokens per attempt on these tasks); the balance after Part A and block B was $0.161 and Part B
+  (about $0.14) would have crossed the $0.10 stop in the protocol.
+- Exploratory, not pre-registered: Llama's structured state trails full history on block A by 17.5 pp
+  [+2.5, +32.5], almost all on task 11 (8/10 vs 1/10) with no contract failures. Llama builds a low-pass (series R,
+  shunt C) for the high-pass task; with the structured state it keeps the topology and retunes values, with full
+  history it swaps R and C. Needs its own test.
+- Stage 4 cost: $0.422 (Part A $0.277, block B $0.145).
+
+Reading: the card's realized gain is bounded by how often a model triggers the hidden checker contract. Llama and
+Luna never reach the broken filter fallback, so the card never appears. qwen reaches it in a minority of filter
+trials and its structured state already matches full history there. On qwen's Mixer and Subtractor tasks, where it
+hits the contract in three quarters of trials, recovery after a hit is 5/15 with the card vs 2/15 without, but 20
+attempts per arm cannot separate that from noise. The large gain is specific to DeepSeek on the filter tasks.
+
+## Run 065: api-full_history-h4A-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **30/40 (75.0%)**; first answer 20, after repair 10. Runner errors: 0. Calls 74; 206,873 input + 127,520 output tokens; $0.0398.
+
+## Run 066: api-structured_state-h4A-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **32/40 (80.0%)**; first answer 12, after repair 20. Runner errors: 0. Calls 82; 141,948 input + 142,090 output tokens; $0.0355.
+
+## Run 067: api-structured_lookup-h4A-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **32/40 (80.0%)**; first answer 13, after repair 19. Runner errors: 0. Calls 83; 143,892 input + 173,972 output tokens; $0.0405.
+
+## Run 068: api-full_history-h4A-x10-af-gate-llama33-70b-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **23/40 (57.5%)**; first answer 13, after repair 10. Runner errors: 0. Calls 89; 166,405 input + 48,381 output tokens; $0.0321.
+
+## Run 069: api-structured_state-h4A-x10-af-gate-llama33-70b-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **16/40 (40.0%)**; first answer 11, after repair 5. Runner errors: 0. Calls 97; 147,047 input + 38,022 output tokens; $0.0269.
+
+## Run 070: api-structured_lookup-h4A-x10-af-gate-llama33-70b-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **14/40 (35.0%)**; first answer 10, after repair 4. Runner errors: 0. Calls 98; 148,484 input + 37,564 output tokens; $0.0269.
+
+## Run 071: api-full_history-h4A-x10-af-gate-gpt6luna-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **36/40 (90.0%)**; first answer 34, after repair 2. Runner errors: 4 (OpenRouter HTTP 400 from OpenAI; the body was not logged, so the earlier moderation false positive is likely but not confirmed; counted as non-passes). Calls 43; 68,943 input + 84,952 output tokens; $0.0457 (4 calls unpriced).
+
+## Run 072: api-structured_state-h4A-x10-af-gate-gpt6luna-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **38/40 (95.0%)**; first answer 37, after repair 1. Runner errors: 2 (OpenRouter HTTP 400 from OpenAI; the body was not logged, so the earlier moderation false positive is likely but not confirmed; counted as non-passes). Calls 41; 51,033 input + 35,852 output tokens; $0.0186 (2 calls unpriced).
+
+## Run 073: api-structured_lookup-h4A-x10-af-gate-gpt6luna-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **38/40 (95.0%)**; first answer 38, after repair 0. Runner errors: 2 (OpenRouter HTTP 400 from OpenAI; the body was not logged, so the earlier moderation false positive is likely but not confirmed; counted as non-passes). Calls 40; 49,362 input + 20,222 output tokens; $0.0106 (2 calls unpriced).
+
+## Run 074: api-full_history-h4B-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **5/20 (25.0%)**; first answer 2, after repair 3. Runner errors: 0. Calls 54; 301,789 input + 180,931 output tokens; $0.0573.
+
+## Run 075: api-structured_state-h4B-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **6/20 (30.0%)**; first answer 3, after repair 3. Runner errors: 0. Calls 52; 101,523 input + 222,319 output tokens; $0.0435.
+
+## Run 076: api-structured_lookup-h4B-x10-af-gate-qwen35-9b-deepinfra-20261205-h4
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 4](#stage-4-lookup-card-on-other-models-runs-065076).
+- Passes: **8/20 (40.0%)**; first answer 2, after repair 6. Runner errors: 1 (read timeout, task 27 trial 9; counted as a non-pass). Calls 50; 105,478 input + 226,532 output tokens; $0.0445 (1 call unpriced).
 
 ## Preparatory environment validation
 

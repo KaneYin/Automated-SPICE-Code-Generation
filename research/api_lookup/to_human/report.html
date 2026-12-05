@@ -47,7 +47,7 @@ pre { padding: 10px 12px; overflow-x: auto; }
 <body>
 <main>
 <h1>Harness lookup for repair feedback</h1>
-<p class="lede">Branch <code>research/api-doc-lookup</code> · final, 2026-12-05 · every number traces to <code>EXPERIMENT_LOG.md</code> and <code>research/api_lookup/data/</code>.</p>
+<p class="lede">Branch <code>research/api-doc-lookup</code> · final, 2026-12-05 (Stage 4 added) · every number traces to <code>EXPERIMENT_LOG.md</code> and <code>research/api_lookup/data/</code>.</p>
 
 <p>We set out to add "RAG" for PySpice API errors. Retrieval here is plain grep and exact symbol lookup run by the harness, with no embeddings and no extra model call. The data changed the question. The text worth retrieving was not the API docs but the <strong>checker code the harness appends to the model's program</strong>. Showing that code fixes most of DeepSeek's structured-state loss on the filter tasks, which was the open question in the paper.</p>
 
@@ -103,9 +103,24 @@ pre { padding: 10px 12px; overflow-x: auto; }
 <figure><img src="figures/fig5_stage2_qwen.png" alt="Grouped bars for qwen3.5-9B: cleared 30%, 38%, 53%; passed 16%, 13%, 34%"><figcaption>qwen3.5-9B via OpenRouter (same weights as the local model), 40 items × 2 samples.</figcaption></figure>
 <p>The card's effect replicates on qwen3.5-9B at about 40% of DeepSeek's size: +22.5 pp cleared [+7.5, +36.2] and +17.5 pp passed [+2.5, +32.5]. qwen copies the checker line more often, which is exactly what v2 targets. A local Ollama run of the same model was stopped after 45 replies because each request took about 4 minutes. That sample is too small to read either way and is reported as is.</p>
 
+<h2 id="stage4">7. Full runs on other models <span class="tag">pre-registered</span></h2>
+<p>Does the card help other models in full runs? Before running anything we counted how often each model's saved filter trials reached the broken fallback: DeepSeek 48 of 80, qwen3.5-9B 12 of 40, Llama-3.3-70B 0 of 40, GPT-6 Luna 0 of 40. Llama and Luna name their input source with "vin", so they never reach the bad line and the card never appears in their requests. We ran the filter tasks × 10 for all three models, and qwen also on the Mixer and Subtractor tasks (19, 27), where it hits a checker contract often (Runs 065-076).</p>
+<figure><img src="figures/fig6_stage4_models.png" alt="Grouped bars of attempts passed. DeepSeek filters: 60, 25, 60 percent. qwen filters: 75, 80, 80. qwen Mixer and Subtractor: 25, 30, 40. Llama filters: 57.5, 40, 35. Luna filters: 90, 95, 95."><figcaption>Full history, structured state and structured state + lookup card. DeepSeek is Stage 3 (Runs 059-061); the rest are Stage 4. 40 attempts per bar (20 for Mixer + Subtractor). Whiskers: 95% attempt bootstrap.</figcaption></figure>
+<table>
+<tr><th>Model, tasks</th><th>card − state [95% CI]</th><th>Contract-hit trials (state / card), passed after</th><th>Verdict</th></tr>
+<tr><td>DeepSeek, filters (Stage 3)</td><td class="num">+35.0 pp [+15.0, +52.5]</td><td>22→0 / 18→10</td><td class="yes">supported</td></tr>
+<tr><td>qwen3.5-9B, filters</td><td class="num">+0.0 pp [−15.0, +15.0]</td><td>7→2 / 5→2</td><td class="no">not supported</td></tr>
+<tr><td>qwen3.5-9B, Mixer + Subtractor</td><td class="num">+10.0 pp [−20.0, +40.0]</td><td>15→2 / 15→5</td><td class="no">not supported</td></tr>
+<tr><td>Llama-3.3-70B, filters</td><td class="num">−5.0 pp [−20.0, +7.5]</td><td>0 / 0</td><td class="no">not supported (no exposure)</td></tr>
+<tr><td>GPT-6 Luna, filters</td><td class="num">+0.0 pp [−7.5, +7.5]</td><td>0 / 0</td><td class="no">not supported (no exposure)</td></tr>
+</table>
+<p>The card's realized gain is bounded by how often a model triggers the hidden contract and then fails to recover. Only DeepSeek on the filter tasks does both. On qwen's Mixer and Subtractor tasks the direction is right (recovery 5/15 against 2/15) but 20 attempts per arm cannot separate it from noise. The planned replay of the 40 contract states with Llama and Luna was not run: the qwen block cost $0.145 against a $0.06 estimate, and the protocol's $0.10 balance stop applied. Stage 4 cost $0.42.</p>
+<p><strong>Exploratory, not tested:</strong> Llama's structured state trails full history on the filter tasks by 17.5 points, almost all on the high-pass task (1/10 against 8/10), with no contract failures. Llama builds a low-pass (series R, shunt C); told to keep what already passed, it retunes values instead of swapping R and C. That needs its own pre-registered test.</p>
+
 <h2>What this means for the paper</h2>
 <ul>
 <li>The open question in Section 5.8 now has a tested answer for the filter tasks. The deficit sits on failures raised in hidden testbench code, and showing that code removes it. We have not shown that hiding the traceback frame was the cause; a verbatim traceback alone did not help in Section 5.8.</li>
+<li>The full-run gain is specific to DeepSeek on the filter tasks. qwen, Llama and GPT-6 Luna gain nothing there, because they rarely or never reach the hidden contract (Section 7).</li>
 <li>"RAG" for an evaluation harness can be plain grep. The harness already holds the reference text, so there is no index to build and nothing goes stale.</li>
 <li>Retrieval helps where the cause is invisible to the model and does nothing where it is already named. Gate retrieval on whether the model can see the cause, not on the error class.</li>
 <li>The paper draft (v0.4) now has Section 5.10, plus matching updates to the abstract, contributions, discussion, limitations, future work and conclusion.</li>

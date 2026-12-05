@@ -55,6 +55,11 @@ hypotheses:
     status: supported
     result: "+22.5 pp cleared [+7.5, +36.2]; +17.5 pp passed [+2.5, +32.5]. Local Ollama stopped at 45 replies (inconclusive)."
 
+  - id: H4
+    statement: "In full runs on the filter tasks, structured_lookup beats structured_state for qwen3.5-9B, Llama-3.3-70B and GPT-6 Luna (Stage 4)."
+    status: refuted
+    result: "qwen +0.0 pp [-15, +15]; Llama -5.0 pp [-20, +7.5]; Luna +0.0 pp [-7.5, +7.5]. Llama and Luna never hit the contract. qwen tasks 19+27: +10 pp [-20, +40]. Part B replay not run (budget stop)."
+
 experiments:
   proxy_metric: "single-step repair cleared / passed (replay); attempt pass rate (full runs)"
   total_runs: "Stage 2 DeepSeek 800 replies; Stage 3 Runs 059-064 (180 attempts); Stage 2c running; qwen running"

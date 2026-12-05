@@ -171,6 +171,30 @@ def qwen(tag="qwenapi"):
     plt.close(fig)
 
 
+def stage4():
+    """Full runs on the filter tasks, four models (DeepSeek from Stage 3), plus qwen on tasks 19 and 27."""
+    arms = ["full_history", "structured_state", "structured_lookup"]
+    groups = [("DeepSeek-V4-Flash\nfilters", "h3A-x10", "dsv4flash-deepinfra", STAMP),
+              ("qwen3.5-9B\nfilters", "h4A-x10", "qwen35-9b-deepinfra", "20261205-h4"),
+              ("qwen3.5-9B\nMixer + Subtractor", "h4B-x10", "qwen35-9b-deepinfra", "20261205-h4"),
+              ("Llama-3.3-70B\nfilters", "h4A-x10", "llama33-70b", "20261205-h4"),
+              ("GPT-6 Luna\nfilters", "h4A-x10", "gpt6luna", "20261205-h4")]
+    values, cis = {}, {}
+    for label, kind, tag, stamp in groups:
+        for arm in arms:
+            path = RUNS / f"api-{arm}-{kind}-af-gate-{tag}-{stamp}"
+            results = json.loads((path / "results.json").read_text())["results"]
+            passes = [1.0 if r["status"] == "passed" else 0.0 for r in results]
+            values[(label, arm)] = statistics.mean(passes)
+            cis[(label, arm)] = item_bootstrap(passes)
+    fig, ax = plt.subplots(figsize=(8.4, 3.4))
+    COLORS["full_history"] = "#6250d6"
+    bars(ax, [g[0] for g in groups], arms, values, cis, "attempts passed")
+    ax.tick_params(axis="x", labelsize=8)
+    fig.savefig(OUT / "fig6_stage4_models.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     style()
@@ -179,6 +203,7 @@ def main():
     stage3()
     stage2c()
     qwen()
+    stage4()
     print("figures ->", OUT)
 
 

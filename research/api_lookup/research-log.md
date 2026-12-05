@@ -37,3 +37,11 @@
 - Paper draft v0.4: Section 5.10 plus abstract, contributions, discussion, limitations, future work, conclusion.
 - Spend on this study: Stage 2 $0.146 + Stage 3 $0.124 + H2c $0.077 + qwen $0.126 + smoke ~$0.002, about $0.48.
 - Decision: conclude. One strongly supported, replicated finding with a mechanism (hidden testbench contract), clean negative results (API cards, location only on passing, v2), and a benchmark-validity note.
+
+## 2026-12-05 Stage 4: other models (user request)
+
+- Saved runs first: Llama and Luna never reached the broken filter fallback (0/40 each); qwen 12/40, DeepSeek 48/80. Predicted no realized gain for Llama and Luna.
+- Protocol `4d9e31e` (Part A full runs on filters for qwen, Llama, Luna; Part B replay for Llama and Luna). Addendum `3a8a3e4` at the user's request: qwen on tasks 19 and 27, where it hits Mixer/Subtractor contracts often.
+- Results: H4 not supported for any model (qwen +0, Llama -5, Luna +0 pp on filters; qwen block B +10 pp, CI [-20, +40]). Part B not run: block B cost $0.145 vs $0.06 estimate, balance $0.161 at the stop check.
+- Exploratory: Llama task 11 deficit (reversed RC, kept by the state), not checker related.
+- Stage 4 spend $0.422; study total about $0.90.
