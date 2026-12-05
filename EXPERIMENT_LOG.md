@@ -3086,6 +3086,24 @@ floating `vin` node), so the error clears but the circuit rarely passes; the gre
 copied the checker's invalid `ac_value=1` into their own code. API items sit at a ceiling: once the
 lint or traceback names the symbol, DeepSeek clears 94% without a card.
 
+**Stage 2c replay L2, DeepSeek-V4-Flash: card v2 on held-out items** (pre-registered in
+`research/api_lookup/stage2/PROTOCOL_H2c.md`, commit `81815c4`). 40 CONTRACT items never replayed
+before (25 filter-checker, 8 Subtractor, 7 Mixer); arms structured_state, structured_lookup (v1),
+structured_lookup_v2 (v1 plus: the marked checker line is itself invalid PySpice, do not copy it).
+4 samples, 480 replies, 0 runner errors, $0.077.
+
+| Contrast | Items | Outcome | Effect [95% CI] | Verdict |
+| --- | --- | --- | --- | --- |
+| v2 − v1 (H2c, primary) | 25 filter items | passed | +5.0 pp [−4.0, +15.0] | not supported |
+| v2 − v1 | all 40 | passed | +0.6 pp [−6.2, +7.5] | |
+| v1 − state (H2 out of sample) | all 40 | cleared | **+68.8 pp [+60.0, +76.9]** | replicated |
+| v1 − state | all 40 | passed | +53.7 pp [+42.5, +64.4] | |
+
+Pass rates on all 40 held-out items: structured_state 5.6%, v1 59.4%, v2 60.0%. Copying of the
+checker's `ac_value=1` into the reply's own code on the filter items: v1 21/100, v2 0/100 (predicted
+under 8%). The stopped copies mostly turned into the same checker failure again (same target:
+v1 4, v2 19), not into passes, so the net gain is within noise.
+
 **Exploratory: what the crashing fallback costs the benchmark** (no model calls,
 `research/api_lookup/stage1/checker_fix_replay.py`). The 102 saved failing answers on tasks 10-13
 whose feedback is the fallback's `Unknown argument ac_value=1` were re-evaluated with a copy of the
