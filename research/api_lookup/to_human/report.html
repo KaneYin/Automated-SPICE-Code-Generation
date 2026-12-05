@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Lookup Study</title>
+<style>
+:root {
+  --bg: #fcfcfb; --surface: #ffffff; --ink: #0b0b0b; --ink-2: #52514e; --rule: #e4e3df;
+  --accent: #1baf7a; --warn: #b45309; --code-bg: #f3f2ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a19; --surface: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --rule: #3a3936;
+    --accent: #199e70; --warn: #f59e0b; --code-bg: #2b2a28;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a19; --surface: #222220; --ink: #f0efec; --ink-2: #c3c2b7; --rule: #3a3936;
+  --accent: #199e70; --warn: #f59e0b; --code-bg: #2b2a28;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.2rem; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); }
+p.lede { color: var(--ink-2); margin-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 20px 0; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.card .num { font-size: 1.6rem; font-weight: 650; }
+.card .lbl { color: var(--ink-2); font-size: .85rem; }
+figure { margin: 16px 0; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { color: #52514e; font-size: .85rem; padding: 6px 4px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 12px 0; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+code, pre { background: var(--code-bg); border-radius: 4px; font-size: .85rem; }
+code { padding: 1px 4px; }
+pre { padding: 10px 12px; overflow-x: auto; }
+.tag { display: inline-block; font-size: .75rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
+.yes { color: var(--accent); font-weight: 600; }
+.no { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Harness lookup for repair feedback</h1>
+<p class="lede">Branch <code>research/api-doc-lookup</code> · updated 2026-12-05 · every number traces to <code>EXPERIMENT_LOG.md</code> and <code>research/api_lookup/data/</code>.</p>
+
+<p>We set out to add "RAG" for PySpice API errors. Retrieval here is plain grep and exact symbol lookup run by the harness, with no embeddings and no extra model call. The data changed the question. The text worth retrieving was not the API docs but the <strong>checker code the harness appends to the model's program</strong>. Showing that code fixes most of DeepSeek's structured-state loss on the filter tasks, which was the open question in the paper.</p>
+
+<div class="cards">
+  <div class="card"><div class="num">150/150</div><div class="lbl">checker-raised failures located by grep</div></div>
+  <div class="card"><div class="num">+54 pp</div><div class="lbl">replay: errors cleared with the lookup card (DeepSeek)</div></div>
+  <div class="card"><div class="num">25% → 60%</div><div class="lbl">full runs, filter tasks: structured state vs + lookup</div></div>
+  <div class="card"><div class="num">68/102</div><div class="lbl">"failed" filter answers that pass once the checker bug is fixed</div></div>
+</div>
+
+<h2>1. What failed, and where it was raised</h2>
+<p>We took 498 failing generations in the PYTHON_API layer from 35 saved runs and found the line that raised each exception. 150 of them were raised by the upstream checker, not by the model. 102 of those come from one line in the four filter checkers. When no element name contains "vin", the checker runs <code>circuit.V('in', 'Vin', circuit.gnd, dc_value=0, ac_value=1)</code>. <code>ac_value</code> is not a PySpice 1.5 argument, so that line always crashes. The structured state labelled these as Python errors, cut the traceback down to <code>Netlist.py</code>, and asked the model to fix a statement it never wrote.</p>
+<figure><img src="figures/fig1_stage1_coverage.png" alt="Bar chart: lookup cards found for 150 of 150 checker-raised failures, 29 of 111 failures in model code, 127 of 237 lint findings"><figcaption>Stage 1, offline. Failures in model code without a card are generic Python slips, unit names and duplicates that auto-fix and lint already handle.</figcaption></figure>
+
+<h2>2. Replay: does the card help the next repair? <span class="tag">pre-registered</span></h2>
+<p>We replayed 40 saved failing states 4 times each with DeepSeek-V4-Flash, comparing three versions of the repair request. Each reply was judged by the unchanged checker.</p>
+<figure><img src="figures/fig2_stage2_contract.png" alt="Grouped bars: cleared 17%, 68%, 71%; passed 6%, 29%, 56% for structured state, location only, lookup card"><figcaption>Checker-raised items. "Location only" adds one sentence saying where the failing line is; the lookup card adds the grepped checker lines. Whiskers: 95% item bootstrap.</figcaption></figure>
+<table>
+<tr><th>Hypothesis</th><th>Contrast</th><th>Effect [95% CI]</th><th>Verdict</th></tr>
+<tr><td>H2</td><td>card − state, cleared</td><td class="num">+53.7 pp [+42.5, +65.0]</td><td class="yes">supported</td></tr>
+<tr><td>H2b</td><td>card − location only, cleared</td><td class="num">+3.1 pp [−10.0, +15.6]</td><td class="no">not supported</td></tr>
+<tr><td>(secondary)</td><td>card − location only, passed</td><td class="num">+26.3 pp [+13.1, +39.4]</td><td>snippet matters for passing</td></tr>
+<tr><td>H1</td><td>API card − state, cleared (API items)</td><td class="num">−1.3 pp [−6.9, +4.4]</td><td class="no">not supported (ceiling: 94%)</td></tr>
+</table>
+<p>The location sentence alone gets the model past the crash, but usually by renaming something to contain "vin". That often leaves a floating <code>vin</code> node, so the circuit still fails. The snippet shows that the input <em>source</em> must carry the name, and passes nearly twice as often. API cards change nothing: once lint names the symbol, DeepSeek fixes it anyway.</p>
+
+<h2>3. Full runs: does it close the DeepSeek gap? <span class="tag">pre-registered</span></h2>
+<figure><img src="figures/fig3_stage3_full_runs.png" alt="Grouped bars: filter tasks full history 60%, structured state 25%, lookup 60%; other hard tasks 52%, 44%, 44%"><figcaption>Runs 059-064, DeepSeek-V4-Flash, three generations, same day. Whiskers: 95% attempt bootstrap.</figcaption></figure>
+<table>
+<tr><th>Contrast</th><th>Set</th><th>Effect [95% CI]</th></tr>
+<tr><td>lookup − state (H3, primary)</td><td>tasks 10-13 × 10</td><td class="num">+35.0 pp [+15.0, +52.5] <span class="yes">supported</span></td></tr>
+<tr><td>lookup − full history</td><td>tasks 10-13</td><td class="num">+0.0 pp [−20.0, +20.0]</td></tr>
+<tr><td>lookup − state</td><td>14 hard tasks</td><td class="num">+15.6 pp [+4.4, +25.6]</td></tr>
+<tr><td>lookup − full history</td><td>14 hard tasks</td><td class="num">−4.4 pp [−15.6, +6.7]</td></tr>
+</table>
+<p>Trials that hit a checker-contract failure and still passed: full history 6/20, structured state 0/22, structured state + lookup 10/18. Input tokens per attempt on the filter tasks: full history 4,466, structured state 3,907, + lookup 3,657.</p>
+
+<h2>4. A benchmark bug, measured</h2>
+<p>We re-evaluated the 102 saved answers that hit the crashing fallback. The only change was a copy of the checker whose fallback line is valid PySpice (<code>'dc 0 ac 1'</code>). 68 of them pass, including 65 of 91 from DeepSeek. Most of DeepSeek's "failures" on these tasks are correct filters rejected by the checker, so its filter-task pass rates are understated in every mode. The pinned upstream checker is left unchanged.</p>
+
+<h2 id="h2c">5. Next: card v2 on held-out items <span class="tag">pre-registered, running</span></h2>
+<p>In the replay, 35 of 160 lookup replies copied the checker's invalid <code>ac_value=1</code> line into their own code. Card v2 also says that the marked checker line is itself invalid PySpice. It is being tested on 40 items that were never replayed, which also gives an out-of-sample check of H2.</p>
+
+<h2>What this means for the paper</h2>
+<ul>
+<li>The open question in Section 5.8 now has a tested answer for the filter tasks: the structured state hid a testbench failure that full history kept visible.</li>
+<li>"RAG" for an evaluation harness can be plain grep. The harness already holds the reference text, so there is no index to build and nothing goes stale.</li>
+<li>Retrieval helps where the cause is invisible to the model and does nothing where it is already named. Gate retrieval on whether the model can see the cause, not on the error class.</li>
+</ul>
+</main>
+</body>
+</html>
