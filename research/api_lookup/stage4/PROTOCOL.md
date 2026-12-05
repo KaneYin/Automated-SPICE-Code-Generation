@@ -54,3 +54,12 @@ Part A first (qwen and Llama concurrently, then Luna arms one at a time), then P
 - 40 attempts per arm: only large effects can be detected.
 - Part B items were written by DeepSeek and qwen, not by the repairing model.
 - Pass is judged by the unchanged upstream checker, including its broken fallback.
+
+## Addendum 2026-12-05: block B for qwen (before any Stage 4 result was seen)
+
+Added at the user's request while Part A was running, with no Part A result looked at. Stage 1 put 41 of 150 checker-raised failures on the Mixer (task 19, `Mixer.py:7`) and Subtractor (task 27, `Subtractor.py:37`) checkers, 25 of them from qwen3.5-9B. A rough grep of qwen's saved five-trial logs for those checkers finds 7/10 (full_history) and 4/10 (structured_state) trials on tasks 19 and 27. Llama (1/20) and Luna (0/20) are not run on these tasks.
+
+- qwen3.5-9B, tasks 19 27 × 10 trials, the same three arms and settings as Part A. Script `experiments/sweep_lookup_h4b.sh`; run names `api-<arm>-h4B-x10-af-gate-qwen35-9b-deepinfra-<stamp>`.
+- **H4-qwen-B:** structured_lookup − structured_state, pass, block B (20 attempts per arm); supported if the CI lower bound > 0. Also reported: blocks A+B together (H3-s2 line of `stage3/analyze.py`), lookup − full_history, and contract hits.
+- Prediction: positive point estimate (+5 to +20 pp), CI likely to include 0 at 20 attempts per arm.
+- Extra cost about $0.06; the $0.10 balance stop still applies.

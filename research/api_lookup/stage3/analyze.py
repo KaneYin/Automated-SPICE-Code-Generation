@@ -96,6 +96,8 @@ def main(argv=None):
     for name, treat, ctrl, blocks in (("H3", "structured_lookup", "structured_state", "A"),
                                       ("H3-s1", "structured_lookup", "full_history", "A"),
                                       ("H3-s2", "structured_lookup", "structured_state", "AB"),
+                                      ("block-B", "structured_lookup", "structured_state", "B"),
+                                      ("block-B", "structured_lookup", "full_history", "B"),
                                       ("explore", "full_history", "structured_state", "A"),
                                       ("explore", "structured_lookup", "full_history", "AB")):
         a = by_task([r for b in blocks for r in data[(treat, b)]])
