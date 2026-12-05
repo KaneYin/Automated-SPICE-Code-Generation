@@ -105,7 +105,7 @@ pre { padding: 10px 12px; overflow-x: auto; }
 
 <h2>What this means for the paper</h2>
 <ul>
-<li>The open question in Section 5.8 now has a tested answer for the filter tasks: the structured state hid a testbench failure that full history kept visible.</li>
+<li>The open question in Section 5.8 now has a tested answer for the filter tasks. The deficit sits on failures raised in hidden testbench code, and showing that code removes it. We have not shown that hiding the traceback frame was the cause; a verbatim traceback alone did not help in Section 5.8.</li>
 <li>"RAG" for an evaluation harness can be plain grep. The harness already holds the reference text, so there is no index to build and nothing goes stale.</li>
 <li>Retrieval helps where the cause is invisible to the model and does nothing where it is already named. Gate retrieval on whether the model can see the cause, not on the error class.</li>
 <li>The paper draft (v0.4) now has Section 5.10, plus matching updates to the abstract, contributions, discussion, limitations, future work and conclusion.</li>
