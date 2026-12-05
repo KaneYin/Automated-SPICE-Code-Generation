@@ -24,8 +24,8 @@ RUNS = ROOT / "runs" / "analogcoder_pro"
 ARMS = ("full_history", "structured_state", "structured_lookup")
 
 
-def load(stamp, arm, block):
-    matches = glob.glob(str(RUNS / f"api-{arm}-h3{block}-x*-af-gate-dsv4flash-deepinfra-{stamp}"))
+def load(stamp, arm, block, prefix="h3", tag="dsv4flash-deepinfra"):
+    matches = glob.glob(str(RUNS / f"api-{arm}-{prefix}{block}-x*-af-gate-{tag}-{stamp}"))
     if not matches:
         return []
     data = json.loads((Path(matches[0]) / "results.json").read_text())
@@ -77,8 +77,10 @@ def contract_hits(rows):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stamp", required=True)
+    parser.add_argument("--prefix", default="h3", help="Run-name prefix (h3 for Stage 3, h4 for Stage 4)")
+    parser.add_argument("--tag", default="dsv4flash-deepinfra", help="Model tag in the run name")
     args = parser.parse_args(argv)
-    data = {(arm, block): load(args.stamp, arm, block) for arm in ARMS for block in "AB"}
+    data = {(arm, block): load(args.stamp, arm, block, args.prefix, args.tag) for arm in ARMS for block in "AB"}
     print("arm               block  passes/attempts  runner_err  input_tok/attempt  output_tok/attempt  cost")
     for (arm, block), rows in data.items():
         if not rows:
@@ -98,18 +100,22 @@ def main(argv=None):
                                       ("explore", "structured_lookup", "full_history", "AB")):
         a = by_task([r for b in blocks for r in data[(treat, b)]])
         c = by_task([r for b in blocks for r in data[(ctrl, b)]])
+        if not (set(a) & set(c)):
+            continue
         point, low, high = boot_diff(a, c)
         print(f"{name:8s} {treat} - {ctrl} [{blocks}]: {point:+.3f} [{low:+.3f}, {high:+.3f}]")
     print()
     for arm in ARMS:
         rows = data[(arm, "A")] + data[(arm, "B")]
+        if not rows:
+            continue
         hit, recovered = contract_hits(rows)
         print(f"{arm:18s} trials with a checker-contract failure: {hit}, passed after it: {recovered}")
     print("\nper task, block A:")
     for task in (10, 11, 12, 13):
         print(f"  task {task}: " + "  ".join(
             f"{arm.replace('structured_', '')}={sum(by_task(data[(arm, 'A')])[task])}/{len(by_task(data[(arm, 'A')])[task])}"
-            for arm in ARMS))
+            for arm in ARMS if data[(arm, "A")]))
 
 
 if __name__ == "__main__":
