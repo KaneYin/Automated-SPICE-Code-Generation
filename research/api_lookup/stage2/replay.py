@@ -142,7 +142,7 @@ def evaluate(task_id, content, timeout=900):
     with tempfile.TemporaryDirectory(prefix="stage2-eval-") as temporary:
         directory = evaluation_workspace(Path(temporary) / "run", content)
         env = child_environment()
-        env["MPLCONFIGDIR"] = str(directory / "matplotlib")
+        env["MPLCONFIGDIR"] = str(HERE / "work" / "mplcache")  # shared font cache; does not affect outcomes
         try:
             result = subprocess.run([sys.executable, str(Path(__file__).resolve()), "_evaluate", str(directory),
                                      str(task_id)], capture_output=True, text=True, timeout=timeout, env=env,

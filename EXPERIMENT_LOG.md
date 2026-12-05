@@ -3039,6 +3039,47 @@ Reproduce:
 VIZ_THEME=academic .venv/bin/python VIZ/make_budget_figure.py
 ```
 
+## Harness lookup: Stage 1 coverage and Stage 2 replay (branch `research/api-doc-lookup`)
+
+Question: can the harness itself retrieve the reference text a failing repair needs, by grep and
+exact symbol match (no embeddings, no model call), and does showing it help the next repair?
+Code: `context_engineering/api_lookup.py`, modes `structured_lookup` / `structured_locate`.
+Workspace and full notes: `research/api_lookup/`.
+
+**Stage 1 (offline, no model calls).** 498 PYTHON_API-layer failing generations from 35 saved API
+runs (full_history and latest_feedback, auto-fix on, lint gate). 150 were raised by a line of the
+upstream checker that the harness appends to the model's code (grep locates 150/150): 102 are the
+filter checkers' fallback `circuit.V('in', 'Vin', circuit.gnd, dc_value=0, ac_value=1)`, which
+always raises in PySpice 1.5 because `ac_value` is not an argument; it runs whenever no element
+name contains "vin" (`problem_check/{LowPass,HighPass,BandPass,BandStop}.py` line 9). Only 29
+failures in model code have an API card; the rest are generic Python slips, unit names and
+duplicates that auto-fix and lint already handle. `state.py` labelled the checker-raised errors
+PYTHON_ERROR and kept only the innermost (`Netlist.py`) frame.
+
+**Stage 2 replay L1, DeepSeek-V4-Flash** (pre-registered in `research/api_lookup/stage2/PROTOCOL.md`,
+commit `2acfe02`). 40 CONTRACT items (checker-raised) and 40 API items, each a saved failing state
+replayed as attempt 2 of 3; DeepSeek-V4-Flash on `deepinfra/fp8`, temperature 0.5, 4 samples per
+item and arm, same seed across arms; replies judged by the unchanged checker (auto-fix on, lint
+gate). 800 replies (the protocol's "560 requests" was an arithmetic slip; the design is
+40×3×4 + 40×2×4), 0 runner errors, $0.146. Effects are paired item means with 95% item-bootstrap CIs.
+
+| Set | Outcome | structured_state | structured_locate | structured_lookup | lookup − state | lookup − locate |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| CONTRACT | cleared (primary) | 16.9% | 67.5% | 70.6% | **+53.7 pp [+42.5, +65.0]** (H2 supported) | +3.1 pp [−10.0, +15.6] (H2b not supported) |
+| CONTRACT | passed | 6.2% | 29.4% | 55.6% | +49.4 pp [+36.9, +61.3] | +26.3 pp [+13.1, +39.4] |
+| API | cleared (primary) | 93.8% | n/a | 92.5% | −1.3 pp [−6.9, +4.4] (H1 not supported) | n/a |
+| API | passed | 22.5% | n/a | 21.2% | −1.3 pp [−8.7, +5.6] | n/a |
+
+Task-cluster bootstrap intervals agree in sign for every contrast above (`research/api_lookup/data/stage2_analysis_ds.csv`).
+Under the control, 133 of 160 CONTRACT replies hit the same checker line again and 29 resubmitted
+the failing code unchanged. With only the location sentence (`structured_locate`) the model
+usually renames something to contain "vin" and the next failure moves on (30 replies end with a
+floating `vin` node), so the error clears but the circuit rarely passes; the grepped snippet
+(`if "vin" in element.name.lower(): element.dc_value = "dc 2.5 ac 1"`) shows that the input
+*source* must carry the name, and passes nearly double. Side effect: 35 of 160 lookup replies
+copied the checker's invalid `ac_value=1` into their own code. API items sit at a ceiling: once the
+lint or traceback names the symbol, DeepSeek clears 94% without a card.
+
 ## Preparatory environment validation
 
 Status: **Passed**. Model: **None; no LLM requests**.
