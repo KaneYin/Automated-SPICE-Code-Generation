@@ -79,6 +79,12 @@ experiment directory.
 | [DeepSeek, 5 generations (replication): structured_state](#run-056-api-structured_state-fail14-x5-g5-af-gate-dsv4flash-deepinfra-20261203-g5b) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 34/70 (48.6%) | 36 | 0 | 28.0 min |
 | [DeepSeek, other 14 tasks: full_history](#run-057-api-full_history-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 62/70 (88.6%) | 8 | 0 | 13.2 min |
 | [DeepSeek, other 14 tasks: structured_state](#run-058-api-structured_state-easy14-x5-af-gate-dsv4flash-deepinfra-20261203-easy) | 2026-12-03 | Completed | `deepseek/deepseek-v4-flash` | 67/70 (95.7%) | 3 | 0 | 11.4 min |
+| [H3: full_history, filters x10](#run-059-api-full_history-h3a-x10-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 24/40 (60.0%) | 15 | 1 | 0.4 min |
+| [H3: structured_state, filters x10](#run-060-api-structured_state-h3a-x10-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 10/40 (25.0%) | 30 | 0 | 0.3 min |
+| [H3: structured_lookup, filters x10](#run-061-api-structured_lookup-h3a-x10-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 24/40 (60.0%) | 16 | 0 | 0.3 min |
+| [H3: full_history, other hard x5](#run-062-api-full_history-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 26/50 (52.0%) | 24 | 0 | 0.4 min |
+| [H3: structured_state, other hard x5](#run-063-api-structured_state-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 22/50 (44.0%) | 28 | 0 | 0.4 min |
+| [H3: structured_lookup, other hard x5](#run-064-api-structured_lookup-h3b-x5-af-gate-dsv4flash-deepinfra-20261205-0002) | 2026-12-05 | Completed | `deepseek/deepseek-v4-flash` | 22/50 (44.0%) | 28 | 0 | 0.4 min |
 
 `Completed` means all planned attempts finished, regardless of how many circuits
 passed. A failed attempt exhausted its generation/repair budget. Runner errors
@@ -3079,6 +3085,76 @@ floating `vin` node), so the error clears but the circuit rarely passes; the gre
 *source* must carry the name, and passes nearly double. Side effect: 35 of 160 lookup replies
 copied the checker's invalid `ac_value=1` into their own code. API items sit at a ceiling: once the
 lint or traceback names the symbol, DeepSeek clears 94% without a card.
+
+**Exploratory: what the crashing fallback costs the benchmark** (no model calls,
+`research/api_lookup/stage1/checker_fix_replay.py`). The 102 saved failing answers on tasks 10-13
+whose feedback is the fallback's `Unknown argument ac_value=1` were re-evaluated with a copy of the
+four filter checkers whose fallback line is valid PySpice (`circuit.V('in', 'Vin', circuit.gnd,
+'dc 0 ac 1')`), nothing else changed. With the pinned checkers 0/102 pass; with the fixed fallback
+**68/102 pass** (DeepSeek-V4-Flash 65/91, qwen3.5-9B 3/11). So most DeepSeek "failures" on the
+filter tasks that reach this line are correct filters rejected by a checker bug, and DeepSeek pass
+rates on tasks 10-13 are understated in every mode. The pinned upstream is unchanged; this is a
+benchmark-validity note.
+
+## Stage 3 (H3): does the lookup close DeepSeek's gap on the filter tasks? Runs 059–064
+
+Pre-registered in `research/api_lookup/stage3/PROTOCOL.md` (commit `bef5848`, before any Stage 2
+or Stage 3 result). DeepSeek-V4-Flash with the settings of Runs 039–040 (`deepinfra/fp8`, three
+generations, temperature 0.5, seed 42, 196,608-token cap, auto-fix on, lint gate). Three arms run
+concurrently on 2026-12-05. Block A: tasks 10-13 × 10 trials (primary); block B: tasks 2 16 17 18 22
+23 24 25 27 28 × 5. Script: `experiments/sweep_lookup_h3.sh`; analysis
+`research/api_lookup/stage3/analyze.py` (attempts resampled within task, 10,000 resamples, seed 0).
+
+| Arm | Block A passes | Block B passes | A+B | Input tokens / attempt (A, B) | Cost (A+B) |
+| --- | ---: | ---: | ---: | --- | ---: |
+| full_history | 24/40 (60.0%) | 26/50 (52.0%) | 50/90 (55.6%) | 4,466, 4,347 | $0.0503 (1 call unpriced) |
+| structured_state | 10/40 (25.0%) | 22/50 (44.0%) | 32/90 (35.6%) | 3,907, 3,215 | $0.0371 |
+| structured_lookup | 24/40 (60.0%) | 22/50 (44.0%) | 46/90 (51.1%) | 3,657, 3,327 | $0.0370 |
+
+- **H3 (primary): structured_lookup − structured_state on block A = +35.0 pp [+15.0, +52.5]. Supported.**
+- H3-s1: structured_lookup − full_history on block A = +0.0 pp [−20.0, +20.0] (level).
+- H3-s2: structured_lookup − structured_state on A+B = +15.6 pp [+4.4, +25.6].
+- Exploratory: full_history − structured_state on A = +35.0 pp [+15.0, +55.0]; structured_lookup − full_history on A+B = −4.4 pp [−15.6, +6.7].
+- Trials that hit a checker-contract failure (filter `ac_value`, Subtractor `vin1_name`, Mixer `Vrfp`) and still passed: full_history 6/20, structured_state 0/22, structured_lookup 10/18.
+- Per task in block A (full_history / state / lookup): task 10 5/4/5, task 11 8/1/8, task 12 7/3/7, task 13 4/2/4.
+- Block B: lookup equals state (22/50 each), as predicted; contract errors are rare there.
+- The one runner error is an OpenRouter 504 (provider timeout) in full_history task 13 trial 7, counted as a non-pass per the protocol (24/39 excluding it).
+- Predictions held: state 25% (predicted 25-45%), full history 60% (50-65%), lookup +35 pp over state (≥ +20) and level with full history.
+
+Reading: on the four filter tasks the whole structured-state deficit for DeepSeek is accounted for by the hidden
+checker contract. With the grepped checker snippet in the state, the structured state matches full history there
+while sending 18% fewer input tokens per attempt. Over the 14 hard tasks a 4.4-point gap to full history remains,
+inside its interval.
+
+## Run 059: api-full_history-h3A-x10-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **24/40 (60.0%)**; first answer 9, after repair 15. Runner errors: 1 (OpenRouter 504). Calls 91; 178,642 input + 57,874 output tokens; $0.0173 for 90 priced calls.
+
+## Run 060: api-structured_state-h3A-x10-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **10/40 (25.0%)**; first answer 7, after repair 3. Runner errors: 0. Calls 104; 156,278 input + 49,201 output tokens; $0.0134.
+
+## Run 061: api-structured_lookup-h3A-x10-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **24/40 (60.0%)**; first answer 10, after repair 14. Runner errors: 0. Calls 95; 146,261 input + 45,378 output tokens; $0.0127.
+
+## Run 062: api-full_history-h3B-x5-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **26/50 (52.0%)**; first answer 14, after repair 12. Runner errors: 0. Calls 113; 217,343 input + 127,220 output tokens; $0.0330.
+
+## Run 063: api-structured_state-h3B-x5-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **22/50 (44.0%)**; first answer 15, after repair 7. Runner errors: 0. Calls 115; 160,772 input + 95,168 output tokens; $0.0237.
+
+## Run 064: api-structured_lookup-h3B-x5-af-gate-dsv4flash-deepinfra-20261205-0002
+
+- Date: 2026-12-05. Status: **Completed**. Part of [Stage 3 (H3)](#stage-3-h3-does-the-lookup-close-deepseeks-gap-on-the-filter-tasks-runs-059064).
+- Passes: **22/50 (44.0%)**; first answer 14, after repair 8. Runner errors: 0. Calls 118; 166,357 input + 96,257 output tokens; $0.0243.
 
 ## Preparatory environment validation
 

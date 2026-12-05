@@ -1,0 +1,23 @@
+arm               block  passes/attempts  runner_err  input_tok/attempt  output_tok/attempt  cost
+full_history       A       24/ 40 (60.0%)     1            4466              1447     $0
+full_history       B       26/ 50 (52.0%)     0            4347              2544     $0
+structured_state   A       10/ 40 (25.0%)     0            3907              1230     $0
+structured_state   B       22/ 50 (44.0%)     0            3215              1903     $0
+structured_lookup  A       24/ 40 (60.0%)     0            3657              1134     $0
+structured_lookup  B       22/ 50 (44.0%)     0            3327              1925     $0
+
+H3       structured_lookup - structured_state [A]: +0.350 [+0.150, +0.525]
+H3-s1    structured_lookup - full_history [A]: +0.000 [-0.200, +0.200]
+H3-s2    structured_lookup - structured_state [AB]: +0.156 [+0.044, +0.256]
+explore  full_history - structured_state [A]: +0.350 [+0.150, +0.550]
+explore  structured_lookup - full_history [AB]: -0.044 [-0.156, +0.067]
+
+full_history       trials with a checker-contract failure: 20, passed after it: 6
+structured_state   trials with a checker-contract failure: 22, passed after it: 0
+structured_lookup  trials with a checker-contract failure: 18, passed after it: 10
+
+per task, block A:
+  task 10: full_history=5/10  state=4/10  lookup=5/10
+  task 11: full_history=8/10  state=1/10  lookup=8/10
+  task 12: full_history=7/10  state=3/10  lookup=7/10
+  task 13: full_history=4/10  state=2/10  lookup=4/10
