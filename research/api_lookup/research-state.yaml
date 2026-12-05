@@ -1,0 +1,59 @@
+project:
+  title: "Harness-side lookup for repair feedback (grep, not embeddings)"
+  question: >
+    Can a deterministic lookup run by the harness (exact symbol / grep plus difflib, no
+    embeddings, no extra model calls) turn PYTHON_API-layer repair failures in
+    AnalogCoder-Pro into successful single-step repairs more often than the current
+    structured repair state?
+  status: active
+  started: "2026-12-04"
+  domain: "LLM code repair / context engineering for analog circuit generation"
+  branch: "research/api-doc-lookup"
+
+literature:
+  key_papers:
+    - id: tsai2024rtlfixer
+      relevance: "retrieval of expert guidance keyed by compiler error class (Verilog syntax)"
+    - id: jain2025dag
+      relevance: "doc augmentation helps rare APIs, hurts common ones; retrieve only when needed (gate)"
+    - id: ouyang2025dsrepair
+      relevance: "API-knowledge retrieval for repairing LLM code (KG-based)"
+    - id: analogretriever2026
+      relevance: "example retrieval at generation for AnalogCoder; not our target (leakage, generation stage)"
+    - id: claude-code-agentic-search
+      relevance: "coding agents moved from embedding RAG to grep-style search"
+  open_problems:
+    - "Which retrieval target matters for analog repair: API docs or the testbench contract?"
+
+hypotheses:
+  - id: H0
+    statement: "Deterministic lookup (traceback frame grep + AST + difflib over an introspected PySpice index) resolves >=90% of PYTHON_API-layer failures that carry a traceback or lint finding to a specific card, without embeddings."
+    status: active
+    priority: high
+  - id: H1
+    statement: "For PySpice API errors raised in the model's own code, adding an introspected API card (valid kwargs / signature / closest names) to the structured state raises the rate at which the next attempt clears the PYTHON_API layer."
+    status: pending
+    priority: medium
+  - id: H2
+    statement: "For errors raised inside checker code the harness appends (hidden testbench contract), showing the grepped checker snippet raises the rate at which the next attempt clears the error, beyond just saying the failing line is in the testbench."
+    status: pending
+    priority: high
+    motivation: "Stage-1 data: 144/253 PYTHON_ERROR repairs are raised in checker code (102 are the filter checker's own invalid ac_value=1 call); structured_state trimming drops that frame."
+
+experiments:
+  proxy_metric: "single-step repair: share of replayed repairs whose next attempt passes the PYTHON_API layer (rank>=2) or passes; secondary: full pass"
+  baseline_value: null
+  best_value: null
+  total_runs: 0
+  trajectory: []
+
+outer_loop:
+  cycle: 1
+  last_direction: deepen
+  last_reflection: "Early data pivot: biggest retrieval target is the checker contract, not API docs. Keep API card as H1 (smaller N), make contract lookup H2 primary."
+
+workspace:
+  findings: "research/api_lookup/findings.md"
+  log: "research/api_lookup/research-log.md"
+  data: "research/api_lookup/data/"
+  to_human_dir: "research/api_lookup/to_human/"

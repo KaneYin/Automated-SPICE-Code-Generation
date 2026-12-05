@@ -1,0 +1,2801 @@
+{
+ "circuit_attributes": [
+  "A",
+  "AcLine",
+  "AmplitudeModulatedCurrentSource",
+  "AmplitudeModulatedVoltageSource",
+  "B",
+  "BJT",
+  "BehavioralCapacitor",
+  "BehavioralInductor",
+  "BehavioralResistor",
+  "BehavioralSource",
+  "BipolarJunctionTransistor",
+  "C",
+  "CCCS",
+  "CCS",
+  "CCVS",
+  "Capacitor",
+  "CoupledInductor",
+  "CoupledMulticonductorLine",
+  "CurrentControlledCurrentSource",
+  "CurrentControlledSwitch",
+  "CurrentControlledVoltageSource",
+  "CurrentSource",
+  "D",
+  "Diode",
+  "ExponentialCurrentSource",
+  "ExponentialVoltageSource",
+  "F",
+  "GSSElement",
+  "H",
+  "I",
+  "Inductor",
+  "J",
+  "JFET",
+  "JunctionFieldEffectTransistor",
+  "K",
+  "L",
+  "LosslessTransmissionLine",
+  "LossyTransmission",
+  "M",
+  "MESFET",
+  "MOSFET",
+  "Mesfet",
+  "Mosfet",
+  "N",
+  "NonLinearCurrentSource",
+  "NonLinearVoltageSource",
+  "O",
+  "P",
+  "PieceWiseLinearCurrentSource",
+  "PieceWiseLinearVoltageSource",
+  "PulseCurrentSource",
+  "PulseVoltageSource",
+  "Q",
+  "R",
+  "RandomCurrentSource",
+  "RandomVoltageSource",
+  "Resistor",
+  "S",
+  "SemiconductorCapacitor",
+  "SemiconductorResistor",
+  "SingleFrequencyFMCurrentSource",
+  "SingleFrequencyFMVoltageSource",
+  "SingleLossyTransmissionLine",
+  "SinusoidalCurrentSource",
+  "SinusoidalVoltageSource",
+  "SubCircuitElement",
+  "TransmissionLine",
+  "U",
+  "UniformDistributedRCLine",
+  "V",
+  "VCCS",
+  "VCS",
+  "VCVS",
+  "VoltageControlledCurrentSource",
+  "VoltageControlledSwitch",
+  "VoltageControlledVoltageSource",
+  "VoltageSource",
+  "W",
+  "X",
+  "XSpiceElement",
+  "Y",
+  "Z",
+  "clone",
+  "copy_to",
+  "element",
+  "element_names",
+  "elements",
+  "get_node",
+  "gnd",
+  "has_ground_node",
+  "include",
+  "lib",
+  "model",
+  "model_names",
+  "models",
+  "node",
+  "node_names",
+  "nodes",
+  "parameter",
+  "simulator",
+  "str",
+  "str_end",
+  "subcircuit",
+  "subcircuit_names",
+  "subcircuits"
+ ],
+ "elements": {
+  "A": {
+   "class": "XSpiceElement",
+   "doc": "This class implements a sub-circuit.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "A",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "AcLine": {
+   "class": "AcLine",
+   "doc": "This class implements a sinusoidal waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "ac_magnitude",
+    "amplitude",
+    "damping_factor",
+    "dc_offset",
+    "delay",
+    "frequency",
+    "offset"
+   ],
+   "waveform_kwargs": [
+    "dc_offset=0",
+    "ac_magnitude=1",
+    "offset=0",
+    "amplitude=1",
+    "frequency=50",
+    "delay=0",
+    "damping_factor=0"
+   ]
+  },
+  "AmplitudeModulatedCurrentSource": {
+   "class": "AmplitudeModulatedCurrentSource",
+   "doc": "This class implements a amplitude modulated waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "amplitude",
+    "carrier_frequency",
+    "modulating_frequency",
+    "offset",
+    "signal_delay"
+   ],
+   "waveform_kwargs": [
+    "offset",
+    "amplitude",
+    "modulating_frequency",
+    "carrier_frequency",
+    "signal_delay"
+   ]
+  },
+  "AmplitudeModulatedVoltageSource": {
+   "class": "AmplitudeModulatedVoltageSource",
+   "doc": "This class implements a amplitude modulated waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "amplitude",
+    "carrier_frequency",
+    "modulating_frequency",
+    "offset",
+    "signal_delay"
+   ],
+   "waveform_kwargs": [
+    "offset",
+    "amplitude",
+    "modulating_frequency",
+    "carrier_frequency",
+    "signal_delay"
+   ]
+  },
+  "B": {
+   "class": "BehavioralSource",
+   "doc": "This class implements a behavioral source.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "current_expression",
+    "device_temperature",
+    "tc1",
+    "tc2",
+    "temperature",
+    "voltage_expression"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "B",
+   "spice_aliases": [
+    "dtemp",
+    "i",
+    "tc1",
+    "tc2",
+    "temp",
+    "v"
+   ],
+   "valid_kwargs": [
+    "current_expression",
+    "device_temperature",
+    "dtemp",
+    "i",
+    "tc1",
+    "tc2",
+    "temp",
+    "temperature",
+    "v",
+    "voltage_expression"
+   ],
+   "waveform_kwargs": []
+  },
+  "BJT": {
+   "class": "BipolarJunctionTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "collector",
+    "base",
+    "emitter",
+    "substrate"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Q",
+   "spice_aliases": [
+    "area",
+    "areab",
+    "areac",
+    "dtemp",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "BehavioralCapacitor": {
+   "class": "BehavioralCapacitor",
+   "doc": "This class implements a behavioral capacitor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "tc1",
+    "tc2"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "capacitance_expression"
+   ],
+   "prefix": "C",
+   "spice_aliases": [
+    "tc1",
+    "tc2"
+   ],
+   "valid_kwargs": [
+    "capacitance_expression",
+    "tc1",
+    "tc2"
+   ],
+   "waveform_kwargs": []
+  },
+  "BehavioralInductor": {
+   "class": "BehavioralInductor",
+   "doc": "This class implements a behavioral inductor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "tc1",
+    "tc2"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "inductance_expression"
+   ],
+   "prefix": "L",
+   "spice_aliases": [
+    "tc1",
+    "tc2"
+   ],
+   "valid_kwargs": [
+    "inductance_expression",
+    "tc1",
+    "tc2"
+   ],
+   "waveform_kwargs": []
+  },
+  "BehavioralResistor": {
+   "class": "BehavioralResistor",
+   "doc": "This class implements a behavioral resistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "tc1",
+    "tc2"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "resistance_expression"
+   ],
+   "prefix": "R",
+   "spice_aliases": [
+    "tc1",
+    "tc2"
+   ],
+   "valid_kwargs": [
+    "resistance_expression",
+    "tc1",
+    "tc2"
+   ],
+   "waveform_kwargs": []
+  },
+  "BehavioralSource": {
+   "class": "BehavioralSource",
+   "doc": "This class implements a behavioral source.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "current_expression",
+    "device_temperature",
+    "tc1",
+    "tc2",
+    "temperature",
+    "voltage_expression"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "B",
+   "spice_aliases": [
+    "dtemp",
+    "i",
+    "tc1",
+    "tc2",
+    "temp",
+    "v"
+   ],
+   "valid_kwargs": [
+    "current_expression",
+    "device_temperature",
+    "dtemp",
+    "i",
+    "tc1",
+    "tc2",
+    "temp",
+    "temperature",
+    "v",
+    "voltage_expression"
+   ],
+   "waveform_kwargs": []
+  },
+  "BipolarJunctionTransistor": {
+   "class": "BipolarJunctionTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "collector",
+    "base",
+    "emitter",
+    "substrate"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Q",
+   "spice_aliases": [
+    "area",
+    "areab",
+    "areac",
+    "dtemp",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "C": {
+   "class": "Capacitor",
+   "doc": "This class implements a capacitor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "device_temperature",
+    "initial_condition",
+    "multiplier",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "capacitance",
+    "model"
+   ],
+   "prefix": "C",
+   "spice_aliases": [
+    "dtemp",
+    "ic",
+    "m",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "capacitance",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "initial_condition",
+    "m",
+    "model",
+    "multiplier",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "CCCS": {
+   "class": "CurrentControlledCurrentSource",
+   "doc": "This class implements a linear current-controlled current sources (CCCS).",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "multiplier"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "current_gain"
+   ],
+   "prefix": "F",
+   "spice_aliases": [
+    "m"
+   ],
+   "valid_kwargs": [
+    "current_gain",
+    "m",
+    "multiplier",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "CCS": {
+   "class": "CurrentControlledSwitch",
+   "doc": "This class implements a current controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "model",
+    "initial_state"
+   ],
+   "prefix": "W",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "CCVS": {
+   "class": "CurrentControlledVoltageSource",
+   "doc": "This class implements a linear current-controlled voltage sources (CCVS).",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "transresistance"
+   ],
+   "prefix": "H",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "source",
+    "transresistance"
+   ],
+   "waveform_kwargs": []
+  },
+  "Capacitor": {
+   "class": "Capacitor",
+   "doc": "This class implements a capacitor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "device_temperature",
+    "initial_condition",
+    "multiplier",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "capacitance",
+    "model"
+   ],
+   "prefix": "C",
+   "spice_aliases": [
+    "dtemp",
+    "ic",
+    "m",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "capacitance",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "initial_condition",
+    "m",
+    "model",
+    "multiplier",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "CoupledInductor": {
+   "class": "CoupledInductor",
+   "doc": "This class implementss a coupled (mutual) inductors.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [],
+   "positional_parameters": [
+    "inductor1",
+    "inductor2",
+    "coupling_factor"
+   ],
+   "prefix": "K",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "coupling_factor",
+    "inductor1",
+    "inductor2"
+   ],
+   "waveform_kwargs": []
+  },
+  "CoupledMulticonductorLine": {
+   "class": "CoupledMulticonductorLine",
+   "doc": "This class implements coupled multiconductor lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length"
+   ],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "P",
+   "spice_aliases": [
+    "len"
+   ],
+   "valid_kwargs": [
+    "len",
+    "length",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "CurrentControlledCurrentSource": {
+   "class": "CurrentControlledCurrentSource",
+   "doc": "This class implements a linear current-controlled current sources (CCCS).",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "multiplier"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "current_gain"
+   ],
+   "prefix": "F",
+   "spice_aliases": [
+    "m"
+   ],
+   "valid_kwargs": [
+    "current_gain",
+    "m",
+    "multiplier",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "CurrentControlledSwitch": {
+   "class": "CurrentControlledSwitch",
+   "doc": "This class implements a current controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "model",
+    "initial_state"
+   ],
+   "prefix": "W",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "CurrentControlledVoltageSource": {
+   "class": "CurrentControlledVoltageSource",
+   "doc": "This class implements a linear current-controlled voltage sources (CCVS).",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "transresistance"
+   ],
+   "prefix": "H",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "source",
+    "transresistance"
+   ],
+   "waveform_kwargs": []
+  },
+  "CurrentSource": {
+   "class": "CurrentSource",
+   "doc": "This class implements an independent sources for current.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "dc_value"
+   ],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_value"
+   ],
+   "waveform_kwargs": []
+  },
+  "D": {
+   "class": "Diode",
+   "doc": "This class implements a junction diode.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "device_temperature",
+    "ic",
+    "multiplier",
+    "off",
+    "pj",
+    "temperature"
+   ],
+   "pins": [
+    "cathode",
+    "anode"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "D",
+   "spice_aliases": [
+    "area",
+    "dtemp",
+    "ic",
+    "m",
+    "off",
+    "pj",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "pj",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "Diode": {
+   "class": "Diode",
+   "doc": "This class implements a junction diode.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "device_temperature",
+    "ic",
+    "multiplier",
+    "off",
+    "pj",
+    "temperature"
+   ],
+   "pins": [
+    "cathode",
+    "anode"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "D",
+   "spice_aliases": [
+    "area",
+    "dtemp",
+    "ic",
+    "m",
+    "off",
+    "pj",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "pj",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "ExponentialCurrentSource": {
+   "class": "ExponentialCurrentSource",
+   "doc": "This class implements a exponential waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "fall_delay_time",
+    "fall_time_constant",
+    "initial_value",
+    "pulsed_value",
+    "rise_delay_time",
+    "rise_time_constant"
+   ],
+   "waveform_kwargs": [
+    "initial_value",
+    "pulsed_value",
+    "rise_delay_time=0.0",
+    "rise_time_constant=None",
+    "fall_delay_time=None",
+    "fall_time_constant=None"
+   ]
+  },
+  "ExponentialVoltageSource": {
+   "class": "ExponentialVoltageSource",
+   "doc": "This class implements a exponential waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "fall_delay_time",
+    "fall_time_constant",
+    "initial_value",
+    "pulsed_value",
+    "rise_delay_time",
+    "rise_time_constant"
+   ],
+   "waveform_kwargs": [
+    "initial_value",
+    "pulsed_value",
+    "rise_delay_time=0.0",
+    "rise_time_constant=None",
+    "fall_delay_time=None",
+    "fall_time_constant=None"
+   ]
+  },
+  "F": {
+   "class": "CurrentControlledCurrentSource",
+   "doc": "This class implements a linear current-controlled current sources (CCCS).",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "multiplier"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "current_gain"
+   ],
+   "prefix": "F",
+   "spice_aliases": [
+    "m"
+   ],
+   "valid_kwargs": [
+    "current_gain",
+    "m",
+    "multiplier",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "GSSElement": {
+   "class": "GSSElement",
+   "doc": "This class implements GSS device.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [],
+   "prefix": "N",
+   "spice_aliases": [],
+   "valid_kwargs": [],
+   "waveform_kwargs": []
+  },
+  "H": {
+   "class": "CurrentControlledVoltageSource",
+   "doc": "This class implements a linear current-controlled voltage sources (CCVS).",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "transresistance"
+   ],
+   "prefix": "H",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "source",
+    "transresistance"
+   ],
+   "waveform_kwargs": []
+  },
+  "I": {
+   "class": "CurrentSource",
+   "doc": "This class implements an independent sources for current.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "dc_value"
+   ],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_value"
+   ],
+   "waveform_kwargs": []
+  },
+  "Inductor": {
+   "class": "Inductor",
+   "doc": "This class implements an inductor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "device_temperature",
+    "initial_condition",
+    "multiplier",
+    "nt",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "inductance",
+    "model"
+   ],
+   "prefix": "L",
+   "spice_aliases": [
+    "dtemp",
+    "ic",
+    "m",
+    "nt",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "inductance",
+    "initial_condition",
+    "m",
+    "model",
+    "multiplier",
+    "nt",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "J": {
+   "class": "JunctionFieldEffectTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "J",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "JFET": {
+   "class": "JunctionFieldEffectTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "J",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "JunctionFieldEffectTransistor": {
+   "class": "JunctionFieldEffectTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "J",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "K": {
+   "class": "CoupledInductor",
+   "doc": "This class implementss a coupled (mutual) inductors.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [],
+   "positional_parameters": [
+    "inductor1",
+    "inductor2",
+    "coupling_factor"
+   ],
+   "prefix": "K",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "coupling_factor",
+    "inductor1",
+    "inductor2"
+   ],
+   "waveform_kwargs": []
+  },
+  "L": {
+   "class": "Inductor",
+   "doc": "This class implements an inductor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "device_temperature",
+    "initial_condition",
+    "multiplier",
+    "nt",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "inductance",
+    "model"
+   ],
+   "prefix": "L",
+   "spice_aliases": [
+    "dtemp",
+    "ic",
+    "m",
+    "nt",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "inductance",
+    "initial_condition",
+    "m",
+    "model",
+    "multiplier",
+    "nt",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "LosslessTransmissionLine": {
+   "class": "LosslessTransmissionLine",
+   "doc": "This class implements a lossless transmission line.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "frequency",
+    "impedance",
+    "normalized_length",
+    "time_delay"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "T",
+   "spice_aliases": [
+    "F",
+    "NL",
+    "TD",
+    "Z0"
+   ],
+   "valid_kwargs": [
+    "F",
+    "NL",
+    "TD",
+    "Z0",
+    "frequency",
+    "impedance",
+    "normalized_length",
+    "time_delay"
+   ],
+   "waveform_kwargs": []
+  },
+  "LossyTransmission": {
+   "class": "LossyTransmission",
+   "doc": "This class implements lossy transmission lines.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "O",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "M": {
+   "class": "Mosfet",
+   "doc": "This class implements a Metal Oxide Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "length",
+    "multiplier",
+    "nfin",
+    "off",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temperature",
+    "width"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source",
+    "bulk"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "M",
+   "spice_aliases": [
+    "ad",
+    "as",
+    "ic",
+    "l",
+    "m",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "temp",
+    "w"
+   ],
+   "valid_kwargs": [
+    "ad",
+    "as",
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "l",
+    "length",
+    "m",
+    "model",
+    "multiplier",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temp",
+    "temperature",
+    "w",
+    "width"
+   ],
+   "waveform_kwargs": []
+  },
+  "MESFET": {
+   "class": "Mesfet",
+   "doc": "This class implements a Metal Semiconductor Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Z",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off"
+   ],
+   "waveform_kwargs": []
+  },
+  "MOSFET": {
+   "class": "Mosfet",
+   "doc": "This class implements a Metal Oxide Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "length",
+    "multiplier",
+    "nfin",
+    "off",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temperature",
+    "width"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source",
+    "bulk"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "M",
+   "spice_aliases": [
+    "ad",
+    "as",
+    "ic",
+    "l",
+    "m",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "temp",
+    "w"
+   ],
+   "valid_kwargs": [
+    "ad",
+    "as",
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "l",
+    "length",
+    "m",
+    "model",
+    "multiplier",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temp",
+    "temperature",
+    "w",
+    "width"
+   ],
+   "waveform_kwargs": []
+  },
+  "Mesfet": {
+   "class": "Mesfet",
+   "doc": "This class implements a Metal Semiconductor Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Z",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off"
+   ],
+   "waveform_kwargs": []
+  },
+  "Mosfet": {
+   "class": "Mosfet",
+   "doc": "This class implements a Metal Oxide Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "length",
+    "multiplier",
+    "nfin",
+    "off",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temperature",
+    "width"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source",
+    "bulk"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "M",
+   "spice_aliases": [
+    "ad",
+    "as",
+    "ic",
+    "l",
+    "m",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "temp",
+    "w"
+   ],
+   "valid_kwargs": [
+    "ad",
+    "as",
+    "drain_area",
+    "drain_number_square",
+    "drain_perimeter",
+    "ic",
+    "l",
+    "length",
+    "m",
+    "model",
+    "multiplier",
+    "nfin",
+    "nrd",
+    "nrs",
+    "off",
+    "pd",
+    "ps",
+    "source_area",
+    "source_number_square",
+    "source_perimeter",
+    "temp",
+    "temperature",
+    "w",
+    "width"
+   ],
+   "waveform_kwargs": []
+  },
+  "N": {
+   "class": "GSSElement",
+   "doc": "This class implements GSS device.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [],
+   "prefix": "N",
+   "spice_aliases": [],
+   "valid_kwargs": [],
+   "waveform_kwargs": []
+  },
+  "NonLinearCurrentSource": {
+   "class": "NonLinearCurrentSource",
+   "doc": "This class implements a non-linear current sources.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "transconductance"
+   ],
+   "prefix": "G",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "transconductance"
+   ],
+   "waveform_kwargs": []
+  },
+  "NonLinearVoltageSource": {
+   "class": "NonLinearVoltageSource",
+   "doc": "This class implements a non-linear voltage source.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "E",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "expression",
+    "table"
+   ],
+   "waveform_kwargs": []
+  },
+  "O": {
+   "class": "LossyTransmission",
+   "doc": "This class implements lossy transmission lines.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "O",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "P": {
+   "class": "CoupledMulticonductorLine",
+   "doc": "This class implements coupled multiconductor lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length"
+   ],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "P",
+   "spice_aliases": [
+    "len"
+   ],
+   "valid_kwargs": [
+    "len",
+    "length",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "PieceWiseLinearCurrentSource": {
+   "class": "PieceWiseLinearCurrentSource",
+   "doc": "This class implements a piece wise linear waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc",
+    "delay_time",
+    "repeat_time",
+    "values"
+   ],
+   "waveform_kwargs": [
+    "values",
+    "repeat_time=None",
+    "delay_time=None",
+    "dc=None"
+   ]
+  },
+  "PieceWiseLinearVoltageSource": {
+   "class": "PieceWiseLinearVoltageSource",
+   "doc": "This class implements a piece wise linear waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc",
+    "delay_time",
+    "repeat_time",
+    "values"
+   ],
+   "waveform_kwargs": [
+    "values",
+    "repeat_time=None",
+    "delay_time=None",
+    "dc=None"
+   ]
+  },
+  "PulseCurrentSource": {
+   "class": "PulseCurrentSource",
+   "doc": "This class implements a pulse waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_offset",
+    "delay_time",
+    "fall_time",
+    "initial_value",
+    "period",
+    "phase",
+    "pulse_width",
+    "pulsed_value",
+    "rise_time"
+   ],
+   "waveform_kwargs": [
+    "initial_value",
+    "pulsed_value",
+    "pulse_width",
+    "period",
+    "delay_time=0",
+    "rise_time=0",
+    "fall_time=0",
+    "phase=None",
+    "dc_offset=0"
+   ]
+  },
+  "PulseVoltageSource": {
+   "class": "PulseVoltageSource",
+   "doc": "This class implements a pulse waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_offset",
+    "delay_time",
+    "fall_time",
+    "initial_value",
+    "period",
+    "phase",
+    "pulse_width",
+    "pulsed_value",
+    "rise_time"
+   ],
+   "waveform_kwargs": [
+    "initial_value",
+    "pulsed_value",
+    "pulse_width",
+    "period",
+    "delay_time=0",
+    "rise_time=0",
+    "fall_time=0",
+    "phase=None",
+    "dc_offset=0"
+   ]
+  },
+  "Q": {
+   "class": "BipolarJunctionTransistor",
+   "doc": "This class implements a bipolar junction transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "ic",
+    "multiplier",
+    "off",
+    "temperature"
+   ],
+   "pins": [
+    "collector",
+    "base",
+    "emitter",
+    "substrate"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Q",
+   "spice_aliases": [
+    "area",
+    "areab",
+    "areac",
+    "dtemp",
+    "ic",
+    "m",
+    "off",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "area",
+    "areab",
+    "areac",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "R": {
+   "class": "Resistor",
+   "doc": "This class implements a resistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "ac",
+    "device_temperature",
+    "multiplier",
+    "noisy",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "resistance"
+   ],
+   "prefix": "R",
+   "spice_aliases": [
+    "ac",
+    "dtemp",
+    "m",
+    "noisy",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "ac",
+    "device_temperature",
+    "dtemp",
+    "m",
+    "multiplier",
+    "noisy",
+    "resistance",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "RandomCurrentSource": {
+   "class": "RandomCurrentSource",
+   "doc": "This class implements a random waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "duration",
+    "parameter1",
+    "parameter2",
+    "random_type",
+    "time_delay"
+   ],
+   "waveform_kwargs": [
+    "random_type",
+    "duration=0",
+    "time_delay=0",
+    "parameter1=1",
+    "parameter2=0"
+   ]
+  },
+  "RandomVoltageSource": {
+   "class": "RandomVoltageSource",
+   "doc": "This class implements a random waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "duration",
+    "parameter1",
+    "parameter2",
+    "random_type",
+    "time_delay"
+   ],
+   "waveform_kwargs": [
+    "random_type",
+    "duration=0",
+    "time_delay=0",
+    "parameter1=1",
+    "parameter2=0"
+   ]
+  },
+  "Resistor": {
+   "class": "Resistor",
+   "doc": "This class implements a resistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "ac",
+    "device_temperature",
+    "multiplier",
+    "noisy",
+    "scale",
+    "temperature"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "resistance"
+   ],
+   "prefix": "R",
+   "spice_aliases": [
+    "ac",
+    "dtemp",
+    "m",
+    "noisy",
+    "scale",
+    "temp"
+   ],
+   "valid_kwargs": [
+    "ac",
+    "device_temperature",
+    "dtemp",
+    "m",
+    "multiplier",
+    "noisy",
+    "resistance",
+    "scale",
+    "temp",
+    "temperature"
+   ],
+   "waveform_kwargs": []
+  },
+  "S": {
+   "class": "VoltageControlledSwitch",
+   "doc": "This class implements a voltage controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model",
+    "initial_state"
+   ],
+   "prefix": "S",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "SemiconductorCapacitor": {
+   "class": "SemiconductorCapacitor",
+   "doc": "This class implements a semiconductor capacitor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "device_temperature",
+    "initial_condition",
+    "length",
+    "multiplier",
+    "scale",
+    "temperature",
+    "width"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "capacitance",
+    "model"
+   ],
+   "prefix": "C",
+   "spice_aliases": [
+    "dtemp",
+    "ic",
+    "l",
+    "m",
+    "scale",
+    "temp",
+    "w"
+   ],
+   "valid_kwargs": [
+    "capacitance",
+    "device_temperature",
+    "dtemp",
+    "ic",
+    "initial_condition",
+    "l",
+    "length",
+    "m",
+    "model",
+    "multiplier",
+    "scale",
+    "temp",
+    "temperature",
+    "w",
+    "width"
+   ],
+   "waveform_kwargs": []
+  },
+  "SemiconductorResistor": {
+   "class": "SemiconductorResistor",
+   "doc": "This class implements a Semiconductor resistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "ac",
+    "device_temperature",
+    "length",
+    "multiplier",
+    "noisy",
+    "scale",
+    "temperature",
+    "width"
+   ],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "resistance",
+    "model"
+   ],
+   "prefix": "R",
+   "spice_aliases": [
+    "ac",
+    "dtemp",
+    "l",
+    "m",
+    "noisy",
+    "scale",
+    "temp",
+    "w"
+   ],
+   "valid_kwargs": [
+    "ac",
+    "device_temperature",
+    "dtemp",
+    "l",
+    "length",
+    "m",
+    "model",
+    "multiplier",
+    "noisy",
+    "resistance",
+    "scale",
+    "temp",
+    "temperature",
+    "w",
+    "width"
+   ],
+   "waveform_kwargs": []
+  },
+  "SingleFrequencyFMCurrentSource": {
+   "class": "SingleFrequencyFMCurrentSource",
+   "doc": "This class implements a single frequency FM waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "amplitude",
+    "carrier_frequency",
+    "modulation_index",
+    "offset",
+    "signal_frequency"
+   ],
+   "waveform_kwargs": [
+    "offset",
+    "amplitude",
+    "carrier_frequency",
+    "modulation_index",
+    "signal_frequency"
+   ]
+  },
+  "SingleFrequencyFMVoltageSource": {
+   "class": "SingleFrequencyFMVoltageSource",
+   "doc": "This class implements a single frequency FM waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "amplitude",
+    "carrier_frequency",
+    "modulation_index",
+    "offset",
+    "signal_frequency"
+   ],
+   "waveform_kwargs": [
+    "offset",
+    "amplitude",
+    "carrier_frequency",
+    "modulation_index",
+    "signal_frequency"
+   ]
+  },
+  "SingleLossyTransmissionLine": {
+   "class": "SingleLossyTransmissionLine",
+   "doc": "This class implements single lossy transmission lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Y",
+   "spice_aliases": [
+    "len"
+   ],
+   "valid_kwargs": [
+    "len",
+    "length",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "SinusoidalCurrentSource": {
+   "class": "SinusoidalCurrentSource",
+   "doc": "This class implements a sinusoidal waveform current source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "I",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "ac_magnitude",
+    "amplitude",
+    "damping_factor",
+    "dc_offset",
+    "delay",
+    "frequency",
+    "offset"
+   ],
+   "waveform_kwargs": [
+    "dc_offset=0",
+    "ac_magnitude=1",
+    "offset=0",
+    "amplitude=1",
+    "frequency=50",
+    "delay=0",
+    "damping_factor=0"
+   ]
+  },
+  "SinusoidalVoltageSource": {
+   "class": "SinusoidalVoltageSource",
+   "doc": "This class implements a sinusoidal waveform voltage source.",
+   "module": "HighLevelElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "ac_magnitude",
+    "amplitude",
+    "damping_factor",
+    "dc_offset",
+    "delay",
+    "frequency",
+    "offset"
+   ],
+   "waveform_kwargs": [
+    "dc_offset=0",
+    "ac_magnitude=1",
+    "offset=0",
+    "amplitude=1",
+    "frequency=50",
+    "delay=0",
+    "damping_factor=0"
+   ]
+  },
+  "SubCircuitElement": {
+   "class": "SubCircuitElement",
+   "doc": "This class implements a sub-circuit.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "subcircuit_name"
+   ],
+   "prefix": "X",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "subcircuit_name"
+   ],
+   "waveform_kwargs": []
+  },
+  "TransmissionLine": {
+   "class": "LosslessTransmissionLine",
+   "doc": "This class implements a lossless transmission line.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "frequency",
+    "impedance",
+    "normalized_length",
+    "time_delay"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [],
+   "prefix": "T",
+   "spice_aliases": [
+    "F",
+    "NL",
+    "TD",
+    "Z0"
+   ],
+   "valid_kwargs": [
+    "F",
+    "NL",
+    "TD",
+    "Z0",
+    "frequency",
+    "impedance",
+    "normalized_length",
+    "time_delay"
+   ],
+   "waveform_kwargs": []
+  },
+  "U": {
+   "class": "UniformDistributedRCLine",
+   "doc": "This class implements uniform distributed RC lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length",
+    "number_of_lumps"
+   ],
+   "pins": [
+    "output",
+    "input",
+    "capacitance_node"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "U",
+   "spice_aliases": [
+    "l",
+    "n"
+   ],
+   "valid_kwargs": [
+    "l",
+    "length",
+    "model",
+    "n",
+    "number_of_lumps"
+   ],
+   "waveform_kwargs": []
+  },
+  "UniformDistributedRCLine": {
+   "class": "UniformDistributedRCLine",
+   "doc": "This class implements uniform distributed RC lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length",
+    "number_of_lumps"
+   ],
+   "pins": [
+    "output",
+    "input",
+    "capacitance_node"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "U",
+   "spice_aliases": [
+    "l",
+    "n"
+   ],
+   "valid_kwargs": [
+    "l",
+    "length",
+    "model",
+    "n",
+    "number_of_lumps"
+   ],
+   "waveform_kwargs": []
+  },
+  "V": {
+   "class": "VoltageSource",
+   "doc": "This class implements an independent sources for voltage.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "dc_value"
+   ],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_value"
+   ],
+   "waveform_kwargs": []
+  },
+  "VCCS": {
+   "class": "VoltageControlledCurrentSource",
+   "doc": "This class implements a linear voltage-controlled current sources (VCCS).",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "multiplier"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "transconductance"
+   ],
+   "prefix": "G",
+   "spice_aliases": [
+    "m"
+   ],
+   "valid_kwargs": [
+    "m",
+    "multiplier",
+    "transconductance"
+   ],
+   "waveform_kwargs": []
+  },
+  "VCS": {
+   "class": "VoltageControlledSwitch",
+   "doc": "This class implements a voltage controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model",
+    "initial_state"
+   ],
+   "prefix": "S",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "VCVS": {
+   "class": "VoltageControlledVoltageSource",
+   "doc": "This class implements a linear voltage-controlled voltage sources (VCVS).",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "voltage_gain"
+   ],
+   "prefix": "E",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "voltage_gain"
+   ],
+   "waveform_kwargs": []
+  },
+  "VoltageControlledCurrentSource": {
+   "class": "VoltageControlledCurrentSource",
+   "doc": "This class implements a linear voltage-controlled current sources (VCCS).",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "multiplier"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "transconductance"
+   ],
+   "prefix": "G",
+   "spice_aliases": [
+    "m"
+   ],
+   "valid_kwargs": [
+    "m",
+    "multiplier",
+    "transconductance"
+   ],
+   "waveform_kwargs": []
+  },
+  "VoltageControlledSwitch": {
+   "class": "VoltageControlledSwitch",
+   "doc": "This class implements a voltage controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model",
+    "initial_state"
+   ],
+   "prefix": "S",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "VoltageControlledVoltageSource": {
+   "class": "VoltageControlledVoltageSource",
+   "doc": "This class implements a linear voltage-controlled voltage sources (VCVS).",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "voltage_gain"
+   ],
+   "prefix": "E",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "voltage_gain"
+   ],
+   "waveform_kwargs": []
+  },
+  "VoltageSource": {
+   "class": "VoltageSource",
+   "doc": "This class implements an independent sources for voltage.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "dc_value"
+   ],
+   "prefix": "V",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "dc_value"
+   ],
+   "waveform_kwargs": []
+  },
+  "W": {
+   "class": "CurrentControlledSwitch",
+   "doc": "This class implements a current controlled switch.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "plus",
+    "minus"
+   ],
+   "positional_parameters": [
+    "source",
+    "model",
+    "initial_state"
+   ],
+   "prefix": "W",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "initial_state",
+    "model",
+    "source"
+   ],
+   "waveform_kwargs": []
+  },
+  "X": {
+   "class": "SubCircuitElement",
+   "doc": "This class implements a sub-circuit.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "subcircuit_name"
+   ],
+   "prefix": "X",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "subcircuit_name"
+   ],
+   "waveform_kwargs": []
+  },
+  "XSpiceElement": {
+   "class": "XSpiceElement",
+   "doc": "This class implements a sub-circuit.",
+   "module": "BasicElement",
+   "optional_parameters": [],
+   "pins": [
+    "*"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "A",
+   "spice_aliases": [],
+   "valid_kwargs": [
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "Y": {
+   "class": "SingleLossyTransmissionLine",
+   "doc": "This class implements single lossy transmission lines.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "length"
+   ],
+   "pins": [
+    "output_plus",
+    "output_minus",
+    "input_plus",
+    "input_minus"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Y",
+   "spice_aliases": [
+    "len"
+   ],
+   "valid_kwargs": [
+    "len",
+    "length",
+    "model"
+   ],
+   "waveform_kwargs": []
+  },
+  "Z": {
+   "class": "Mesfet",
+   "doc": "This class implements a Metal Semiconductor Field Effect Transistor.",
+   "module": "BasicElement",
+   "optional_parameters": [
+    "area",
+    "ic",
+    "multiplier",
+    "off"
+   ],
+   "pins": [
+    "drain",
+    "gate",
+    "source"
+   ],
+   "positional_parameters": [
+    "model"
+   ],
+   "prefix": "Z",
+   "spice_aliases": [
+    "area",
+    "ic",
+    "m",
+    "off"
+   ],
+   "valid_kwargs": [
+    "area",
+    "ic",
+    "m",
+    "model",
+    "multiplier",
+    "off"
+   ],
+   "waveform_kwargs": []
+  },
+  "str": {
+   "class": "Circuit",
+   "doc": "This class implements a cicuit netlist.",
+   "module": "Netlist",
+   "optional_parameters": [],
+   "pins": [],
+   "positional_parameters": [],
+   "prefix": null,
+   "spice_aliases": [],
+   "valid_kwargs": [],
+   "waveform_kwargs": []
+  }
+ },
+ "netlist_methods": {
+  "copy_to": {
+   "doc": "",
+   "signature": "(netlist)"
+  },
+  "element": {
+   "doc": "",
+   "signature": "(name)"
+  },
+  "include": {
+   "doc": "Include a file.",
+   "signature": "(path)"
+  },
+  "lib": {
+   "doc": "Load a library.",
+   "signature": "(name, section=None)"
+  },
+  "model": {
+   "doc": "Add a model.",
+   "signature": "(name, modele_type, **parameters)"
+  },
+  "node": {
+   "doc": "",
+   "signature": "(name)"
+  },
+  "parameter": {
+   "doc": "Set a parameter.",
+   "signature": "(name, expression)"
+  },
+  "simulator": {
+   "doc": "",
+   "signature": "(*args, **kwargs)"
+  },
+  "str": {
+   "doc": "Return the formatted desk.",
+   "signature": "(simulator=None)"
+  },
+  "subcircuit": {
+   "doc": "Add a sub-circuit.",
+   "signature": "(subcircuit)"
+  }
+ },
+ "pyspice_version": "1.5",
+ "simulator_attributes": [
+  "DEFAULT_SIMULATOR",
+  "SIMULATOR",
+  "ac",
+  "ac_sensitivity",
+  "analysis_iter",
+  "circuit",
+  "dc",
+  "dc_sensitivity",
+  "distortion",
+  "factory",
+  "initial_condition",
+  "measure",
+  "ngspice",
+  "node_set",
+  "noise",
+  "nominal_temperature",
+  "operating_point",
+  "options",
+  "polezero",
+  "reset_analysis",
+  "save",
+  "save_currents",
+  "save_internal_parameters",
+  "str_options",
+  "temperature",
+  "tf",
+  "transfer_function",
+  "transient"
+ ],
+ "simulator_methods": {
+  "__init__": {
+   "doc": "circuit.simulator(temperature=25, nominal_temperature=25) creates it",
+   "signature": "(circuit, **kwargs)"
+  },
+  "ac": {
+   "doc": "Perform a small-signal AC analysis of the circuit where all non-linear devices are linearized",
+   "signature": "(variation, number_of_points, start_frequency, stop_frequency)"
+  },
+  "ac_sensitivity": {
+   "doc": "Compute the sensitivity of the AC values of a node voltage or voltage-source branch",
+   "signature": "(output_variable, variation, number_of_points, start_frequency, stop_frequency)"
+  },
+  "dc": {
+   "doc": "Compute the DC transfer fonction of the circuit with capacitors open and inductors shorted.",
+   "signature": "(**kwargs)"
+  },
+  "dc_sensitivity": {
+   "doc": "Compute the sensitivity of the DC operating point of a node voltage or voltage-source",
+   "signature": "(output_variable)"
+  },
+  "distortion": {
+   "doc": "Perform a distortion analysis of the circuit.",
+   "signature": "(variation, points, start_frequency, stop_frequency, f2overf1=None)"
+  },
+  "initial_condition": {
+   "doc": "Set initial condition for voltage nodes.",
+   "signature": "(**kwargs)"
+  },
+  "measure": {
+   "doc": "Add a measure in the circuit.",
+   "signature": "(analysis_type, name, *args)"
+  },
+  "node_set": {
+   "doc": "Specify initial node voltage guesses.",
+   "signature": "(**kwargs)"
+  },
+  "noise": {
+   "doc": "Perform a Pole-Zero analysis of the circuit.",
+   "signature": "(output_node, ref_node, src, variation, points, start_frequency, stop_frequency, points_per_summary=None)"
+  },
+  "operating_point": {
+   "doc": "Compute the operating point of the circuit with capacitors open and inductors shorted.",
+   "signature": "()"
+  },
+  "options": {
+   "doc": "",
+   "signature": "(*args, **kwargs)"
+  },
+  "polezero": {
+   "doc": "Perform a Pole-Zero analysis of the circuit.",
+   "signature": "(node1, node2, node3, node4, tf_type, pz_type)"
+  },
+  "save": {
+   "doc": "Set the list of saved vectors.",
+   "signature": "(*args)"
+  },
+  "tf": {
+   "doc": "The python arguments to this function should be two strings, outvar and insrc.",
+   "signature": "(*args, **kwargs)"
+  },
+  "transient": {
+   "doc": "Perform a transient analysis of the circuit.",
+   "signature": "(step_time, end_time, start_time=0, max_time=None, use_initial_condition=False)"
+  }
+ }
+}

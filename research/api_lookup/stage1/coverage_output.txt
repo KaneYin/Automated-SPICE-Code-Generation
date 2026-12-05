@@ -1,0 +1,12 @@
+PYTHON_API-layer failing generations: 498
+  origin=checker       card=CONTRACT  150
+  origin=lint          card=API       127
+  origin=lint          card=NONE      110
+  origin=model         card=API       29
+  origin=model         card=NONE      82
+coverage[checker]: 150/150 = 100.0%
+coverage[model]: 29/111 = 26.1%
+coverage[lint]: 127/237 = 53.6%
+coverage[traceback rows]: 179/261 = 68.6%
+top targets: [('attribute:IC', 50), ('BandStop.py:9', 45), ('LowPass.py:9', 23), ('HighPass.py:9', 21), ('Mixer.py:7', 20), ('BandPass.py:9', 19), ('Subtractor.py:37', 19), ('attribute:wire', 16), ('attribute:connect', 15), ('kwarg:ac', 5), ('signature:Netlist.model', 4), ('args:MOSFET', 4)]
+uncovered: [(('lint', 'DUPLICATE_ELEMENT'), 43), (('model', 'UNIT_NAME'), 41), (('model', 'PYTHON_ERROR'), 40), (('lint', 'PYTHON_ERROR'), 35), (('lint', 'UNIT_NAME'), 32), (('model', 'DUPLICATE_ELEMENT'), 1)]
