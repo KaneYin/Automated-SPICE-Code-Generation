@@ -3110,8 +3110,11 @@ whose feedback is the fallback's `Unknown argument ac_value=1` were re-evaluated
 four filter checkers whose fallback line is valid PySpice (`circuit.V('in', 'Vin', circuit.gnd,
 'dc 0 ac 1')`), nothing else changed. With the pinned checkers 0/102 pass; with the fixed fallback
 **68/102 pass** (DeepSeek-V4-Flash 65/91, qwen3.5-9B 3/11). So most DeepSeek "failures" on the
-filter tasks that reach this line are correct filters rejected by a checker bug, and DeepSeek pass
-rates on tasks 10-13 are understated in every mode. The pinned upstream is unchanged; this is a
+filter tasks that reach this line are correct filters rejected by a checker bug. First answers rarely
+reach it: re-scoring all 479 saved DeepSeek first answers on tasks 10-13 (25 runs; exact, since the first
+request is identical across modes) gives 74 passes with the pinned checker and 85 with the valid fallback
+(task 13: 13 to 23; tasks 10-12 change by at most 1), and none the other way
+(`research/api_lookup/stage1/first_answer_rescore.py`). The fallback is mostly reached during repairs. The pinned upstream is unchanged; this is a
 benchmark-validity note.
 
 ## Stage 3 (H3): does the lookup close DeepSeek's gap on the filter tasks? Runs 059–064
