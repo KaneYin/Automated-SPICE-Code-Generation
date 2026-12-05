@@ -20,3 +20,11 @@
 - Stage 2 protocol locked (`2acfe02`): 40 CONTRACT + 40 API items, DeepSeek primary (4 samples), qwen3.5:9b local secondary. Evaluation pipeline sanity-checked: replaying the original failing answers reproduces their failures; known passing code passes.
 - Exploratory check of saved DeepSeek runs (tasks 10-13): after hitting the crashing filter fallback, full_history recovered 13/45 trials, structured_state 1/46. Locked as H3 (`bef5848`) before seeing Stage 2 results: full runs, tasks 10-13 x 10 plus the other ten hard tasks x 5, three arms.
 - Launched: Stage 2 DeepSeek (tag ds), Stage 2 qwen local (tag qwen, CONTRACT set), Stage 3 sweep. Balance before Stage 3: $1.04.
+
+## 2026-12-05 Results and second outer loop
+
+- Stage 2 DeepSeek (`29f9931`): H2 supported (+53.7 pp cleared), H2b not supported on cleared but snippet beats location on passed (+26.3 pp), H1 not supported (ceiling).
+- Exploratory benchmark check: 68/102 saved fallback-hit answers pass with a valid fallback line (DeepSeek 65/91).
+- Stage 3 (`86167f7`): H3 supported, tasks 10-13: lookup 60%, state 25%, full history 60%.
+- Reflection: the effect is retrieval of hidden testbench code; API docs add nothing once the symbol is named. Two loose ends before concluding: the copying side effect (35/160 replies copied `ac_value=1`) and a second model. H2c locked (`81815c4`) on 40 held-out items; qwen API replication added by addendum (`bb68e1f`) because local Ollama is ~4 min per request.
+- Report: `to_human/report.html` (`64ee1b1`).

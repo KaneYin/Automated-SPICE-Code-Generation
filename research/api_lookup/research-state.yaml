@@ -27,30 +27,45 @@ literature:
 
 hypotheses:
   - id: H0
-    statement: "Deterministic lookup (traceback frame grep + AST + difflib over an introspected PySpice index) resolves >=90% of PYTHON_API-layer failures that carry a traceback or lint finding to a specific card, without embeddings."
-    status: active
-    priority: high
+    statement: "Deterministic lookup resolves >=90% of PYTHON_API-layer failures with a traceback or lint finding, without embeddings."
+    status: refuted-as-worded
+    result: "68.6% of traceback rows; 150/150 checker-raised; uncovered rows are outside what API docs could answer (generic Python, units, duplicates)."
   - id: H1
-    statement: "For PySpice API errors raised in the model's own code, adding an introspected API card (valid kwargs / signature / closest names) to the structured state raises the rate at which the next attempt clears the PYTHON_API layer."
-    status: pending
-    priority: medium
+    statement: "API card raises next-attempt clearing for PySpice API errors."
+    status: refuted
+    result: "Stage 2 DeepSeek: -1.3 pp [-6.9, +4.4]; ceiling 94% cleared without a card."
   - id: H2
-    statement: "For errors raised inside checker code the harness appends (hidden testbench contract), showing the grepped checker snippet raises the rate at which the next attempt clears the error, beyond just saying the failing line is in the testbench."
-    status: pending
-    priority: high
-    motivation: "Stage-1 data: 144/253 PYTHON_ERROR repairs are raised in checker code (102 are the filter checker's own invalid ac_value=1 call); structured_state trimming drops that frame."
+    statement: "Checker-contract card raises next-attempt clearing for checker-raised errors."
+    status: supported
+    result: "Stage 2 DeepSeek: +53.7 pp [+42.5, +65.0] cleared; +49.4 pp passed."
+  - id: H2b
+    statement: "The grepped snippet beats a location-only sentence (cleared)."
+    status: refuted-on-primary
+    result: "+3.1 pp [-10.0, +15.6] cleared; secondary passed +26.3 pp [+13.1, +39.4]."
+  - id: H3
+    statement: "In full DeepSeek runs on tasks 10-13, structured_lookup beats structured_state."
+    status: supported
+    result: "60% vs 25%, +35.0 pp [+15.0, +52.5]; level with full history (60%)."
+  - id: H2c
+    statement: "Card v2 (says the checker line is itself invalid) raises passes on held-out filter items vs v1."
+    status: active
+  - id: H2-qwen
+    statement: "H2 replicates for qwen3.5-9B (OpenRouter, same weights)."
+    status: active
 
 experiments:
-  proxy_metric: "single-step repair: share of replayed repairs whose next attempt passes the PYTHON_API layer (rank>=2) or passes; secondary: full pass"
-  baseline_value: null
-  best_value: null
-  total_runs: 0  # Stage 2 (ds, qwen) and Stage 3 (H3) running as of 2026-12-05
-  trajectory: []
+  proxy_metric: "single-step repair cleared / passed (replay); attempt pass rate (full runs)"
+  total_runs: "Stage 2 DeepSeek 800 replies; Stage 3 Runs 059-064 (180 attempts); Stage 2c running; qwen running"
+  trajectory:
+    - {run_id: stage2-ds, hypothesis: H2, metric: "cleared", baseline: 0.169, value: 0.706}
+    - {run_id: stage2-ds, hypothesis: H1, metric: "cleared", baseline: 0.938, value: 0.925}
+    - {run_id: runs-059-064, hypothesis: H3, metric: "pass, tasks 10-13", baseline: 0.25, value: 0.60}
+    - {run_id: checker-fix, hypothesis: exploratory, metric: "fallback-hit answers passing with a valid fallback", value: "68/102"}
 
 outer_loop:
-  cycle: 1
+  cycle: 2
   last_direction: deepen
-  last_reflection: "Early data pivot: biggest retrieval target is the checker contract, not API docs. Keep API card as H1 (smaller N), make contract lookup H2 primary."
+  last_reflection: "Contract retrieval is the effect; API docs are not. Deepen: fix the copying side effect (H2c, held-out), replicate on a second model, then conclude."
 
 workspace:
   findings: "research/api_lookup/findings.md"
