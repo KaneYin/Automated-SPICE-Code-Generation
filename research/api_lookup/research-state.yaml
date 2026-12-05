@@ -5,7 +5,7 @@ project:
     embeddings, no extra model calls) turn PYTHON_API-layer repair failures in
     AnalogCoder-Pro into successful single-step repairs more often than the current
     structured repair state?
-  status: active
+  status: concluded
   started: "2026-12-04"
   domain: "LLM code repair / context engineering for analog circuit generation"
   branch: "research/api-doc-lookup"
@@ -48,10 +48,12 @@ hypotheses:
     result: "60% vs 25%, +35.0 pp [+15.0, +52.5]; level with full history (60%)."
   - id: H2c
     statement: "Card v2 (says the checker line is itself invalid) raises passes on held-out filter items vs v1."
-    status: active
+    status: refuted
+    result: "+5.0 pp [-4.0, +15.0]; copying 21/100 -> 0/100. H2 out of sample: +68.8 pp cleared [+60.0, +76.9]."
   - id: H2-qwen
     statement: "H2 replicates for qwen3.5-9B (OpenRouter, same weights)."
-    status: active
+    status: supported
+    result: "+22.5 pp cleared [+7.5, +36.2]; +17.5 pp passed [+2.5, +32.5]. Local Ollama stopped at 45 replies (inconclusive)."
 
 experiments:
   proxy_metric: "single-step repair cleared / passed (replay); attempt pass rate (full runs)"
@@ -63,9 +65,9 @@ experiments:
     - {run_id: checker-fix, hypothesis: exploratory, metric: "fallback-hit answers passing with a valid fallback", value: "68/102"}
 
 outer_loop:
-  cycle: 2
-  last_direction: deepen
-  last_reflection: "Contract retrieval is the effect; API docs are not. Deepen: fix the copying side effect (H2c, held-out), replicate on a second model, then conclude."
+  cycle: 3
+  last_direction: conclude
+  last_reflection: "Concluded: contract retrieval by grep is the effect (replicated out of sample and on a second model); API docs add nothing; v2 removes copying without raising passes. Written up as paper Section 5.10."
 
 workspace:
   findings: "research/api_lookup/findings.md"

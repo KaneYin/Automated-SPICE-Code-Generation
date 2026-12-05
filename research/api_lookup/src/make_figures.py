@@ -154,6 +154,23 @@ def stage2c(tag="h2c"):
     plt.close(fig)
 
 
+def qwen(tag="qwenapi"):
+    path = DATA / f"stage2_results_{tag}.jsonl"
+    records = [json.loads(line) for line in path.open()]
+    arms = ["structured_state", "structured_locate", "structured_lookup"]
+    groups = ["cleared the error", "passed the checker"]
+    values, cis = {}, {}
+    for g, outcome in zip(groups, ("cleared", "passed")):
+        for arm in arms:
+            rates = per_item_rates(records, "CONTRACT", arm, outcome)
+            values[(g, arm)] = statistics.mean(rates)
+            cis[(g, arm)] = item_bootstrap(rates)
+    fig, ax = plt.subplots(figsize=(6.0, 3.2))
+    bars(ax, groups, arms, values, cis, "share of replies")
+    fig.savefig(OUT / "fig5_stage2_qwen.png")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     style()
@@ -161,6 +178,7 @@ def main():
     stage2()
     stage3()
     stage2c()
+    qwen()
     print("figures ->", OUT)
 
 

@@ -1,6 +1,6 @@
 # Findings: harness-side lookup for repair feedback
 
-*Updated 2026-12-05. Read this first each session.*
+*Final, 2026-12-05. Status: concluded.*
 
 ## Current understanding
 
@@ -11,7 +11,9 @@
    - Stage 3 full runs (DeepSeek, tasks 10-13 × 10): structured_state 25% → structured_lookup 60% (+35.0 pp [+15.0, +52.5]), level with full history (60%), with 18% fewer input tokens per attempt than full history. Over 14 hard tasks: 35.6% → 51.1% vs full history 55.6% (gap −4.4 pp [−15.6, +6.7]).
 4. **The snippet matters beyond the location.** Saying only "the failing line is in the testbench" clears the error as often (H2b on cleared: +3.1 pp, CI includes 0) but passes far less (29.4% vs 55.6%; +26.3 pp [+13.1, +39.4]). Without the snippet the model renames something to contain "vin" and leaves a floating `vin` node; the snippet shows the input *source* must carry the name.
 5. **This explains most of DeepSeek's structured-state drop** on the filter tasks, the open question in the paper (Section 5.8). The structured state's traceback trimming hid the checker line, and its PYTHON_API instruction ("keep the topology, fix the statement") pointed at a statement the model never wrote. Full history kept the frame.
-6. **Benchmark validity.** The filter checkers' fallback is invalid PySpice and always crashes. Re-evaluating 102 saved fallback-hit answers with a valid fallback: 68 pass (DeepSeek 65/91). DeepSeek's filter-task pass rates are understated in every mode.
+6. **Benchmark validity.** The filter checkers' fallback is invalid PySpice and always crashes. Re-evaluating 102 saved fallback-hit answers with a valid fallback: 68 pass (DeepSeek 65/91). First answers rarely reach it (479 DeepSeek first answers: 74 to 85 passes), so the bug mainly penalizes repairs.
+7. **Replication.** Out of sample (40 held-out items) the card's effect is +68.8 pp cleared [+60.0, +76.9] for DeepSeek. On qwen3.5-9B (OpenRouter, same weights) it is +22.5 pp cleared [+7.5, +36.2], +17.5 pp passed [+2.5, +32.5].
+8. **Card v2** (says the checker line is itself invalid) removes the copying (21/100 to 0/100) but does not raise passes (+5.0 pp [−4.0, +15.0]); stopped copies mostly fail the same condition again.
 
 ## Patterns and insights
 
@@ -28,8 +30,9 @@
 - Count requests from the design (items × arms × samples) before writing a protocol (Stage 2 protocol said 560; it was 800).
 - DeepSeek replay costs ~$0.0002 per request; full 3-arm H3 cost $0.12.
 
-## Open questions
+## Open questions (for future work)
 
-- H2c: does telling the model that the checker line itself is invalid PySpice stop the copying and raise passes? (held-out items)
-- Does the effect hold for a second model? qwen3.5:9b local replay running (slow, ~3 min per request).
-- Does fixing the classification alone (relabel to CHECKER_CONTRACT, keep the frame) recover most of it? Partly answered by `structured_locate` (clears, does not pass).
+- The remaining 8-point gap on the other ten hard tasks (44% vs 52%, inside its interval).
+- Whether hiding the checker frame was the cause, or only the missing contract: `state_raw_feedback` (verbatim traceback) did not help in Section 5.8, so showing the contract seems to be what matters.
+- qwen's smaller effect and higher copy rate: a v2 test on qwen would be the next cheap replay.
+- Fix the filter checker upstream and re-measure absolute pass rates.

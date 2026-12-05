@@ -47,7 +47,7 @@ pre { padding: 10px 12px; overflow-x: auto; }
 <body>
 <main>
 <h1>Harness lookup for repair feedback</h1>
-<p class="lede">Branch <code>research/api-doc-lookup</code> · updated 2026-12-05 · every number traces to <code>EXPERIMENT_LOG.md</code> and <code>research/api_lookup/data/</code>.</p>
+<p class="lede">Branch <code>research/api-doc-lookup</code> · final, 2026-12-05 · every number traces to <code>EXPERIMENT_LOG.md</code> and <code>research/api_lookup/data/</code>.</p>
 
 <p>We set out to add "RAG" for PySpice API errors. Retrieval here is plain grep and exact symbol lookup run by the harness, with no embeddings and no extra model call. The data changed the question. The text worth retrieving was not the API docs but the <strong>checker code the harness appends to the model's program</strong>. Showing that code fixes most of DeepSeek's structured-state loss on the filter tasks, which was the open question in the paper.</p>
 
@@ -55,6 +55,7 @@ pre { padding: 10px 12px; overflow-x: auto; }
   <div class="card"><div class="num">150/150</div><div class="lbl">checker-raised failures located by grep</div></div>
   <div class="card"><div class="num">+54 pp</div><div class="lbl">replay: errors cleared with the lookup card (DeepSeek)</div></div>
   <div class="card"><div class="num">25% → 60%</div><div class="lbl">full runs, filter tasks: structured state vs + lookup</div></div>
+  <div class="card"><div class="num">+22.5 pp</div><div class="lbl">replay effect replicates on qwen3.5-9B</div></div>
   <div class="card"><div class="num">68/102</div><div class="lbl">"failed" filter answers that pass once the checker bug is fixed</div></div>
 </div>
 
@@ -86,16 +87,28 @@ pre { padding: 10px 12px; overflow-x: auto; }
 <p>Trials that hit a checker-contract failure and still passed: full history 6/20, structured state 0/22, structured state + lookup 10/18. Input tokens per attempt on the filter tasks: full history 4,466, structured state 3,907, + lookup 3,657.</p>
 
 <h2>4. A benchmark bug, measured</h2>
-<p>We re-evaluated the 102 saved answers that hit the crashing fallback. The only change was a copy of the checker whose fallback line is valid PySpice (<code>'dc 0 ac 1'</code>). 68 of them pass, including 65 of 91 from DeepSeek. Most of DeepSeek's "failures" on these tasks are correct filters rejected by the checker, so its filter-task pass rates are understated in every mode. The pinned upstream checker is left unchanged.</p>
+<p>We re-evaluated the 102 saved answers that hit the crashing fallback. The only change was a copy of the checker whose fallback line is valid PySpice (<code>'dc 0 ac 1'</code>). 68 of them pass, including 65 of 91 from DeepSeek. Most of DeepSeek's "failures" on these tasks are correct filters rejected by the checker. First answers rarely reach the fallback (re-scoring 479 DeepSeek first answers moves only 74 → 85 passes), so the bug mainly penalizes <em>repairs</em>, and it penalizes them most in a mode that hides where the error was raised. The pinned upstream checker is left unchanged.</p>
 
-<h2 id="h2c">5. Next: card v2 on held-out items <span class="tag">pre-registered, running</span></h2>
-<p>In the replay, 35 of 160 lookup replies copied the checker's invalid <code>ac_value=1</code> line into their own code. Card v2 also says that the marked checker line is itself invalid PySpice. It is being tested on 40 items that were never replayed, which also gives an out-of-sample check of H2.</p>
+<h2 id="h2c">5. Card v2 on held-out items <span class="tag">pre-registered</span></h2>
+<p>In the first replay, 35 of 160 lookup replies copied the checker's invalid <code>ac_value=1</code> line into their own code. Card v2 adds one more fact: the marked checker line is itself invalid PySpice. We tested it on 40 items that had never been replayed.</p>
+<figure><img src="figures/fig4_stage2c_v2.png" alt="Grouped bars on held-out filter items: cleared 5%, 75%, 80%; passed 0%, 58%, 63%"><figcaption>Held-out filter-checker items (25 items × 4 samples, DeepSeek-V4-Flash).</figcaption></figure>
+<table>
+<tr><th>Contrast</th><th>Effect [95% CI]</th><th>Verdict</th></tr>
+<tr><td>v2 − v1, passed, filter items (H2c)</td><td class="num">+5.0 pp [−4.0, +15.0]</td><td class="no">not supported</td></tr>
+<tr><td>v1 − state, cleared, all 40 held-out (H2 out of sample)</td><td class="num">+68.8 pp [+60.0, +76.9]</td><td class="yes">replicated</td></tr>
+</table>
+<p>v2 stops the copying completely (21/100 → 0/100). The replies it stops mostly fail the same checker condition again instead of passing, so the net gain is within noise.</p>
+
+<h2>6. A second model <span class="tag">pre-registered addendum</span></h2>
+<figure><img src="figures/fig5_stage2_qwen.png" alt="Grouped bars for qwen3.5-9B: cleared 30%, 38%, 53%; passed 16%, 13%, 34%"><figcaption>qwen3.5-9B via OpenRouter (same weights as the local model), 40 items × 2 samples.</figcaption></figure>
+<p>The card's effect replicates on qwen3.5-9B at about 40% of DeepSeek's size: +22.5 pp cleared [+7.5, +36.2] and +17.5 pp passed [+2.5, +32.5]. qwen copies the checker line more often, which is exactly what v2 targets. A local Ollama run of the same model was stopped after 45 replies because each request took about 4 minutes. That sample is too small to read either way and is reported as is.</p>
 
 <h2>What this means for the paper</h2>
 <ul>
 <li>The open question in Section 5.8 now has a tested answer for the filter tasks: the structured state hid a testbench failure that full history kept visible.</li>
 <li>"RAG" for an evaluation harness can be plain grep. The harness already holds the reference text, so there is no index to build and nothing goes stale.</li>
 <li>Retrieval helps where the cause is invisible to the model and does nothing where it is already named. Gate retrieval on whether the model can see the cause, not on the error class.</li>
+<li>The paper draft (v0.4) now has Section 5.10, plus matching updates to the abstract, contributions, discussion, limitations, future work and conclusion.</li>
 </ul>
 </main>
 </body>

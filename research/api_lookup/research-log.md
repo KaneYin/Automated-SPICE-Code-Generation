@@ -28,3 +28,12 @@
 - Stage 3 (`86167f7`): H3 supported, tasks 10-13: lookup 60%, state 25%, full history 60%.
 - Reflection: the effect is retrieval of hidden testbench code; API docs add nothing once the symbol is named. Two loose ends before concluding: the copying side effect (35/160 replies copied `ac_value=1`) and a second model. H2c locked (`81815c4`) on 40 held-out items; qwen API replication added by addendum (`bb68e1f`) because local Ollama is ~4 min per request.
 - Report: `to_human/report.html` (`64ee1b1`).
+
+## 2026-12-05 Conclude
+
+- H2c (`5060e2f`): v2 removes copying (21/100 -> 0/100) but passes +5.0 pp [-4.0, +15.0], not supported. H2 replicates out of sample (+68.8 pp cleared).
+- qwen3.5-9B via OpenRouter (`329a92e`): H2 replicates, +22.5 pp cleared, +17.5 pp passed. Local Ollama stopped at 45 replies, reported as is.
+- Exploratory (`1675c31`): first answers rarely reach the broken fallback (74 -> 85 of 479), so the bug mainly penalizes repairs; wording corrected in the log and paper.
+- Paper draft v0.4: Section 5.10 plus abstract, contributions, discussion, limitations, future work, conclusion.
+- Spend on this study: Stage 2 $0.146 + Stage 3 $0.124 + H2c $0.077 + qwen $0.126 + smoke ~$0.002, about $0.48.
+- Decision: conclude. One strongly supported, replicated finding with a mechanism (hidden testbench contract), clean negative results (API cards, location only on passing, v2), and a benchmark-validity note.
