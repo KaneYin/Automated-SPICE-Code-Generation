@@ -3086,6 +3086,22 @@ floating `vin` node), so the error clears but the circuit rarely passes; the gre
 copied the checker's invalid `ac_value=1` into their own code. API items sit at a ceiling: once the
 lint or traceback names the symbol, DeepSeek clears 94% without a card.
 
+**Stage 2 replay, second model: qwen3.5-9B** (secondary, `PROTOCOL.md` addendum, commit `bb68e1f`).
+Same 40 CONTRACT items and three arms. Via OpenRouter (`qwen/qwen3.5-9b`, `deepinfra/bf16`, Ollama sampler
+defaults, temperature 0.5, max_tokens 16384), 2 samples: 240 replies, 0 runner errors, $0.126.
+
+| Contrast (qwen3.5-9B, API) | cleared | passed |
+| --- | --- | --- |
+| rates: state / locate / lookup | 30.0% / 37.5% / 52.5% | 16.2% / 12.5% / 33.8% |
+| lookup − state (H2) | **+22.5 pp [+7.5, +36.2]** (replicated) | +17.5 pp [+2.5, +32.5] |
+| lookup − locate (H2b) | +15.0 pp [+1.3, +28.7] (task-cluster CI includes 0) | +21.2 pp [+10.0, +33.8] |
+
+The effect replicates at about 40% of DeepSeek's size. qwen copies the checker's invalid line more
+often (lookup 17/80, locate 10/80 replies), which is the side effect card v2 removes for DeepSeek.
+The local Ollama run of the same model (Q4_K_M, max_tokens 8192) was stopped at 45 replies (15 items,
+1 sample; ~4 minutes per request): lookup − state cleared −13.3 pp [−46.7, +20.0], passed −20.0 pp
+[−46.7, +6.7]. Too small to read; reported as is (`data/stage2_results_qwen.jsonl`).
+
 **Stage 2c replay L2, DeepSeek-V4-Flash: card v2 on held-out items** (pre-registered in
 `research/api_lookup/stage2/PROTOCOL_H2c.md`, commit `81815c4`). 40 CONTRACT items never replayed
 before (25 filter-checker, 8 Subtractor, 7 Mixer); arms structured_state, structured_lookup (v1),

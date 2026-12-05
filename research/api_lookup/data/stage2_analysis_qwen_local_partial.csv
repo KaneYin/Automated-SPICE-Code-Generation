@@ -1,0 +1,7 @@
+label,set,outcome,hypothesis,treatment,control,effect,ci_low,ci_high,cluster_low,cluster_high,items,better,worse
+qwen,CONTRACT,cleared,H2,structured_lookup,structured_state,-0.13333333333333333,-0.4666666666666667,0.2,-0.46153846153846156,0.23076923076923078,15,2,4
+qwen,CONTRACT,cleared,H2b,structured_lookup,structured_locate,-0.06666666666666667,-0.3333333333333333,0.2,-0.4444444444444444,0.2857142857142857,15,2,3
+qwen,CONTRACT,cleared,explore,structured_locate,structured_state,-0.06666666666666667,-0.3333333333333333,0.2,-0.38461538461538464,0.36363636363636365,15,2,3
+qwen,CONTRACT,passed,H2,structured_lookup,structured_state,-0.2,-0.4666666666666667,0.06666666666666667,-0.5,0.16666666666666666,15,1,4
+qwen,CONTRACT,passed,H2b,structured_lookup,structured_locate,0.06666666666666667,-0.2,0.3333333333333333,-0.16666666666666666,0.3333333333333333,15,3,2
+qwen,CONTRACT,passed,explore,structured_locate,structured_state,-0.26666666666666666,-0.5333333333333333,0.0,-0.5625,0.1,15,1,5
