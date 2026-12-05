@@ -262,7 +262,7 @@ class HarnessCompletions:
             messages, context_strategy = build_context(
                 mode, messages, generation_budget=self.config.get("max_generations"),
                 summarize=lambda summary_messages: self._summarize(model, summary_messages),
-                executed_codes=executed_codes or None)
+                executed_codes=executed_codes or None, task_type=getattr(self, "task_type", None))
         if records and records[-1]["rewrites"] and messages and messages[-1]["role"] == "user" \
                 and isinstance(messages[-1]["content"], str):
             messages = [dict(m) for m in messages]  # never mutate the upstream conversation
@@ -498,6 +498,9 @@ def worker(directory, task_id, trial):
         completions = OpenRouterCompletions(config, call_dir, seed, api_key, manifest["model"], recorder)
     else:
         completions = OllamaCompletions(config, call_dir, seed, recorder)
+    if config.get("context_mode") in ("structured_lookup", "structured_locate"):
+        from context_engineering.api_lookup import task_types
+        completions.task_type = task_types().get(task_id)  # attributes a failing testbench line to this checker
 
     def local_client(**kwargs):
         return SimpleNamespace(chat=SimpleNamespace(completions=completions))
