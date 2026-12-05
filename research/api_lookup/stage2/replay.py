@@ -188,6 +188,8 @@ def _client(args):
     from baselines.analogcoder_pro import run_local
     config = {"thinking": False, "max_tokens": args.max_tokens, "request_timeout": args.request_timeout,
               "transient_retries": 8, "provider": args.provider, "endpoint": args.endpoint, "context": args.context}
+    if args.qwen_sampler:  # Ollama Modelfile defaults for qwen3.5:9b, sent explicitly to the API provider
+        config.update(top_p=0.95, top_k=20, presence_penalty=1.5)
     if args.backend == "openrouter":
         key = Path(os.path.expanduser("~/.config/openrouter/api_key")).read_text().strip()
         client = run_local.OpenRouterCompletions(config, None, 0, key, {"supported_parameters": ["seed", "reasoning"]})
@@ -306,6 +308,7 @@ def main(argv=None):
     r.add_argument("--tag", required=True)
     r.add_argument("--items", type=Path, help="Items file (default: stage2_items.jsonl)")
     r.add_argument("--arms", nargs="+", help="Override the arms for every item")
+    r.add_argument("--qwen-sampler", action="store_true", help="top_p 0.95, top_k 20, presence_penalty 1.5")
     args = parser.parse_args(argv)
     if args.command == "select":
         select(args.failures, args.out, args.cap, args.seed, args.exclude, args.only_set)

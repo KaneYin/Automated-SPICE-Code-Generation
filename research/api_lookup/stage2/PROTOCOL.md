@@ -69,3 +69,7 @@ All three are reported whatever the outcome; `passed` and locate − state are s
 ## Smoke test
 
 Before the main run, 2 items × all arms × 1 sample under tag `smoke` check transport and evaluation. Smoke results are not analysed.
+
+## Addendum 2026-12-05 (before any qwen API reply; local qwen has 7 replies so far)
+
+The local qwen3.5:9b replay runs at ~4 minutes per request (240 requests ≈ 16 hours). As an additional secondary replication we run the **same weights via OpenRouter** (`qwen/qwen3.5-9b`, `deepinfra/bf16`, Ollama-matching sampler: top_p 0.95, top_k 20, presence_penalty 1.5; temperature 0.5; reasoning off; max_tokens 16384), CONTRACT set, all three arms, 2 samples (240 requests), tag `qwenapi`, budget stop $0.25. Same outcomes and `analyze.py`. Decision rules are unchanged (DeepSeek is primary); for qwen we report H2 and H2b with CIs and call H2 "replicated" if its CI lower bound is above 0. The local run continues and is reported as is.
