@@ -1,0 +1,51 @@
+2562 code-bearing generations, 2514 distinct answers, 89 runs
+pinned done
+fallback-hit answers: 714; check sample of other failures: 40, outcome changed: 0 (expected 0)
+replay check: pinned trial outcome matches the recorded result in 1142/1148 trials
+pinned pass but fixed fail (expected 0): 0
+
+failing generations (pinned): 1871; reached the broken fallback: 719; pass once fixed: 471
+still failing once fixed, by class: [('SIMULATION_FAILURE', 707), ('FUNCTION_CHECK', 486), ('PYTHON_ERROR', 133), ('UNKNOWN_API', 36), ('DUPLICATE_ELEMENT', 25), ('UNIT_NAME', 13)]
+fallback hits that still fail once fixed, by class: [('FUNCTION_CHECK', 135), ('SIMULATION_FAILURE', 105), ('PYTHON_ERROR', 8)]
+
+per model and mode (trials passing: pinned -> fixed [dc 2.5 variant]; trials that hit the fallback)
+  DeepSeek-V4-Flash    full_history           n=123   75 -> 113 [113]  hit=66
+  DeepSeek-V4-Flash    latest_feedback        n= 44   23 ->  38 [ 38]  hit=23
+  DeepSeek-V4-Flash    latest_feedback_flat   n= 20    7 ->  16 [ 16]  hit=14
+  DeepSeek-V4-Flash    llm_summary            n= 24    6 ->  18 [ 18]  hit=19
+  DeepSeek-V4-Flash    state_raw_feedback     n= 20    4 ->  20 [ 20]  hit=16
+  DeepSeek-V4-Flash    structured_ledger      n= 24    6 ->  20 [ 20]  hit=17
+  DeepSeek-V4-Flash    structured_lookup      n= 40   24 ->  33 [ 33]  hit=22
+  DeepSeek-V4-Flash    structured_plan        n= 20    5 ->  15 [ 15]  hit=16
+  DeepSeek-V4-Flash    structured_state       n=124   34 ->  97 [ 97]  hit=84
+  DeepSeek-V4-Flash    structured_turn        n= 20    4 ->  15 [ 15]  hit=15
+  DeepSeek-V4-Flash    structured_turn_code   n= 20    1 ->  15 [ 15]  hit=18
+  GPT-6 Luna           full_history           n= 64   63 ->  63 [ 63]  hit=0
+  GPT-6 Luna           latest_feedback        n=  8    8 ->   8 [  8]  hit=0
+  GPT-6 Luna           llm_summary            n=  8    8 ->   8 [  8]  hit=0
+  GPT-6 Luna           structured_ledger      n=  4    4 ->   4 [  4]  hit=0
+  GPT-6 Luna           structured_lookup      n= 38   38 ->  38 [ 38]  hit=0
+  GPT-6 Luna           structured_state       n= 62   62 ->  62 [ 62]  hit=0
+  Llama-3.3-70B        full_history           n= 64   35 ->  35 [ 35]  hit=0
+  Llama-3.3-70B        latest_feedback        n=  4    2 ->   2 [  2]  hit=0
+  Llama-3.3-70B        llm_summary            n=  4    3 ->   3 [  3]  hit=0
+  Llama-3.3-70B        structured_ledger      n=  4    2 ->   2 [  2]  hit=0
+  Llama-3.3-70B        structured_lookup      n= 40   14 ->  14 [ 14]  hit=0
+  Llama-3.3-70B        structured_state       n= 64   24 ->  24 [ 24]  hit=0
+  Qwen3.6-35B-A3B      full_history           n=  4    4 ->   4 [  4]  hit=0
+  Qwen3.6-35B-A3B      latest_feedback        n=  4    4 ->   4 [  4]  hit=0
+  Qwen3.6-35B-A3B      llm_summary            n=  4    4 ->   4 [  4]  hit=0
+  Qwen3.6-35B-A3B      structured_ledger      n=  4    2 ->   2 [  2]  hit=0
+  Qwen3.6-35B-A3B      structured_state       n=  4    4 ->   4 [  4]  hit=0
+  qwen3.5-9B (API)     full_history           n= 80   51 ->  51 [ 51]  hit=20
+  qwen3.5-9B (API)     latest_feedback        n= 20   11 ->  13 [ 13]  hit=5
+  qwen3.5-9B (API)     llm_summary            n= 20    9 ->  10 [ 10]  hit=5
+  qwen3.5-9B (API)     structured_ledger      n= 20   12 ->  12 [ 12]  hit=5
+  qwen3.5-9B (API)     structured_lookup      n= 40   32 ->  32 [ 32]  hit=5
+  qwen3.5-9B (API)     structured_plan        n= 20   14 ->  15 [ 15]  hit=5
+  qwen3.5-9B (API)     structured_state       n= 60   45 ->  49 [ 49]  hit=15
+  qwen3.5:9b (local)   full_history           n=  6    6 ->   6 [  6]  hit=0
+  qwen3.5:9b (local)   latest_feedback        n=  3    3 ->   3 [  3]  hit=0
+  qwen3.5:9b (local)   llm_summary            n=  4    2 ->   2 [  2]  hit=0
+  qwen3.5:9b (local)   structured_ledger      n=  4    4 ->   4 [  4]  hit=0
+  qwen3.5:9b (local)   structured_state       n=  8    5 ->   5 [  5]  hit=2

@@ -102,7 +102,7 @@ def select(failures_path, out_path, cap=CAP_PER_SET, seed=0, exclude=None, only_
 
 # ------------------------------------------------------------------ evaluation
 
-def evaluation_workspace(directory, content):
+def evaluation_workspace(directory, content, checker_patches=()):
     """A two-generation run directory for the real worker; the second request carries the feedback."""
     from baselines.analogcoder_pro.instrumentation import instrument_runtime
     from baselines.analogcoder_pro.run_local import prepare_harness_runtime
@@ -112,6 +112,9 @@ def evaluation_workspace(directory, content):
               "max_generations": 2, "request_timeout": 1, "context_mode": "full_history",
               "autofix": "on", "lint": "gate"}
     shutil.copytree(upstream, directory / "work", ignore=shutil.ignore_patterns("sample_design", "__pycache__"))
+    if checker_patches:
+        from harness_fixes.checker_patches import apply_checker_patches
+        apply_checker_patches(directory / "work", checker_patches)
     instrumentation = instrument_runtime(directory / "work" / "run.py")
     shutil.copyfile(directory / "work" / "prompt_template_comptex.md", directory / "work" / "prompt_template_complex.md")
     manifest = {"run_id": directory.name, "config": config, "model": {"digest": None},
@@ -145,11 +148,11 @@ def _evaluate_entry(directory, task_id):
     run_local.worker(directory, int(task_id), 0)
 
 
-def evaluate(task_id, content, timeout=900):
+def evaluate(task_id, content, timeout=900, checker_patches=()):
     """(passed, feedback or None, log tail) for one reply, judged by the unchanged checker."""
     from baselines.analogcoder_pro.run_local import child_environment
     with tempfile.TemporaryDirectory(prefix="stage2-eval-") as temporary:
-        directory = evaluation_workspace(Path(temporary) / "run", content)
+        directory = evaluation_workspace(Path(temporary) / "run", content, checker_patches)
         env = child_environment()
         env["MPLCONFIGDIR"] = str(HERE / "work" / "mplcache")  # shared font cache; does not affect outcomes
         try:

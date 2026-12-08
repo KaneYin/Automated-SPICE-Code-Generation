@@ -583,6 +583,9 @@ def main():
     parser.add_argument("--autofix", choices=("off", "on"), default="off",
                         help="Zero-token auto-fix of mechanical slips (unit names, keyword parameters) before "
                              "execution. A separate experimental condition, never the baseline.")
+    parser.add_argument("--checker-patch", action="append", default=[], choices=("filter-fallback", "filter-fallback-dc2v5"),
+                        help="Apply a fix to a bug in the pinned upstream checkers, in this run's copy only "
+                             "(harness_fixes/checker_patches.py). Off by default.")
     parser.add_argument("--lint", choices=("off", "report", "gate"), default="off",
                         help="Static lint before simulation: record findings (report) or skip simulation and "
                              "return the findings as feedback (gate)")
@@ -687,6 +690,9 @@ def main():
     (directory / "installed_packages.txt").write_text("\n".join(packages) + "\n")
     simulator_check({k: v for k, v in env.items() if k != OPENROUTER_KEY_ENV}, directory)
     shutil.copytree(HERE / "upstream", directory / "work")
+    if args.checker_patch:
+        from harness_fixes.checker_patches import apply_checker_patches
+        manifest["checker_patches"] = apply_checker_patches(directory / "work", args.checker_patch)
     manifest["usage_instrumentation"] = instrument_runtime(directory / "work" / "run.py")
     harness = prepare_harness_runtime(directory / "work", manifest["config"],
                                       manifest["usage_instrumentation"]["runtime_sha256"])
